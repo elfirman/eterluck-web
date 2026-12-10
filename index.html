@@ -1,1 +1,601 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Eterluck — Cek Jadwal & Portofolio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="/api-bridge.js"></script>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased">
 
+  <!-- BANNER ERROR DARURAT -->
+  <div id="globalErrBanner" class="hidden bg-red-600 text-white text-xs text-center py-2 px-4"></div>
+
+  <!-- NAVBAR -->
+  <header class="bg-white/90 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-2xl font-serif tracking-wide text-stone-900 leading-none">Eterluck</h1>
+        <p class="text-[10px] tracking-widest uppercase text-stone-400 mt-0.5">Timeless Shoots, Eternal Memories</p>
+      </div>
+      <div class="flex items-center gap-3 text-xs font-semibold">
+        <a href="#cek-jadwal" class="px-3.5 py-2 bg-stone-900 hover:bg-stone-800 text-white rounded-full">Cek Slot</a>
+        <a href="#galeri" class="text-stone-600 hover:text-stone-900">Portofolio</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="bg-stone-900 text-white py-12 px-4">
+    <div class="max-w-3xl mx-auto text-center space-y-4">
+      <span class="inline-block px-3 py-1 text-[11px] tracking-widest uppercase bg-white/10 rounded-full text-stone-200">
+        Semarang • Yogyakarta & Sekitarnya
+      </span>
+      <h2 class="text-3xl sm:text-5xl font-serif leading-tight">Cek Slot Jadwal & Portofolio Eterluck</h2>
+      <p class="text-sm text-stone-300 max-w-xl mx-auto">
+        Cek ketersediaan fotografer dan studio selama 24 jam secara real-time sesuai durasi sesi yang dibutuhkan.
+      </p>
+      <div class="pt-2 flex flex-wrap justify-center gap-2.5">
+        <a href="https://instagram.com/eterluck.graduation" target="_blank"
+          class="px-5 py-2.5 bg-white text-stone-900 text-xs font-bold rounded-full hover:bg-stone-100 transition">
+          📷 @eterluck.graduation
+        </a>
+        <a href="https://instagram.com/eterluck.studio" target="_blank"
+          class="px-5 py-2.5 bg-white/10 text-white text-xs font-semibold rounded-full hover:bg-white/20 transition border border-white/20">
+          🏠 @eterluck.studio
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-5xl mx-auto px-4 py-10 space-y-14">
+
+    <!-- 1. CEK SLOT KOSONG 24 JAM REAL-TIME -->
+    <section id="cek-jadwal" class="bg-white rounded-3xl border border-stone-200 shadow-sm p-5 sm:p-8 space-y-6">
+      <div class="text-center max-w-xl mx-auto">
+        <h3 class="text-2xl font-serif font-bold text-stone-900">Cek Slot Jadwal (24 Jam)</h3>
+        <p class="text-xs text-stone-500 mt-1">Pilih jenis sesi, tanggal, dan durasi paket. Klik slot tersedia untuk langsung booking via WhatsApp.</p>
+      </div>
+
+      <!-- Kontrol Jenis Sesi & Tanggal -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto">
+        <div class="flex bg-stone-100 p-1 rounded-xl">
+          <button type="button" id="btnSesiOutdoor" onclick="pilihTipeSesi('OUTDOOR')" class="flex-1 py-2 text-xs font-bold rounded-lg bg-stone-900 text-white transition">🎓 Outdoor</button>
+          <button type="button" id="btnSesiStudio" onclick="pilihTipeSesi('STUDIO')" class="flex-1 py-2 text-xs font-bold rounded-lg text-stone-600 transition">🏠 Studio</button>
+        </div>
+        <input id="pickDate" type="date" onchange="cekJadwalPublik()"
+          class="px-3.5 py-2 text-sm font-medium border border-stone-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-stone-900">
+        <button type="button" onclick="cekJadwalPublik()" class="py-2.5 bg-stone-900 hover:bg-stone-800 text-white text-xs font-bold rounded-xl transition">
+          🔍 Cek Ketersediaan
+        </button>
+      </div>
+
+      <!-- Pilih Durasi Paket (30, 60, 90, 120 Menit) -->
+      <div class="max-w-2xl mx-auto space-y-2">
+        <p class="text-[11px] font-bold uppercase tracking-wider text-stone-500 text-center">Durasi Paket</p>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="pilihDurasi(30)" id="durBtn-30" class="dur-btn py-2 text-xs font-bold rounded-xl border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">30 Menit</button>
+          <button type="button" onclick="pilihDurasi(60)" id="durBtn-60" class="dur-btn py-2 text-xs font-bold rounded-xl border border-stone-900 bg-stone-900 text-white transition">60 Menit</button>
+          <button type="button" onclick="pilihDurasi(90)" id="durBtn-90" class="dur-btn py-2 text-xs font-bold rounded-xl border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">90 Menit</button>
+          <button type="button" onclick="pilihDurasi(120)" id="durBtn-120" class="dur-btn py-2 text-xs font-bold rounded-xl border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition">120 Menit</button>
+        </div>
+      </div>
+
+      <!-- Filter Rentang Jam -->
+      <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-semibold">
+        <button type="button" onclick="pilihFilterWaktu('ALL')" id="wf-ALL" class="wf-btn px-3 py-1.5 rounded-full bg-stone-900 text-white">Semua (24 Jam)</button>
+        <button type="button" onclick="pilihFilterWaktu('DINI')" id="wf-DINI" class="wf-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-600">00.00 - 05.30</button>
+        <button type="button" onclick="pilihFilterWaktu('PAGI')" id="wf-PAGI" class="wf-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-600">06.00 - 11.30</button>
+        <button type="button" onclick="pilihFilterWaktu('SIANG')" id="wf-SIANG" class="wf-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-600">12.00 - 17.30</button>
+        <button type="button" onclick="pilihFilterWaktu('MALAM')" id="wf-MALAM" class="wf-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-600">18.00 - 23.30</button>
+      </div>
+
+      <!-- Info Status Hari -->
+      <div id="slotInfoBanner" class="hidden max-w-2xl mx-auto text-center text-xs px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700"></div>
+
+      <!-- Grid Slot Jam -->
+      <div id="slotGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 max-w-4xl mx-auto">
+        <div class="col-span-full text-center text-xs text-stone-400 py-6">Menyiapkan jadwal...</div>
+      </div>
+    </section>
+
+    <!-- 2. GALERI PORTOFOLIO -->
+    <section id="galeri" class="scroll-mt-20">
+
+      <!-- VIEW A: DAFTAR STACK ALBUM -->
+      <div id="albumListView" class="space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div>
+            <h3 class="text-2xl font-serif font-bold text-stone-900">Portofolio</h3>
+            <p class="text-xs text-stone-500 mt-1">Ketuk salah satu album untuk melihat seluruh hasil fotonya.</p>
+          </div>
+          <div id="catBar" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div id="portfolioGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6">
+          <div class="col-span-full text-center text-xs text-stone-400 py-10 bg-white rounded-2xl border border-stone-200">Menyiapkan galeri portofolio...</div>
+        </div>
+      </div>
+
+      <!-- VIEW B: EDITORIAL MASONRY GRID -->
+      <div id="albumDetailView" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-stone-200">
+          <div class="space-y-1">
+            <button type="button" onclick="tutupAlbum()"
+              class="inline-flex items-center gap-1.5 text-xs font-semibold text-stone-500 hover:text-stone-900 transition">
+              ← Kembali ke Semua Album
+            </button>
+            <div class="flex items-baseline gap-2.5 pt-1">
+              <h3 id="albumDetailTitle" class="text-2xl sm:text-3xl font-serif font-bold text-stone-900"></h3>
+              <span id="albumDetailMeta" class="text-[11px] tracking-widest uppercase text-stone-400 font-medium"></span>
+            </div>
+          </div>
+          <button type="button" onclick="tutupAlbum()"
+            class="self-start sm:self-auto px-4 py-2 text-xs font-semibold border border-stone-300 text-stone-700 hover:bg-stone-900 hover:text-white hover:border-stone-900 rounded-full transition">
+            Lihat Album Lain
+          </button>
+        </div>
+
+        <div id="albumPhotoGrid" class="columns-2 sm:columns-3 lg:columns-4 gap-2 sm:gap-3"></div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-stone-900 text-stone-400 py-8 px-4 text-center text-xs space-y-2 mt-12">
+    <p class="font-serif text-lg text-white">Eterluck</p>
+    <div class="flex justify-center gap-4 font-semibold text-stone-200">
+      <a href="https://instagram.com/eterluck.graduation" target="_blank" class="hover:underline">@eterluck.graduation</a>
+      <span class="text-stone-600">•</span>
+      <a href="https://instagram.com/eterluck.studio" target="_blank" class="hover:underline">@eterluck.studio</a>
+    </div>
+    <p>Wonokasihan, Bedono, Jambu, Kab. Semarang • WhatsApp: 0882-2674-5440</p>
+    <p class="text-[11px] text-stone-500 pt-1">© Eterluck Studio & Eterluck Graduation.</p>
+  </footer>
+
+  <!-- MODAL LIGHTBOX ZOOM (+ PREV / NEXT) -->
+  <div id="modalZoom" onclick="if(event.target === this) tutupModal('modalZoom')" class="fixed inset-0 bg-black/95 z-50 hidden flex-col items-center justify-center p-4">
+    <div class="w-full max-w-5xl flex items-center justify-between text-white mb-3">
+      <span id="zoomCounter" class="text-xs font-medium tracking-wide text-stone-300"></span>
+      <button type="button" onclick="tutupModal('modalZoom')" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-full text-xs font-bold">Tutup ✕</button>
+    </div>
+    <div class="relative w-full max-w-5xl flex items-center justify-center">
+      <button type="button" onclick="geserZoom(-1)" class="absolute left-0 sm:left-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">‹</button>
+      <img id="zoomImg" src="" alt="Portfolio" class="max-h-[82vh] max-w-full object-contain">
+      <button type="button" onclick="geserZoom(1)" class="absolute right-0 sm:right-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">›</button>
+    </div>
+  </div>
+
+  <!-- MODAL BOOKING CEPAT KE WA -->
+  <div id="modalBook" onclick="if(event.target === this) tutupModal('modalBook')" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-stone-900">✨ Booking Slot Terpilih</h3>
+        <button type="button" onclick="tutupModal('modalBook')" class="text-stone-400 hover:text-stone-700 text-lg font-bold">&times;</button>
+      </div>
+      <div id="bookSummary" class="p-3 bg-stone-100 rounded-xl text-xs text-stone-700 leading-relaxed"></div>
+      <div class="space-y-2.5 text-xs">
+        <input id="bkNama" type="text" placeholder="Nama Lengkap" class="w-full px-3 py-2.5 border border-stone-300 rounded-xl">
+        <input id="bkKampus" type="text" placeholder="Kampus / Lokasi Foto" class="w-full px-3 py-2.5 border border-stone-300 rounded-xl">
+        <input id="bkPaket" type="text" placeholder="Nama Paket (Opsional, misal Gold / Studio)" class="w-full px-3 py-2.5 border border-stone-300 rounded-xl">
+      </div>
+      <button type="button" onclick="lanjutBookingWa()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
+        💬 Lanjut Booking via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <script>
+    var ADMIN_WA = "6288226745440";
+    var tipeSesiAktif = "OUTDOOR";
+    var durasiAktif = 60;
+    var filterWaktuAktif = "ALL";
+    var cachedSlots = [];
+    var loadedSlotMeta = { tglIso: "", tipeSesi: "OUTDOOR", durasiMenit: 60 };
+    var slotReqSeq = 0;
+
+    var allAlbums = [];
+    var allCategories = [];
+    var currentCat = "ALL";
+    var activeAlbum = null;
+    var activeZoomIdx = 0;
+    var selectedSlotObj = null;
+
+    window.onerror = function(msg) {
+      var b = document.getElementById('globalErrBanner');
+      if (b) {
+        b.innerText = "Error Halaman: " + msg;
+        b.classList.remove('hidden');
+      }
+    };
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function bukaModal(id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.classList.remove('hidden');
+      e.classList.add('flex');
+    }
+
+    function tutupModal(id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.classList.add('hidden');
+      e.classList.remove('flex');
+    }
+
+    function getTodayIsoLocal() {
+      var now = new Date();
+      return now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0');
+    }
+
+    function formatIsoKeIndo(tglIso) {
+      var p = String(tglIso || "").split("-");
+      if (p.length !== 3) return tglIso || "-";
+      return p[2] + "/" + p[1] + "/" + p[0];
+    }
+
+    // ===== CEK SLOT 24 JAM =====
+    function pilihTipeSesi(tipe) {
+      tipeSesiAktif = tipe;
+      document.getElementById('btnSesiOutdoor').className = "flex-1 py-2 text-xs font-bold rounded-lg transition " + (tipe === "OUTDOOR" ? "bg-stone-900 text-white" : "text-stone-600");
+      document.getElementById('btnSesiStudio').className = "flex-1 py-2 text-xs font-bold rounded-lg transition " + (tipe === "STUDIO" ? "bg-stone-900 text-white" : "text-stone-600");
+      cekJadwalPublik();
+    }
+
+    function pilihDurasi(mnt) {
+      durasiAktif = mnt;
+      var btns = document.querySelectorAll('.dur-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = "dur-btn py-2 text-xs font-bold rounded-xl border border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-100 transition";
+      }
+      var el = document.getElementById('durBtn-' + mnt);
+      if (el) el.className = "dur-btn py-2 text-xs font-bold rounded-xl border border-stone-900 bg-stone-900 text-white transition";
+      cekJadwalPublik();
+    }
+
+    function pilihFilterWaktu(mode) {
+      filterWaktuAktif = mode;
+      var btns = document.querySelectorAll('.wf-btn');
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].className = "wf-btn px-3 py-1.5 rounded-full bg-stone-100 text-stone-600";
+      }
+      var el = document.getElementById('wf-' + mode);
+      if (el) el.className = "wf-btn px-3 py-1.5 rounded-full bg-stone-900 text-white";
+      renderSlotGrid();
+    }
+
+    function cekJadwalPublik() {
+      var tglIso = document.getElementById('pickDate').value;
+      if (!tglIso) return;
+
+      var myReqId = ++slotReqSeq;
+      var reqTipe = tipeSesiAktif;
+      var reqDurasi = durasiAktif;
+
+      var grid = document.getElementById('slotGrid');
+      var banner = document.getElementById('slotInfoBanner');
+      grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-8">⏳ Mengecek ketersediaan slot ' + reqDurasi + ' menit...</div>';
+      banner.classList.add('hidden');
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-6">❌ Koneksi server Apps Script tidak tersedia.</div>';
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          // Abaikan respons lama jika klien sudah klik tanggal/durasi baru
+          if (myReqId !== slotReqSeq) return;
+
+          if (!res || !res.ok) {
+            grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-6">❌ ' + esc((res && res.error) || 'Data slot tidak diterima.') + '</div>';
+            return;
+          }
+          if (res.kuotaMax === 0) {
+            banner.className = "max-w-2xl mx-auto text-center text-xs px-4 py-3 rounded-xl bg-red-50 text-red-700 font-semibold";
+            banner.innerText = "Mohon maaf, jadwal " + res.tipeSesi + " pada tanggal ini sedang penuh / tidak tersedia." + (res.catatan ? " (" + res.catatan + ")" : "");
+            banner.classList.remove('hidden');
+          } else if (res.catatan) {
+            banner.className = "max-w-2xl mx-auto text-center text-xs px-4 py-2.5 rounded-xl bg-amber-50 text-amber-800";
+            banner.innerText = "ℹ️ Catatan tanggal ini: " + res.catatan;
+            banner.classList.remove('hidden');
+          }
+
+          loadedSlotMeta = {
+            tglIso: res.tglIso || tglIso,
+            tipeSesi: res.tipeSesi || reqTipe,
+            durasiMenit: res.durasiMenit || reqDurasi
+          };
+          cachedSlots = res.slots || [];
+          renderSlotGrid();
+        })
+        .withFailureHandler(function(err) {
+          if (myReqId !== slotReqSeq) return;
+          grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-6">❌ Error Slot: ' + esc(err && err.message ? err.message : err) + '</div>';
+        })
+        .cekSlotKosongPublik(tglIso, reqTipe, reqDurasi);
+    }
+
+    function renderSlotGrid() {
+      var grid = document.getElementById('slotGrid');
+      var html = "";
+      var count = 0;
+
+      for (var i = 0; i < cachedSlots.length; i++) {
+        var s = cachedSlots[i];
+        if (filterWaktuAktif === "DINI" && !(s.hour >= 0 && s.hour < 6)) continue;
+        if (filterWaktuAktif === "PAGI" && !(s.hour >= 6 && s.hour < 12)) continue;
+        if (filterWaktuAktif === "SIANG" && !(s.hour >= 12 && s.hour < 18)) continue;
+        if (filterWaktuAktif === "MALAM" && !(s.hour >= 18 && s.hour < 24)) continue;
+        count++;
+
+        if (s.tersedia) {
+          html += '<button type="button" onclick="bukaBookingSlot(' + i + ')" class="p-3 rounded-2xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-100/70 hover:border-emerald-400 text-left transition group">' +
+            '<div class="flex items-center justify-between gap-1">' +
+            '<span class="text-sm font-bold text-stone-900">' + esc(s.rentang) + '</span>' +
+            '<span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>' +
+            '</div>' +
+            '<p class="text-[11px] font-semibold text-emerald-700 mt-1">Tersedia (' + s.sisa + ' slot)</p>' +
+            '<p class="text-[10px] text-stone-400 group-hover:text-emerald-800 mt-0.5">Klik untuk booking →</p>' +
+            '</button>';
+        } else {
+          html += '<div class="p-3 rounded-2xl border border-stone-200 bg-stone-100/80 opacity-60 cursor-not-allowed">' +
+            '<div class="flex items-center justify-between gap-1">' +
+            '<span class="text-sm font-bold text-stone-500 line-through">' + esc(s.rentang) + '</span>' +
+            '<span class="w-2 h-2 rounded-full bg-red-400 shrink-0"></span>' +
+            '</div>' +
+            '<p class="text-[11px] font-semibold text-red-500 mt-1">Penuh</p>' +
+            '<p class="text-[10px] text-stone-400 mt-0.5">Tidak tersedia</p>' +
+            '</div>';
+        }
+      }
+
+      if (count === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-6">Tidak ada slot pada rentang waktu ini.</div>';
+        return;
+      }
+      grid.innerHTML = html;
+    }
+
+    function bukaBookingSlot(idx) {
+      var s = cachedSlots[idx];
+      if (!s) return;
+      selectedSlotObj = {
+        jamMulai: s.jamMulai,
+        rentang: s.rentang,
+        tglIso: loadedSlotMeta.tglIso || document.getElementById('pickDate').value,
+        tipeSesi: loadedSlotMeta.tipeSesi || tipeSesiAktif,
+        durasiMenit: loadedSlotMeta.durasiMenit || durasiAktif
+      };
+
+      var tglTampil = formatIsoKeIndo(selectedSlotObj.tglIso);
+      document.getElementById('bookSummary').innerHTML =
+        'Jenis Sesi: <b>' + esc(selectedSlotObj.tipeSesi) + '</b><br>' +
+        'Tanggal: <b>' + esc(tglTampil) + '</b><br>' +
+        'Slot Jam: <b>' + esc(selectedSlotObj.rentang) + ' WIB (' + selectedSlotObj.durasiMenit + ' Menit)</b>';
+      bukaModal('modalBook');
+    }
+
+    function lanjutBookingWa() {
+      if (!selectedSlotObj) return;
+      var nama = document.getElementById('bkNama').value.trim();
+      var tipe = selectedSlotObj.tipeSesi;
+      var dur = selectedSlotObj.durasiMenit;
+      var kampus = document.getElementById('bkKampus').value.trim() || (tipe === "STUDIO" ? "Eterluck Studio" : "-");
+      var paketInput = document.getElementById('bkPaket').value.trim();
+      var paketText = paketInput ? (paketInput + " (" + dur + " Menit)") : ("Durasi " + dur + " Menit");
+      var tglTampil = formatIsoKeIndo(selectedSlotObj.tglIso);
+
+      if (!nama) {
+        alert("Mohon isi Nama Lengkap terlebih dahulu.");
+        return;
+      }
+
+      var teks = "Halo Admin Eterluck! 👋\nSaya mau booking slot jadwal yang tersedia di website:\n\n" +
+        "Nama: " + nama + "\n" +
+        "Tanggal: " + tglTampil + "\n" +
+        "Jam: " + selectedSlotObj.jamMulai + " (" + selectedSlotObj.rentang + " WIB)\n" +
+        "Kampus: " + kampus + "\n" +
+        "Lokasi: " + (tipe === "STUDIO" ? "Eterluck Studio" : "-") + "\n" +
+        "Paket: " + paketText + "\n" +
+        "Tau Eterluck Dari: Website Portofolio";
+
+      window.open("https://api.whatsapp.com/send?phone=" + ADMIN_WA + "&text=" + encodeURIComponent(teks), "_blank");
+      tutupModal('modalBook');
+    }
+
+    // ===== PORTOFOLIO STACK ALBUM + EDITORIAL GRID =====
+    function muatGaleriPublik() {
+      var grid = document.getElementById('portfolioGrid');
+      grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-10 bg-white rounded-2xl border border-stone-200">⏳ Memuat album portofolio...</div>';
+
+      if (typeof google === 'undefined' || !google.script || !google.script.run) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-8 bg-white rounded-2xl border border-stone-200">❌ Koneksi server Apps Script tidak tersedia.</div>';
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-8 bg-white rounded-2xl border border-stone-200">❌ ' + esc((res && res.error) || 'Gagal memuat portofolio.') + '</div>';
+            return;
+          }
+          allAlbums = res.albums || [];
+          allCategories = ['ALL'].concat(res.categories || []);
+          renderCatBar();
+          tampilkanAlbums();
+        })
+        .withFailureHandler(function(err) {
+          grid.innerHTML = '<div class="col-span-full text-center text-xs text-red-600 py-8 bg-white rounded-2xl border border-stone-200">❌ Error Galeri: ' + esc(err && err.message ? err.message : err) + '</div>';
+        })
+        .getPublicPortofolioData();
+    }
+
+    function renderCatBar() {
+      var catBar = document.getElementById('catBar');
+      if (allCategories.length <= 1) {
+        catBar.innerHTML = "";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < allCategories.length; i++) {
+        var c = allCategories[i];
+        var label = c === 'ALL' ? 'Semua' : c;
+        var cls = (c === currentCat) ? 'bg-stone-900 text-white' : 'bg-white border border-stone-200 text-stone-600 hover:bg-stone-100';
+        html += '<button type="button" onclick="filterCat(' + i + ')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition ' + cls + '">' + esc(label) + '</button>';
+      }
+      catBar.innerHTML = html;
+    }
+
+    function filterCat(idx) {
+      currentCat = allCategories[idx] || 'ALL';
+      renderCatBar();
+      tampilkanAlbums();
+    }
+
+    function tampilkanAlbums() {
+      var grid = document.getElementById('portfolioGrid');
+      var html = "";
+      var count = 0;
+
+      for (var i = 0; i < allAlbums.length; i++) {
+        var alb = allAlbums[i];
+        if (currentCat !== "ALL" && alb.cat !== currentCat) continue;
+        count++;
+
+        var covers = alb.covers || [];
+        var c0 = covers[0] || "";
+        var c1 = covers[1] || "";
+        var c2 = covers[2] || "";
+
+        var backLayer2 = c2
+          ? '<div class="absolute inset-0 rounded-2xl overflow-hidden bg-stone-300 border-2 border-white shadow-sm transform rotate-3 translate-x-1.5 -translate-y-1 group-hover:rotate-6 group-hover:translate-x-2.5 transition duration-300">' +
+            '<img src="' + esc(c2) + '" loading="lazy" alt="" class="w-full h-full object-cover opacity-85">' +
+            '</div>'
+          : '';
+
+        var backLayer1 = c1
+          ? '<div class="absolute inset-0 rounded-2xl overflow-hidden bg-stone-200 border-2 border-white shadow-sm transform -rotate-3 -translate-x-1.5 -translate-y-1 group-hover:-rotate-6 group-hover:-translate-x-2.5 transition duration-300">' +
+            '<img src="' + esc(c1) + '" loading="lazy" alt="" class="w-full h-full object-cover opacity-90">' +
+            '</div>'
+          : '';
+
+        html += '<div onclick="bukaAlbum(' + i + ')" class="group cursor-pointer pt-2 px-1.5">' +
+          '<div class="relative aspect-[4/5]">' +
+            backLayer2 +
+            backLayer1 +
+            '<div class="relative w-full h-full rounded-2xl overflow-hidden bg-stone-200 border-2 border-white shadow-md">' +
+              '<img src="' + esc(c0) + '" loading="lazy" alt="' + esc(alb.title) + '" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">' +
+              '<div class="absolute top-2.5 right-2.5 px-2 py-0.5 text-[10px] font-bold bg-black/60 text-white rounded-full backdrop-blur-sm">' + alb.count + ' Foto</div>' +
+              '<div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent p-3 pt-10 text-white">' +
+                '<span class="inline-block px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-white/20 backdrop-blur-sm rounded-full mb-1">' + esc(alb.cat) + '</span>' +
+                '<h4 class="text-sm font-bold leading-snug truncate">' + esc(alb.title) + '</h4>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      if (count === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-stone-400 py-10 bg-white rounded-2xl border border-stone-200">Belum ada album di folder Google Drive <b>PORTOFOLIO_ETERLUCK</b>.</div>';
+        return;
+      }
+      grid.innerHTML = html;
+    }
+
+    function bukaAlbum(idx) {
+      activeAlbum = allAlbums[idx];
+      if (!activeAlbum) return;
+
+      document.getElementById('albumDetailTitle').innerText = activeAlbum.title;
+      document.getElementById('albumDetailMeta').innerText = activeAlbum.cat + ' • ' + activeAlbum.count + ' Foto';
+
+      var grid = document.getElementById('albumPhotoGrid');
+      var html = "";
+      for (var i = 0; i < activeAlbum.photos.length; i++) {
+        var f = activeAlbum.photos[i];
+        html += '<div onclick="bukaZoomAlbum(' + i + ')" class="mb-2 sm:mb-3 break-inside-avoid overflow-hidden bg-stone-200 cursor-pointer group">' +
+          '<img src="' + esc(f.thumb) + '" loading="lazy" alt="' + esc(f.name) + '" class="w-full h-auto block group-hover:scale-[1.03] group-hover:brightness-95 transition duration-500">' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+
+      document.getElementById('albumListView').classList.add('hidden');
+      document.getElementById('albumDetailView').classList.remove('hidden');
+      document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function tutupAlbum() {
+      document.getElementById('albumDetailView').classList.add('hidden');
+      document.getElementById('albumListView').classList.remove('hidden');
+      document.getElementById('galeri').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function bukaZoomAlbum(photoIdx) {
+      if (!activeAlbum || !activeAlbum.photos || !activeAlbum.photos[photoIdx]) return;
+      activeZoomIdx = photoIdx;
+      renderZoomImage();
+      bukaModal('modalZoom');
+    }
+
+    function renderZoomImage() {
+      if (!activeAlbum) return;
+      var f = activeAlbum.photos[activeZoomIdx];
+      document.getElementById('zoomImg').src = f.full;
+      document.getElementById('zoomCounter').innerText = activeAlbum.title + ' • ' + (activeZoomIdx + 1) + ' / ' + activeAlbum.photos.length;
+    }
+
+    function geserZoom(arah) {
+      if (!activeAlbum || !activeAlbum.photos.length) return;
+      var total = activeAlbum.photos.length;
+      activeZoomIdx = (activeZoomIdx + arah + total) % total;
+      renderZoomImage();
+    }
+
+    document.addEventListener('keydown', function(e) {
+      var mb = document.getElementById('modalBook');
+      if (mb && !mb.classList.contains('hidden')) {
+        if (e.key === 'Escape') tutupModal('modalBook');
+        return;
+      }
+      var zm = document.getElementById('modalZoom');
+      if (zm && !zm.classList.contains('hidden')) {
+        if (e.key === 'ArrowRight') geserZoom(1);
+        if (e.key === 'ArrowLeft') geserZoom(-1);
+        if (e.key === 'Escape') tutupModal('modalZoom');
+        return;
+      }
+      var dv = document.getElementById('albumDetailView');
+      if (dv && !dv.classList.contains('hidden') && e.key === 'Escape') {
+        tutupAlbum();
+      }
+    });
+
+    function initPage() {
+      var today = getTodayIsoLocal();
+      var pick = document.getElementById('pickDate');
+      pick.value = today;
+      pick.min = today;
+      cekJadwalPublik();
+      muatGaleriPublik();
+    }
+
+    if (document.readyState === 'loading') {
+      window.addEventListener('DOMContentLoaded', initPage);
+    } else {
+      initPage();
+    }
+  </script>
+</body>
+</html>
