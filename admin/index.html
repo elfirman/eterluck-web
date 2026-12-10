@@ -1,1 +1,1423 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Eterluck Graduation App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="/api-bridge.js"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
 
+  <!-- LAYAR LOGIN PIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-lg p-6 border border-slate-200">
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-serif tracking-wide text-slate-900">Eterluck</h1>
+        <p class="text-xs text-slate-500 mt-1">Operational App • Owner & Admin</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Masukkan PIN Akses</label>
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="••••••" required
+            class="w-full text-center text-xl tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900">
+        </div>
+        <p id="loginError" class="text-xs text-red-600 text-center hidden"></p>
+        <button id="btnLogin" type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA -->
+  <div id="appScreen" class="hidden pb-16">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-serif font-bold text-slate-900 leading-tight">Eterluck</h1>
+            <span id="roleBadge" class="px-2 py-0.5 text-[10px] font-bold uppercase rounded-full bg-slate-900 text-white"></span>
+          </div>
+          <p class="text-[11px] text-slate-500">2026 • 2027 • STUDIO</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="bukaModalInput()" class="px-3 py-1.5 text-xs font-semibold bg-slate-900 hover:bg-slate-800 text-white rounded-lg">+ Input</button>
+          <button type="button" onclick="muatData()" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg" title="Refresh Data">🔄</button>
+          <button type="button" onclick="logout()" class="px-2.5 py-1.5 text-xs font-medium bg-red-50 text-red-600 hover:bg-red-100 rounded-lg">Keluar</button>
+        </div>
+      </div>
+
+      <!-- Navigasi Halaman -->
+      <nav class="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto border-t border-slate-100 py-1.5 text-xs font-semibold">
+        <button type="button" onclick="bukaHalaman('jadwal')" id="nav-jadwal" class="nav-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white shrink-0">📅 Jadwal</button>
+        <button type="button" onclick="bukaHalaman('edit')" id="nav-edit" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">🎨 Task Edit</button>
+        <button type="button" onclick="bukaHalaman('tim')" id="nav-tim" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">📋 Format Tim</button>
+        <button type="button" onclick="bukaHalaman('massal')" id="nav-massal" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">📲 Chat Massal</button>
+        <button type="button" onclick="bukaHalaman('analitik')" id="nav-analitik" class="nav-btn owner-only hidden px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">📊 Analitik</button>
+        <button type="button" onclick="bukaHalaman('pricelist')" id="nav-pricelist" class="nav-btn owner-only hidden px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">⚙️ Pricelist</button>
+        <button type="button" onclick="bukaHalaman('kuota')" id="nav-kuota" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">🗓️ Kuota FG</button>
+      </nav>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pt-5">
+
+      <!-- HALAMAN 1: JADWAL & KLIEN -->
+      <div id="page-jadwal" class="page-section space-y-5">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Hari Ini / Besok</p>
+            <p class="text-xl font-bold text-slate-900 mt-1"><span id="stHariIni">0</span> <span class="text-slate-300">/</span> <span id="stBesok" class="text-blue-600">0</span></p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Piutang Belum Lunas</p>
+            <p id="stPiutang" class="text-lg font-bold text-red-600 mt-1">Rp 0</p>
+            <p id="stJmlPiutang" class="text-[11px] text-slate-400">0 klien</p>
+          </div>
+          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Antrean Edit</p>
+            <p id="stAntrean" class="text-xl font-bold text-amber-600 mt-1">0</p>
+            <p class="text-[11px] text-slate-400">belum selesai</p>
+          </div>
+          <div class="owner-only hidden bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+            <p class="text-xs text-slate-500">Fee FG Belum Cair</p>
+            <p id="stFeeFg" class="text-lg font-bold text-purple-600 mt-1">Rp 0</p>
+            <p class="text-[11px] text-slate-400">semua tab</p>
+          </div>
+        </section>
+
+        <section class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">Tab:</span>
+            <button type="button" onclick="setTab('ALL')" id="tabBtn-ALL" class="tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white">Semua</button>
+            <button type="button" onclick="setTab('2026')" id="tabBtn-2026" class="tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">2026</button>
+            <button type="button" onclick="setTab('2027')" id="tabBtn-2027" class="tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">2027</button>
+            <button type="button" onclick="setTab('STUDIO')" id="tabBtn-STUDIO" class="tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600">STUDIO</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-slate-500">Mode:</span>
+            <button type="button" onclick="setMode('ALL')" id="modeBtn-ALL" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white">Semua</button>
+            <button type="button" onclick="setMode('HARI_INI')" id="modeBtn-HARI_INI" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Hari Ini</button>
+            <button type="button" onclick="setMode('BESOK')" id="modeBtn-BESOK" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Besok</button>
+            <button type="button" onclick="setMode('PIUTANG')" id="modeBtn-PIUTANG" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Belum Lunas</button>
+            <button type="button" onclick="setMode('EDIT')" id="modeBtn-EDIT" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Belum Edit</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="searchInput" type="text" oninput="renderList()" placeholder="Cari nama klien, kampus, atau FG..." class="sm:col-span-2 px-3 py-2 text-sm border border-slate-300 rounded-lg">
+            <input id="dateFilter" type="date" onchange="renderList()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
+          </div>
+        </section>
+
+        <div class="flex items-center justify-between px-1">
+          <p id="resultInfo" class="text-xs text-slate-500 font-medium">Memuat data...</p>
+          <button type="button" onclick="resetFilter()" class="text-xs text-blue-600 hover:underline">Reset Filter</button>
+        </div>
+        <section id="klienContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></section>
+      </div>
+
+      <!-- HALAMAN 2: TASK EDIT (ALA GOOGLE TASKS) -->
+      <div id="page-edit" class="page-section hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">🎨 Antrean & Task Edit</h2>
+              <p class="text-[11px] text-slate-500">Diurutkan otomatis dari deadline terdekat (+12 hari dari tgl pilih)</p>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+              <button type="button" onclick="setEditFilter('AKTIF')" id="ef-AKTIF" class="ef-btn px-3 py-1 rounded-full bg-slate-900 text-white">Siap Edit</button>
+              <button type="button" onclick="setEditFilter('MEPET')" id="ef-MEPET" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">🔥 Mepet/Telat</button>
+              <button type="button" onclick="setEditFilter('BELUM_PILIH')" id="ef-BELUM_PILIH" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">Belum Pilih</button>
+              <button type="button" onclick="setEditFilter('SELESAI')" id="ef-SELESAI" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">✅ Selesai</button>
+            </div>
+          </div>
+          <div id="taskEditList" class="divide-y divide-slate-100"></div>
+        </div>
+      </div>
+
+      <!-- HALAMAN 3: SALIN FORMAT JADWAL TIM FG -->
+      <div id="page-tim" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">📋 Salin Format Jadwal Tim FG</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="timFgSelect" class="px-3 py-2 text-sm border border-slate-300 rounded-lg"></select>
+            <input id="timDateInput" type="date" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
+            <button type="button" onclick="generateFormatTim()" class="py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg">Buat Format</button>
+          </div>
+          <textarea id="timOutput" rows="12" readonly placeholder="Pilih FG dan tanggal lalu klik Buat Format..." class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-lg"></textarea>
+          <button type="button" onclick="copyText('timOutput')" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">📋 Salin Teks Format Tim</button>
+        </div>
+      </div>
+
+      <!-- HALAMAN 4: CHAT MASSAL PER TANGGAL -->
+      <div id="page-massal" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">📲 Kirim Chat Massal Per Tanggal</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input id="massalDateInput" type="date" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
+            <select id="massalJenis" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
+              <option value="reminder">1. Reminder H-1 (Belum Lunas)</option>
+              <option value="mentahan">2. Link File Mentahan</option>
+              <option value="editan">3. Link Hasil Editan</option>
+            </select>
+            <button type="button" onclick="renderMassal()" class="py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg">Tampilkan Daftar</button>
+          </div>
+          <div id="massalContainer" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- HALAMAN 5: ANALITIK & KEUANGAN (KHUSUS OWNER) -->
+      <div id="page-analitik" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">📊 Statistik Bulanan & Kasbon FG</h2>
+            <input id="analitikBulan" type="month" onchange="renderAnalitik()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg">
+          </div>
+          <div id="analitikRingkas" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h3 class="text-xs font-bold text-slate-700 mb-2">📷 Rekap Fee FG (Bulan Ini)</h3>
+              <div id="analitikFg" class="space-y-2 text-xs"></div>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+              <h3 class="text-xs font-bold text-slate-700 mb-2">🎓 Top Paket & Kampus</h3>
+              <div id="analitikTop" class="space-y-2 text-xs"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-slate-900">📢 Sumber Klien (Tau Eterluck Dari Mana)</h2>
+            <select id="sumberMode" onchange="renderSumberWeb()" class="px-2 py-1 text-xs border border-slate-300 rounded-lg">
+              <option value="all">Semua Waktu</option>
+              <option value="bulan">Bulan Dipilih</option>
+            </select>
+          </div>
+          <div id="analitikSumber" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- HALAMAN 6: PRICELIST & DURASI (KHUSUS OWNER) -->
+      <div id="page-pricelist" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">⚙️ Pengaturan Pricelist & Durasi</h2>
+
+          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-500">
+            <span>Paket Standar</span><span>Harga (Rp)</span><span>Durasi (Mnt)</span>
+          </div>
+          <div id="pricelistPaketGrid" class="grid grid-cols-3 gap-2 text-xs items-center"></div>
+
+          <!-- Paket Tambahan -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-700">✨ Paket Tambahan (Custom)</h3>
+              <button type="button" onclick="tambahBarisPaketCustom()" class="px-2.5 py-1 text-[11px] font-bold bg-slate-900 text-white rounded-lg">+ Tambah Paket</button>
+            </div>
+            <div id="customPaketContainer" class="space-y-2"></div>
+          </div>
+
+          <!-- Add-on Standar -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <h3 class="text-xs font-bold text-slate-700">➕ Harga Add-on Standar</h3>
+            <div id="pricelistAddonGrid" class="grid grid-cols-2 gap-2 text-xs items-center"></div>
+          </div>
+
+          <!-- Add-on Tambahan -->
+          <div class="pt-3 border-t border-slate-100 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold text-slate-700">➕ Add-on Tambahan (Custom)</h3>
+              <button type="button" onclick="tambahBarisAddonCustom()" class="px-2.5 py-1 text-[11px] font-bold bg-slate-900 text-white rounded-lg">+ Tambah Add-on</button>
+            </div>
+            <div id="customAddonContainer" class="space-y-2"></div>
+          </div>
+
+          <p id="plStatus" class="text-xs hidden"></p>
+          <button type="button" id="btnSavePl" onclick="simpanPricelistWeb()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💾 Simpan Semua Pricelist</button>
+        </div>
+      </div>
+
+      <!-- HALAMAN 7: PENGATURAN KUOTA FG PER TANGGAL & LINK PORTOFOLIO -->
+      <div id="page-kuota" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">🌐 Website Portofolio Publik</h2>
+              <p class="text-[11px] text-slate-500">Bagikan link ini ke bio IG/TikTok atau klien untuk cek jadwal kosong.</p>
+            </div>
+            <button type="button" onclick="salinLinkPortofolio()" class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">🔗 Salin Link Website</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900">⚙️ Kuota Default (Semua Tanggal)</h2>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-semibold text-slate-600">Default FG Outdoor / Jam</label>
+              <input id="kuotaDefOut" type="number" min="0" class="w-full mt-1 px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600">Default Sesi Studio / Jam</label>
+              <input id="kuotaDefStd" type="number" min="0" class="w-full mt-1 px-3 py-2 border rounded-lg">
+            </div>
+          </div>
+          <button type="button" onclick="simpanKuotaDefault()" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-lg">Simpan Default</button>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">🗓️ Sesuaikan Kuota FG di Tanggal Tertentu</h2>
+            <p class="text-[11px] text-slate-500">Isi <b>0</b> jika tanggal tersebut libur/penuh, atau naikkan angka jika tim FG sedang lengkap (misal 5 FG avail).</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+            <div><label class="font-semibold text-slate-600">Tanggal</label><input id="ktTanggal" type="date" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold text-slate-600">FG Outdoor Avail</label><input id="ktOutdoor" type="number" min="0" value="3" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold text-slate-600">Slot Studio Avail</label><input id="ktStudio" type="number" min="0" value="1" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+            <div><label class="font-semibold text-slate-600">Catatan (Opsional)</label><input id="ktCatatan" type="text" placeholder="Wisuda UNDIP / Libur" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+          </div>
+          <button type="button" onclick="simpanKuotaTanggal()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💾 Simpan Kuota Tanggal Ini</button>
+
+          <div class="pt-3 border-t border-slate-100">
+            <h3 class="text-xs font-bold text-slate-700 mb-2">Daftar Tanggal dengan Kuota Khusus:</h3>
+            <div id="listKuotaKhusus" class="space-y-2 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL TEMPLATE CHAT WA SATUAN -->
+  <div id="modalWa" onclick="if(event.target === this) tutupModal('modalWa')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h2 id="waModalTitle" class="text-sm font-bold text-slate-900">💬 Kirim WA Klien</h2>
+        <button type="button" onclick="tutupModal('modalWa')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <div id="waModalBody" class="space-y-3 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG -->
+  <div id="modalEdit" onclick="if(event.target === this) tutupModal('modalEdit')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between">
+        <h2 id="editTitle" class="text-sm font-bold text-slate-900">✏️ Edit Klien</h2>
+        <button type="button" onclick="tutupModal('modalEdit')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <input type="hidden" id="edTab"><input type="hidden" id="edRow">
+      <div class="grid grid-cols-2 gap-2">
+        <div><label class="font-semibold text-slate-600">Fotografer (FG)</label><input id="edFg" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+        <div><label class="font-semibold text-slate-600">Jam</label><input id="edJam" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      </div>
+      <div><label class="font-semibold text-slate-600">Lokasi</label><input id="edLokasi" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      <div><label class="font-semibold text-slate-600">Add-on</label><input id="edAddOn" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      <div><label class="font-semibold text-slate-600">Link Folder Drive</label><input id="edLink" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="font-semibold text-slate-600">Status Bayar</label>
+          <select id="edStatus" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
+        </div>
+        <div><label class="font-semibold text-slate-600">Nominal Dibayar</label><input id="edDibayar" type="number" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="font-semibold text-slate-600">Status Edit</label>
+          <select id="edStatusEdit" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option>Belum Pilih</option><option>Proses Edit</option><option>Selesai</option></select>
+        </div>
+        <div class="owner-only hidden">
+          <label class="font-semibold text-slate-600">Fee FG (Kolom S)</label>
+          <select id="edFeeFg" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option value="">Belum Cair</option><option value="✅ Selesai">✅ Selesai</option></select>
+        </div>
+      </div>
+      <button type="button" id="btnSimpanEdit" onclick="simpanEditKlien()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">💾 Simpan Perubahan</button>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT BOOKING (AUTO-EKSTRAK + PREVIEW KOLOM) -->
+  <div id="modalInput" onclick="if(event.target === this) tutupModal('modalInput')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl p-5 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">📥 Input Booking Klien</h2>
+        <button type="button" onclick="tutupModal('modalInput')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+
+      <div class="flex gap-2">
+        <select id="inputTargetTab" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg font-semibold">
+          <option value="2026">Tab 2026</option><option value="2027">Tab 2027</option><option value="STUDIO">Tab STUDIO</option>
+        </select>
+        <button type="button" onclick="ekstrakRawChatKeForm()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg">⚡ Ekstrak Chat</button>
+      </div>
+
+      <textarea id="rawChatInput" rows="4" oninput="ekstrakRawChatKeForm()" placeholder="Paste format booking WA di sini (kolom di bawah akan terisi otomatis)..."
+        class="w-full p-2.5 font-mono border border-slate-300 rounded-lg bg-slate-50"></textarea>
+
+      <!-- Preview Kolom yang Bisa Langsung Dicek/Dilengkapi -->
+      <div class="border-t border-slate-200 pt-3 space-y-2">
+        <p class="text-[11px] font-bold text-slate-500 uppercase">Cek & Lengkapi Hasil Ekstraksi</p>
+        <div class="grid grid-cols-2 gap-2">
+          <div><label class="font-semibold text-slate-600">Nama *</label><input id="inNama" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">No WA</label><input id="inNoWa" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Tanggal Foto</label><input id="inTanggal" type="text" placeholder="dd/mm/yyyy atau 15 Des 2026" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Jam</label><input id="inJam" type="text" placeholder="08.00" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Kampus</label><input id="inKampus" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Lokasi</label><input id="inLokasi" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Paket</label><input id="inPaket" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Add-on</label><input id="inAddOn" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Instagram</label><input id="inIg" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">MUA</label><input id="inMua" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Attire / Kebaya</label><input id="inAttire" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div><label class="font-semibold text-slate-600">Tau Eterluck Dari</label><input id="inTauDari" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div>
+            <label class="font-semibold text-slate-600">Status</label>
+            <select id="inStatus" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
+          </div>
+          <div><label class="font-semibold text-slate-600">Nominal DP / Dibayar</label><input id="inDibayar" type="number" placeholder="0" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+        </div>
+      </div>
+
+      <p id="inputStatus" class="text-xs hidden"></p>
+      <button type="button" id="btnSimpanRaw" onclick="kirimRawChat()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">💾 Simpan ke Sheet</button>
+    </div>
+  </div>
+
+  <!-- MODAL BACKUP LIST PILIHAN FOTO KLIEN -->
+  <div id="modalBackupFoto" onclick="if(event.target === this) tutupModal('modalBackupFoto')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="bfTitle" class="text-sm font-bold text-slate-900">📋 List Pilihan Foto</h2>
+          <p id="bfSub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" onclick="tutupModal('modalBackupFoto')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <textarea id="bfText" rows="11" readonly class="w-full p-3 font-mono bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+      <button type="button" onclick="copyText('bfText')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">📋 Salin Daftar Nama File</button>
+    </div>
+  </div>
+
+  <!-- MODAL INVOICE PDF -->
+  <div id="modalInvoice" onclick="if(event.target === this) tutupModal('modalInvoice')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 text-center space-y-4">
+      <h2 class="text-base font-bold text-slate-900">🧾 Invoice PDF</h2>
+      <div id="invoiceBody" class="text-xs text-slate-600">Memproses...</div>
+      <div id="invoiceActions" class="space-y-2 hidden">
+        <a id="invBtnWa" href="#" target="_blank" class="block w-full py-2.5 bg-emerald-500 text-white text-xs font-bold rounded-xl">💬 Kirim WA (+ Link Invoice)</a>
+        <a id="invBtnDl" href="#" target="_blank" class="block w-full py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl">⬇️ Unduh PDF</a>
+        <a id="invBtnView" href="#" target="_blank" class="block w-full py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl">👁️ Lihat Dokumen</a>
+      </div>
+      <button type="button" onclick="tutupModal('modalInvoice')" class="w-full py-2 text-xs text-slate-500">Tutup</button>
+    </div>
+  </div>
+
+  <script>
+    var activePin = sessionStorage.getItem('eterluck_pin') || "";
+    var userRole = "", allData = [], analitikData = null;
+    var webAppBaseUrl = "";
+    var isoToday = "", isoBesok = "", currentTab = "ALL", currentMode = "ALL";
+    var currentEditFilter = "AKTIF";
+    var namaBulanFull = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+    var namaHariFull = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+
+    function formatRp(n) {
+      var num = parseInt(n, 10) || 0;
+      var neg = num < 0;
+      var formatted = Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+      return (neg ? "-Rp " : "Rp ") + formatted;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function bukaModal(id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.classList.remove('hidden');
+      e.classList.add('flex');
+    }
+
+    function tutupModal(id) {
+      var e = document.getElementById(id);
+      if (!e) return;
+      e.classList.add('hidden');
+      e.classList.remove('flex');
+    }
+
+    function fallbackCopy(teks, onSuccess) {
+      var ta = document.createElement('textarea');
+      ta.value = teks;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try { ta.setSelectionRange(0, 99999); } catch (e) {}
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (onSuccess) onSuccess();
+    }
+
+    function salinTeksAman(teks, pesanSukses) {
+      var done = function() { alert(pesanSukses || '✅ Teks berhasil disalin!'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(done).catch(function() {
+          fallbackCopy(teks, done);
+        });
+      } else {
+        fallbackCopy(teks, done);
+      }
+    }
+
+    function copyText(id) {
+      var el = document.getElementById(id);
+      if (!el || !el.value) return alert("Tidak ada teks untuk disalin.");
+      salinTeksAman(el.value, "✅ Teks berhasil disalin!");
+    }
+
+    function buatLinkGaleri(k) {
+      if (window.ETERLUCK_DOMAIN) {
+        return window.ETERLUCK_DOMAIN + "/galeri?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+      }
+      if (!webAppBaseUrl) return "";
+      return webAppBaseUrl + "?page=galeri&tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+    }
+
+    function salinLinkGaleri(idx) {
+      var k = allData[idx];
+      if (!k) return;
+      var link = buatLinkGaleri(k);
+      if (!link) return alert("❌ URL Web App belum terdeteksi.");
+      salinTeksAman(link, "✅ Link Galeri untuk " + k.nama + " berhasil disalin!\n\n" + link);
+    }
+
+    function hitungRentangJam(jamStr, dur) {
+      var m = String(jamStr || "").match(/(\d{1,2})[\.:](\d{2})/);
+      if (!m) return jamStr || "-";
+      var tot = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (parseInt(dur, 10) || 60);
+      return m[1].padStart(2, '0') + "." + m[2] + " - " + String(Math.floor(tot / 60) % 24).padStart(2, '0') + "." + String(tot % 60).padStart(2, '0');
+    }
+
+    function hitungBatas30Hari(tglIso) {
+      if (!tglIso) return "-";
+      var p = tglIso.split("-"), d = new Date(p[0], p[1] - 1, p[2]);
+      d.setDate(d.getDate() + 30);
+      return d.getDate() + " " + namaBulanFull[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      activePin = document.getElementById('pinInput').value.trim();
+      var btn = document.getElementById('btnLogin');
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      document.getElementById('loginError').classList.add('hidden');
+      muatData();
+    }
+
+    function muatData() {
+      var btnLogin = document.getElementById('btnLogin');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnLogin.disabled = false;
+          btnLogin.innerText = "Masuk";
+          if (!res || !res.ok) {
+            sessionStorage.removeItem('eterluck_pin');
+            document.getElementById('loginError').innerText = (res && res.error) || "Gagal memuat data.";
+            document.getElementById('loginError').classList.remove('hidden');
+            return;
+          }
+          sessionStorage.setItem('eterluck_pin', activePin);
+          userRole = res.role;
+          webAppBaseUrl = res.webAppUrl || "";
+          allData = res.data || [];
+          analitikData = res.analitik;
+          isoToday = res.isoToday;
+          isoBesok = res.isoBesok;
+
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('appScreen').classList.remove('hidden');
+          document.getElementById('roleBadge').innerText = userRole;
+          document.querySelectorAll('.owner-only').forEach(function(el) {
+            if (userRole === "owner") el.classList.remove('hidden');
+            else el.classList.add('hidden');
+          });
+
+          document.getElementById('stHariIni').innerText = res.stats.hariIni;
+          document.getElementById('stBesok').innerText = res.stats.besok;
+          document.getElementById('stPiutang').innerText = formatRp(res.stats.totalPiutang);
+          document.getElementById('stJmlPiutang').innerText = res.stats.jmlPiutang + " klien";
+          document.getElementById('stAntrean').innerText = res.stats.antreanEdit;
+          document.getElementById('stFeeFg').innerText = formatRp(res.stats.totalFeeBelum);
+
+          var fgSel = document.getElementById('timFgSelect');
+          fgSel.innerHTML = (res.fgList || []).map(function(f) {
+            return '<option value="' + esc(f) + '">' + esc(f) + '</option>';
+          }).join('');
+          if (!document.getElementById('timDateInput').value) document.getElementById('timDateInput').value = isoBesok;
+          if (!document.getElementById('massalDateInput').value) document.getElementById('massalDateInput').value = isoBesok;
+          if (!document.getElementById('analitikBulan').value) document.getElementById('analitikBulan').value = isoToday.slice(0, 7);
+
+          renderList();
+          renderTaskEdit();
+          if (userRole === "owner") { renderAnalitik(); renderSumberWeb(); }
+        })
+        .withFailureHandler(function(err) {
+          btnLogin.disabled = false;
+          btnLogin.innerText = "Masuk";
+          document.getElementById('loginError').innerText = "❌ Error koneksi: " + (err && err.message ? err.message : err);
+          document.getElementById('loginError').classList.remove('hidden');
+        })
+        .getWebAppData(activePin);
+    }
+
+    function bukaHalaman(page) {
+      if ((page === 'analitik' || page === 'pricelist') && userRole !== 'owner') return;
+
+      document.querySelectorAll('.page-section').forEach(function(p) { p.classList.add('hidden'); });
+      var target = document.getElementById('page-' + page);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(function(b) {
+        var isOwnerOnly = b.classList.contains('owner-only');
+        var hideClass = (isOwnerOnly && userRole !== 'owner') ? ' hidden' : '';
+        b.className = "nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0" + (isOwnerOnly ? ' owner-only' : '') + hideClass;
+      });
+      var activeBtn = document.getElementById('nav-' + page);
+      if (activeBtn) {
+        var isOwnerAct = activeBtn.classList.contains('owner-only');
+        var hideAct = (isOwnerAct && userRole !== 'owner') ? ' hidden' : '';
+        activeBtn.className = "nav-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white shrink-0" + (isOwnerAct ? ' owner-only' : '') + hideAct;
+      }
+
+      if (page === 'edit') renderTaskEdit();
+      if (page === 'pricelist') muatPricelistWeb();
+      if (page === 'kuota') muatKuotaWeb();
+    }
+
+    function setTab(t) {
+      currentTab = t;
+      document.querySelectorAll('.tab-btn').forEach(function(b) {
+        b.className = "tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600";
+      });
+      document.getElementById('tabBtn-' + t).className = "tab-btn px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white";
+      renderList();
+    }
+
+    function setMode(m) {
+      currentMode = m;
+      document.querySelectorAll('.mode-btn').forEach(function(b) {
+        b.className = "mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600";
+      });
+      document.getElementById('modeBtn-' + m).className = "mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-blue-600 text-white";
+      if (m === 'HARI_INI' || m === 'BESOK') document.getElementById('dateFilter').value = "";
+      renderList();
+    }
+
+    function resetFilter() {
+      document.getElementById('searchInput').value = "";
+      document.getElementById('dateFilter').value = "";
+      setTab('ALL');
+      setMode('ALL');
+    }
+
+    function renderList() {
+      var q = document.getElementById('searchInput').value.toLowerCase().trim();
+      var tglPick = document.getElementById('dateFilter').value;
+      var filtered = allData.filter(function(item) {
+        if (currentTab !== "ALL" && item.tab !== currentTab) return false;
+        if (currentMode === "HARI_INI" && item.tglIso !== isoToday) return false;
+        if (currentMode === "BESOK" && item.tglIso !== isoBesok) return false;
+        if (currentMode === "PIUTANG" && (item.isLunas || item.sisa <= 0)) return false;
+        if (currentMode === "EDIT" && item.isEditSelesai) return false;
+        if (tglPick && item.tglIso !== tglPick) return false;
+        var hay = ((item.nama || "") + " " + (item.kampus || "") + " " + (item.fg || "") + " " + (item.paket || "")).toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        return true;
+      });
+
+      var shownCount = Math.min(filtered.length, 60);
+      document.getElementById('resultInfo').innerText =
+        "Menampilkan " + shownCount + (filtered.length > 60 ? " (dari " + filtered.length + " cocok)" : "") + " / " + allData.length + " total klien";
+
+      var container = document.getElementById('klienContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = '<div class="col-span-full bg-white p-8 rounded-xl text-center text-sm text-slate-500 border">Tidak ada data cocok.</div>';
+        return;
+      }
+
+      var html = "";
+      filtered.slice(0, 60).forEach(function(k) {
+        var idx = allData.indexOf(k);
+        var badgeBayar = k.isLunas
+          ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-100 text-emerald-700 rounded-full shrink-0">Lunas</span>'
+          : '<span class="px-2 py-0.5 text-[11px] font-semibold bg-red-100 text-red-700 rounded-full shrink-0">Sisa ' + formatRp(k.sisa) + '</span>';
+        var badgeEdit = k.isEditSelesai
+          ? '<span class="px-2 py-0.5 text-[11px] bg-slate-100 text-slate-600 rounded-full">Edit Selesai</span>'
+          : '<span class="px-2 py-0.5 text-[11px] bg-amber-100 text-amber-700 rounded-full">' + esc(k.statusEdit || "Belum Pilih") + '</span>';
+        var badgeFee = (userRole === 'owner' && k.isFeeCair)
+          ? '<span class="px-2 py-0.5 text-[11px] bg-purple-100 text-purple-700 rounded-full">Fee Cair</span>'
+          : '';
+
+        html += '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">' +
+          '<div>' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div><span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-900 text-white rounded mr-1">' + esc(k.tab) + '</span>' +
+              '<h3 class="inline font-bold text-slate-900 text-sm">' + esc(k.nama) + '</h3></div>' +
+              badgeBayar +
+            '</div>' +
+            '<div class="mt-2 text-xs text-slate-600 space-y-1">' +
+              '<p>📅 <b>' + esc(k.tglTampil) + '</b> • ⏰ ' + esc(k.jam) + ' WIB (' + (k.durasi || 60) + ' mnt)</p>' +
+              '<p>📍 ' + esc(k.kampus) + (k.lokasi ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
+              '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
+            '</div>' +
+            '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeEdit + badgeFee + '</div>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">' +
+            '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-500 text-white rounded-lg">💬 WA</button>' +
+            '<button type="button" onclick="bukaModalEdit(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">✏️ Edit</button>' +
+            '<button type="button" onclick="buatInvoiceWeb(\'' + esc(k.tab) + '\', ' + k.row + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg">🧾 Invoice</button>' +
+            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 text-blue-700 rounded-lg">📁 Drive</a>' : '') +
+            (k.linkFolder ? '<button type="button" onclick="salinLinkGaleri(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg">🖼️ Link Galeri</button>' : '') +
+            (!k.isLunas ? '<button type="button" onclick="aksiCepat(\'' + esc(k.tab) + '\', ' + k.row + ', \'lunas\')" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-lg">✅ Lunas</button>' : '') +
+            (!k.isEditSelesai ? '<button type="button" onclick="aksiCepat(\'' + esc(k.tab) + '\', ' + k.row + ', \'edit_selesai\')" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-50 text-amber-700 rounded-lg">🎨 Selesai</button>' : '') +
+          '</div>' +
+        '</div>';
+      });
+      container.innerHTML = html;
+    }
+
+    // TEMPLATE CHAT WA SATUAN
+    function buatTeksWa(k, jenis) {
+      var batas = hitungBatas30Hari(k.tglIso);
+      var link = k.linkFolder || "(Link belum tersedia)";
+      if (jenis === "reminder") {
+        return "Halo Kak " + k.nama + "!\n\n" +
+          "Mengingatkan kembali untuk jadwal sesi foto wisudanya bersama Eterluck Graduation besok ya kak! 😍\n\n" +
+          "Sebagai informasi, untuk tagihan sesi fotonya masih terdapat sisa pelunasan sebesar *" + formatRp(k.sisa) + "* (Total Tagihan: " + formatRp(k.total) + ", Sudah DP: " + formatRp(k.dibayar) + ").\n\n" +
+          "Pelunasan dapat dilakukan maksimal hari ini melalui QRIS kemarin ya kak. Mohon segera kirimkan bukti transfer setelah transaksi berhasil agar kami dapat menerbitkan surat tugas final kepada tim kami. Harap menjadi catatan bahwa tim fotografer kami tidak dapat diberangkatkan ke lokasi besok apabila administrasi belum diselesaikan secara penuh.\n\n" +
+          "Terima kasih dan sampai jumpa besok, Kak! ✨";
+      }
+      if (jenis === "mentahan") {
+        var linkGaleri = buatLinkGaleri(k);
+        var infoPilih = linkGaleri
+          ? "\n\nUntuk memudahkan memilih foto yang mau diedit, Kakak bisa langsung pilih lewat galeri berikut (otomatis, bisa klik kirim list ke WA admin atau salin list dan kirim manual ke WA admin):\n🖼️ " + linkGaleri
+          : "";
+        return "Halo Kak " + k.nama + ", terima kasih banyak sudah mempercayakan momen bahagianya bersama kami.\n\n" +
+          "Berikut kami kirimkan tautan Google Drive untuk hasil fotonya tadi yaa:\n\n" + link + infoPilih + "\n\n" +
+          "Tautan ini dapat diakses dan diunduh hingga " + batas + ". Pastikan semua fotonya segera disimpan ke perangkat pribadi sebelum batas waktu tersebut ya, Kak.\n\n" +
+          "Jika ada kendala saat membuka tautan atau butuh bantuan lainnya, jangan ragu untuk mengabari kami. Semoga Kakak suka dengan hasilnya!";
+      }
+      if (jenis === "editan") {
+        return "Halo Kak " + k.nama + "!\n\n" +
+          "Seluruh proses edit foto kakak sudah selesai dan seluruh file sudah berhasil diupload ke link Google Drive yang sama dengan kemarin.\n\n" +
+          "Atau kakak bisa akses dan unduh hasilnya melalui tautan berikut:\n\n🔗 " + link + "\n\n" +
+          "Catatan: Sangat disarankan untuk langsung mengunduh dan mencadangkan file tersebut ke perangkat pribadi ya, Kak. Masa aktif tautan berlaku hingga " + batas + ".\n\n" +
+          "Terima kasih banyak sudah mempercayakan momen berharganya bersama kami! Semoga suka dan puas dengan hasilnya, ya. Sehat dan sukses selalu, Kak!";
+      }
+      if (jenis === "konfirmasi") {
+        var rentang = hitungRentangJam(k.jam, k.durasi);
+        return "Halo Kak " + k.nama + "! 👋\n\n" +
+          "Perkenalkan saya *" + k.fg + "*, fotografer dari *Eterluck Graduation* yang akan bertugas untuk sesi foto wisuda kakak.\n\n" +
+          "Izin mengonfirmasi kembali jadwal sesi fotonya ya kak:\n" +
+          "• Tanggal: " + k.tglTampil + "\n" +
+          "• Jam: " + rentang + " WIB\n" +
+          "• Kampus/Lokasi: " + k.kampus + (k.lokasi ? " (" + k.lokasi + ")" : "") + "\n" +
+          "• Paket: " + k.paket + "\n\n" +
+          "Apakah ada moodboard yang bisa saya cek terlebih dahulu?\n" +
+          "Untuk titik kumpul besok mau dimana kak? Terima kasih, sampai jumpa! 📸✨";
+      }
+      return "";
+    }
+
+    function bukaModalWa(idx) {
+      var k = allData[idx];
+      if (!k) return;
+      document.getElementById('waModalTitle').innerText = "💬 Template WA — " + k.nama;
+      var items = [
+        { key: "reminder", label: "1. Reminder Pelunasan H-1" },
+        { key: "konfirmasi", label: "2. Konfirmasi FG ke Klien" },
+        { key: "mentahan", label: "3. Link File Mentahan" },
+        { key: "editan", label: "4. Link Hasil Editan" }
+      ];
+      var html = "";
+      items.forEach(function(it) {
+        var teks = buatTeksWa(k, it.key);
+        var url = k.cleanWa ? ("https://api.whatsapp.com/send?phone=" + k.cleanWa + "&text=" + encodeURIComponent(teks)) : "";
+        var btnKirim = url
+          ? '<a href="' + url + '" target="_blank" class="px-3 py-1 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-lg">Kirim WA</a>'
+          : '<span class="px-2.5 py-1 bg-slate-200 text-slate-500 font-semibold rounded-lg">No WA Kosong</span>';
+        html += '<div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">' +
+          '<div class="flex items-center justify-between gap-2"><b class="text-slate-800">' + esc(it.label) + '</b>' + btnKirim + '</div>' +
+          '<textarea rows="3" readonly class="w-full p-2 text-[11px] font-mono bg-white border rounded">' + esc(teks) + '</textarea>' +
+        '</div>';
+      });
+      document.getElementById('waModalBody').innerHTML = html;
+      bukaModal('modalWa');
+    }
+
+    // EDIT KLIEN & ASSIGN FG
+    function normalisasiStatusEdit(k) {
+      if (k.isEditSelesai) return "Selesai";
+      var low = String(k.statusEdit || "").toLowerCase();
+      if (low.includes("proses") || low.includes("edit")) return "Proses Edit";
+      return "Belum Pilih";
+    }
+
+    function bukaModalEdit(idx) {
+      var k = allData[idx];
+      if (!k) return;
+      document.getElementById('editTitle').innerText = "✏️ Edit: " + k.nama + " (" + k.tab + ")";
+      document.getElementById('edTab').value = k.tab;
+      document.getElementById('edRow').value = k.row;
+      document.getElementById('edFg').value = k.fg === "TBD" ? "" : (k.fg || "");
+      document.getElementById('edJam').value = k.jam || "";
+      document.getElementById('edLokasi').value = k.lokasi || "";
+      document.getElementById('edAddOn').value = k.addOn || "";
+      document.getElementById('edLink').value = k.linkFolder || "";
+      document.getElementById('edStatus').value = k.isLunas ? "Lunas" : (k.dibayar > 0 ? "DP" : "Belum Bayar");
+      document.getElementById('edDibayar').value = k.dibayar || 0;
+      document.getElementById('edStatusEdit').value = normalisasiStatusEdit(k);
+      if (userRole === "owner") document.getElementById('edFeeFg').value = k.isFeeCair ? "✅ Selesai" : "";
+      var btn = document.getElementById('btnSimpanEdit');
+      btn.disabled = false;
+      btn.innerText = "💾 Simpan Perubahan";
+      bukaModal('modalEdit');
+    }
+
+    function simpanEditKlien() {
+      var btn = document.getElementById('btnSimpanEdit');
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      var payload = {
+        tab: document.getElementById('edTab').value,
+        row: document.getElementById('edRow').value,
+        fg: document.getElementById('edFg').value.trim(),
+        jam: document.getElementById('edJam').value.trim(),
+        lokasi: document.getElementById('edLokasi').value.trim(),
+        addOn: document.getElementById('edAddOn').value.trim(),
+        linkFolder: document.getElementById('edLink').value.trim(),
+        status: document.getElementById('edStatus').value,
+        dibayar: document.getElementById('edDibayar').value,
+        statusEdit: document.getElementById('edStatusEdit').value
+      };
+      if (userRole === "owner") payload.statusFeeFG = document.getElementById('edFeeFg').value;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan Perubahan";
+          if (res && res.ok) { tutupModal('modalEdit'); muatData(); }
+          else alert("❌ " + ((res && res.error) || "Gagal menyimpan."));
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan Perubahan";
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webEditKlien(activePin, payload);
+    }
+
+    // SALIN FORMAT TIM FG
+    function generateFormatTim() {
+      var fg = document.getElementById('timFgSelect').value;
+      var tglIso = document.getElementById('timDateInput').value;
+      if (!fg || !tglIso) return alert("Pilih FG dan tanggal terlebih dahulu.");
+
+      var p = tglIso.split("-"), d = new Date(p[0], p[1] - 1, p[2]);
+      var tglTeks = namaHariFull[d.getDay()] + ", " + d.getDate() + " " + namaBulanFull[d.getMonth()] + " " + d.getFullYear();
+
+      var list = allData.filter(function(k) {
+        return k.tglIso === tglIso && String(k.fg || "").toLowerCase().includes(fg.toLowerCase());
+      });
+      list.sort(function(a, b) { return String(a.jam || "").localeCompare(String(b.jam || "")); });
+
+      if (list.length === 0) {
+        document.getElementById('timOutput').value = "Tidak ada jadwal untuk " + fg + " pada " + tglTeks;
+        return;
+      }
+
+      var teks = "📸 JADWAL TIM ETERLUCK\nFG: " + fg + "\nTanggal: " + tglTeks + "\n\n";
+      list.forEach(function(k, idx) {
+        teks += (idx + 1) + ". " + k.nama + " (" + k.tab + ")\n" +
+          "• Jam: " + hitungRentangJam(k.jam, k.durasi) + " (" + (k.durasi || 60) + " mnt)\n" +
+          "• Kampus: " + (k.kampus || "-") + "\n" +
+          "• Lokasi: " + (k.lokasi || "-") + "\n" +
+          "• Paket: " + (k.paket || "-") + "\n";
+        if (k.addOn && k.addOn !== "-") teks += "• Add-on: " + k.addOn + "\n";
+        teks += "• WA Klien: " + (k.noWa || "-") + "\n" +
+          "• Link Upload: " + (k.linkFolder || "(Link belum tersedia)") + "\n\n";
+      });
+      teks += "Semangat bertugas! Jangan lupa kabari jika sudah di lokasi 🙌";
+      document.getElementById('timOutput').value = teks;
+    }
+
+    // CHAT MASSAL
+    function renderMassal() {
+      var tglIso = document.getElementById('massalDateInput').value;
+      var jenis = document.getElementById('massalJenis').value;
+      var list = allData.filter(function(k) {
+        if (k.tglIso !== tglIso) return false;
+        if (jenis === "reminder" && (k.isLunas || k.sisa <= 0)) return false;
+        return true;
+      });
+      var cont = document.getElementById('massalContainer');
+      if (list.length === 0) {
+        cont.innerHTML = '<p class="text-xs text-slate-500 text-center py-6">Tidak ada klien untuk kriteria ini.</p>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(k, i) {
+        var url = k.cleanWa ? ("https://api.whatsapp.com/send?phone=" + k.cleanWa + "&text=" + encodeURIComponent(buatTeksWa(k, jenis))) : "";
+        var subInfo = (jenis === 'reminder') ? ('Sisa: ' + formatRp(k.sisa)) : (k.linkFolder ? 'Link Siap' : 'Link Kosong');
+        var btnWa = url
+          ? '<a href="' + url + '" target="_blank" onclick="this.className=\'px-3 py-1.5 bg-slate-400 text-white text-xs font-bold rounded-lg\'; this.innerText=\'✅ Dibuka\';" class="px-3 py-1.5 bg-emerald-500 text-white text-xs font-bold rounded-lg shrink-0">💬 Kirim WA</a>'
+          : '<span class="px-3 py-1.5 bg-slate-200 text-slate-500 text-xs font-semibold rounded-lg shrink-0">No WA Kosong</span>';
+
+        return '<div class="flex items-center justify-between gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200">' +
+          '<div class="text-xs"><b>' + (i + 1) + '. ' + esc(k.nama) + '</b> <span class="text-slate-400">[' + esc(k.tab) + ']</span><br>' +
+          '<span class="text-slate-500">' + esc(subInfo) + '</span></div>' +
+          btnWa +
+        '</div>';
+      }).join('');
+    }
+
+    // ANALITIK & KEUANGAN (OWNER)
+    function renderAnalitik() {
+      if (!analitikData) return;
+      var ym = document.getElementById('analitikBulan').value;
+      var d = analitikData.bulanan && analitikData.bulanan[ym];
+      if (!d) {
+        document.getElementById('analitikRingkas').innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">Belum ada data di bulan ini.</div>';
+        document.getElementById('analitikFg').innerHTML = "-";
+        document.getElementById('analitikTop').innerHTML = "-";
+        renderSumberWeb();
+        return;
+      }
+      var laba = d.kasMasuk - d.biaya;
+      document.getElementById('analitikRingkas').innerHTML =
+        '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Total Sesi</p><p class="text-lg font-bold">' + d.klien + '</p></div>' +
+        '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Omzet Masuk</p><p class="text-sm font-bold text-blue-600">' + formatRp(d.kasMasuk) + '</p></div>' +
+        '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Biaya FG</p><p class="text-sm font-bold text-red-600">-' + formatRp(d.biaya) + '</p></div>' +
+        '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Laba Bersih</p><p class="text-sm font-bold text-emerald-600">' + formatRp(laba) + '</p></div>';
+
+      var fgKeys = Object.keys(d.fg || {}).sort(function(a, b) { return d.fg[b].belum - d.fg[a].belum; });
+      document.getElementById('analitikFg').innerHTML = fgKeys.length ? fgKeys.map(function(f) {
+        var x = d.fg[f];
+        return '<div class="p-2 bg-white rounded-lg border flex justify-between">' +
+          '<div><b>' + esc(f) + '</b> (' + x.sesi + ' sesi)<br><span class="text-emerald-600">Cair: ' + formatRp(x.cair) + '</span></div>' +
+          '<div class="text-right"><span class="text-red-600 font-bold">Belum: ' + formatRp(x.belum) + '</span></div>' +
+        '</div>';
+      }).join('') : '<p class="text-slate-400">Belum ada data FG.</p>';
+
+      var topP = Object.keys(d.paket || {}).sort(function(a, b) { return d.paket[b] - d.paket[a]; }).slice(0, 5)
+        .map(function(k) { return esc(k) + ' (' + d.paket[k] + ')'; }).join(', ');
+      var topK = Object.keys(d.kampus || {}).sort(function(a, b) { return d.kampus[b] - d.kampus[a]; }).slice(0, 5)
+        .map(function(k) { return '<li>' + esc(k) + ': <b>' + d.kampus[k] + '</b></li>'; }).join('');
+      document.getElementById('analitikTop').innerHTML =
+        '<p><b>Top Paket:</b> ' + (topP || '-') + '</p>' +
+        '<p class="mt-2"><b>Top Kampus:</b></p>' +
+        '<ul class="list-disc pl-4">' + (topK || '<li>-</li>') + '</ul>';
+      renderSumberWeb();
+    }
+
+    function renderSumberWeb() {
+      if (!analitikData) return;
+      var mode = document.getElementById('sumberMode').value;
+      var obj = analitikData.sumberAll || {}, tot = analitikData.totalAll || 0;
+      if (mode === "bulan") {
+        var d = analitikData.bulanan && analitikData.bulanan[document.getElementById('analitikBulan').value];
+        obj = d ? (d.sumber || {}) : {};
+        tot = d ? d.klien : 0;
+      }
+      var keys = Object.keys(obj).sort(function(a, b) { return obj[b] - obj[a]; });
+      if (!keys.length || !tot) {
+        document.getElementById('analitikSumber').innerHTML = '<p class="text-xs text-slate-500">Belum ada data.</p>';
+        return;
+      }
+      document.getElementById('analitikSumber').innerHTML = keys.map(function(k, i) {
+        var pct = Math.round((obj[k] / tot) * 100);
+        return '<div>' +
+          '<div class="flex justify-between text-xs mb-1"><span><b>' + (i + 1) + '. ' + esc(k) + '</b></span><span><b>' + obj[k] + '</b> (' + pct + '%)</span></div>' +
+          '<div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden"><div class="bg-purple-600 h-full" style="width:' + pct + '%"></div></div>' +
+        '</div>';
+      }).join('');
+    }
+
+    // PRICELIST (OWNER) — STANDAR + CUSTOM
+    function tambahBarisPaketCustom(nama, harga, durasi) {
+      var row = document.createElement('div');
+      row.className = 'custom-pkg-row grid grid-cols-12 gap-1.5 items-center text-xs';
+      row.innerHTML =
+        '<input type="text" placeholder="Nama Paket" value="' + esc(nama || '') + '" class="cp-nama col-span-5 px-2 py-1.5 border rounded">' +
+        '<input type="number" placeholder="Harga" value="' + esc(harga || '') + '" class="cp-harga col-span-4 px-2 py-1.5 border rounded">' +
+        '<input type="number" placeholder="Mnt" value="' + esc(durasi || 60) + '" class="cp-durasi col-span-2 px-2 py-1.5 border rounded">' +
+        '<button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1.5 text-red-600 font-bold hover:bg-red-50 rounded">✕</button>';
+      document.getElementById('customPaketContainer').appendChild(row);
+    }
+
+    function tambahBarisAddonCustom(nama, harga) {
+      var row = document.createElement('div');
+      row.className = 'custom-addon-row grid grid-cols-12 gap-1.5 items-center text-xs';
+      row.innerHTML =
+        '<input type="text" placeholder="Nama Add-on" value="' + esc(nama || '') + '" class="ca-nama col-span-6 px-2 py-1.5 border rounded">' +
+        '<input type="number" placeholder="Harga" value="' + esc(harga || '') + '" class="ca-harga col-span-5 px-2 py-1.5 border rounded">' +
+        '<button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1.5 text-red-600 font-bold hover:bg-red-50 rounded">✕</button>';
+      document.getElementById('customAddonContainer').appendChild(row);
+    }
+
+    function muatPricelistWeb() {
+      document.getElementById('plStatus').classList.add('hidden');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) return;
+          var d = res.data;
+          var pkts = ['bronze','silver','gold','platinum','diamond','epic','legend'];
+          document.getElementById('pricelistPaketGrid').innerHTML = pkts.map(function(p) {
+            return '<label class="capitalize font-medium">' + p + '</label>' +
+              '<input id="pl_' + p + '" type="number" value="' + esc(d[p]) + '" class="px-2 py-1.5 border rounded">' +
+              '<input id="pl_dur_' + p + '" type="number" value="' + esc(d['dur_' + p]) + '" class="px-2 py-1.5 border rounded">';
+          }).join('');
+
+          var ads = [['fisheye','Fisheye'],['transport','Transport'],['extra','Extra Time'],['kilat','Fast Track'],['cetak','Cetak']];
+          document.getElementById('pricelistAddonGrid').innerHTML = ads.map(function(a) {
+            return '<label class="font-medium">' + a[1] + '</label>' +
+              '<input id="pl_' + a[0] + '" type="number" value="' + esc(d[a[0]]) + '" class="px-2 py-1.5 border rounded">';
+          }).join('');
+
+          document.getElementById('customPaketContainer').innerHTML = "";
+          (d.customPackages || []).forEach(function(cp) {
+            tambahBarisPaketCustom(cp.nama, cp.harga, cp.durasi);
+          });
+
+          document.getElementById('customAddonContainer').innerHTML = "";
+          (d.customAddons || []).forEach(function(ca) {
+            tambahBarisAddonCustom(ca.nama, ca.harga);
+          });
+        })
+        .withFailureHandler(function(err) {
+          var st = document.getElementById('plStatus');
+          st.className = "text-xs font-semibold text-red-600";
+          st.innerText = "❌ Gagal memuat pricelist: " + (err && err.message ? err.message : err);
+        })
+        .webGetPricelist(activePin);
+    }
+
+    function simpanPricelistWeb() {
+      var btn = document.getElementById('btnSavePl'), st = document.getElementById('plStatus');
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      var data = { customPackages: [], customAddons: [] };
+
+      ['bronze','silver','gold','platinum','diamond','epic','legend'].forEach(function(p) {
+        data[p] = document.getElementById('pl_' + p).value;
+        data['dur_' + p] = document.getElementById('pl_dur_' + p).value;
+      });
+      ['fisheye','transport','extra','kilat','cetak'].forEach(function(a) {
+        data[a] = document.getElementById('pl_' + a).value;
+      });
+
+      document.querySelectorAll('.custom-pkg-row').forEach(function(r) {
+        var nm = r.querySelector('.cp-nama').value.trim();
+        var hg = r.querySelector('.cp-harga').value;
+        var dr = r.querySelector('.cp-durasi').value;
+        if (nm) data.customPackages.push({ nama: nm, harga: hg, durasi: dr });
+      });
+
+      document.querySelectorAll('.custom-addon-row').forEach(function(r) {
+        var nm = r.querySelector('.ca-nama').value.trim();
+        var hg = r.querySelector('.ca-harga').value;
+        if (nm) data.customAddons.push({ nama: nm, harga: hg });
+      });
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan Semua Pricelist";
+          st.className = "text-xs font-semibold " + (res && res.ok ? "text-emerald-600" : "text-red-600");
+          st.innerText = (res && res.ok) ? ("✅ " + res.msg) : ("❌ " + ((res && res.error) || "Gagal menyimpan."));
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan Semua Pricelist";
+          st.className = "text-xs font-semibold text-red-600";
+          st.innerText = "❌ Error: " + (err && err.message ? err.message : err);
+        })
+        .webSavePricelist(activePin, data);
+    }
+
+    // AKSI CEPAT, INPUT RAW CHAT & INVOICE
+    function aksiCepat(tab, row, aksi) {
+      if (!confirm(aksi === 'lunas' ? 'Tandai klien ini LUNAS?' : 'Tandai edit klien ini SELESAI?')) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok) muatData();
+          else alert("❌ " + ((res && res.error) || "Gagal memperbarui status."));
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error koneksi: " + (err && err.message ? err.message : err));
+        })
+        .webUpdateStatus(activePin, tab, row, aksi);
+    }
+
+    var EXTRACT_FIELD_IDS = ['inNama','inNoWa','inTanggal','inJam','inKampus','inLokasi','inPaket','inAddOn','inIg','inMua','inAttire','inTauDari'];
+
+    function bukaModalInput() {
+      document.getElementById('rawChatInput').value = "";
+      EXTRACT_FIELD_IDS.concat(['inDibayar']).forEach(function(id) {
+        document.getElementById(id).value = "";
+      });
+      document.getElementById('inStatus').value = "DP";
+      document.getElementById('inputStatus').classList.add('hidden');
+      var btn = document.getElementById('btnSimpanRaw');
+      btn.disabled = false;
+      btn.innerText = "💾 Simpan ke Sheet";
+      bukaModal('modalInput');
+    }
+
+    function ekstrakRawChatKeForm() {
+      var raw = document.getElementById('rawChatInput').value || "";
+      var lines = raw.split(/\r?\n/);
+
+      // Bersihkan field hasil ekstraksi lama agar tidak nyangkut jika ganti paste chat baru
+      EXTRACT_FIELD_IDS.forEach(function(id) {
+        document.getElementById(id).value = "";
+      });
+      if (!raw.trim()) return;
+
+      var aturan = [
+        { id: 'inNama',    re: /^(?:nama(?:\s+lengkap|\s+klien|\s+wisudawan)?)$/i },
+        { id: 'inNoWa',    re: /^(?:no\.?\s*wa|no\.?\s*hp|no\.?\s*telp|no\.?\s*(?:hp|wa)\s*\/\s*(?:wa|hp)|whatsapp|wa|hp|telp|nomor\s*(?:wa|hp))$/i },
+        { id: 'inTanggal', re: /^(?:tanggal(?:\s+foto|\s+wisuda|\s+sesi)?|tgl(?:\s+foto|\s+wisuda)?|hari\s*\/?\s*tgl|hari\s*\/?\s*tanggal)$/i },
+        { id: 'inJam',     re: /^(?:jam(?:\s+foto|\s+sesi|\s+mulai)?|waktu|pukul|slot(?:\s+jam)?)$/i },
+        { id: 'inKampus',  re: /^(?:kampus|universitas|univ|asal\s+kampus|fakultas\s*\/?\s*kampus|kampus\s*\/?\s*univ)$/i },
+        { id: 'inLokasi',  re: /^(?:lokasi(?:\s+foto)?|tempat(?:\s+foto)?|venue|titik\s+kumpul)$/i },
+        { id: 'inPaket',   re: /^(?:paket(?:\s+foto)?|pilihan\s+paket|package)$/i },
+        { id: 'inAddOn',   re: /^(?:add[\s-]?on|tambahan|extra|layanan\s+tambahan)$/i },
+        { id: 'inIg',      re: /^(?:ig|instagram|instagram\s*\/\s*ig|ig\s*\/\s*instagram|akun\s+ig|username\s+ig)$/i },
+        { id: 'inMua',     re: /^(?:mua|make\s*up(?:\s+artist)?)$/i },
+        { id: 'inAttire',  re: /^(?:attire|kebaya|baju|outfit|busana|dresscode|attire\s*\/\s*kebaya)$/i },
+        { id: 'inTauDari', re: /^(?:tau\s+eterluck\s+dari|tau\s+dari|tahu\s+dari|sumber|info\s+dari|kenal\s+dari)$/i }
+      ];
+
+      var hasil = {};
+      for (var i = 0; i < lines.length; i++) {
+        var cleanLine = lines[i].replace(/^[\s•\-\d\.\)]+/, '').replace(/[*_~`]/g, '').trim();
+        if (!cleanLine) continue;
+
+        var m = cleanLine.match(/^([^:=]+?)\s*[:=]\s*(.*)$/);
+        if (!m) continue;
+
+        var keyRaw = m[1].replace(/[^\w\s\/\.\-]/g, '').trim();
+        var val = m[2].trim();
+
+        if (!val && i + 1 < lines.length) {
+          var nextClean = lines[i + 1].replace(/[*_~`]/g, '').trim();
+          if (nextClean && !/^[^:=]+?\s*[:=]/.test(nextClean)) {
+            val = nextClean;
+          }
+        }
+
+        if (!val || val === "-") continue;
+        for (var a = 0; a < aturan.length; a++) {
+          if (aturan[a].re.test(keyRaw) && !hasil[aturan[a].id]) {
+            hasil[aturan[a].id] = val;
+            break;
+          }
+        }
+      }
+
+      for (var fieldId in hasil) {
+        document.getElementById(fieldId).value = hasil[fieldId];
+      }
+    }
+
+    function kirimRawChat() {
+      var btn = document.getElementById('btnSimpanRaw'), st = document.getElementById('inputStatus');
+      var payload = {
+        nama: document.getElementById('inNama').value.trim(),
+        noWa: document.getElementById('inNoWa').value.trim(),
+        tanggal: document.getElementById('inTanggal').value.trim(),
+        jam: document.getElementById('inJam').value.trim(),
+        kampus: document.getElementById('inKampus').value.trim(),
+        lokasi: document.getElementById('inLokasi').value.trim(),
+        paket: document.getElementById('inPaket').value.trim(),
+        addOn: document.getElementById('inAddOn').value.trim(),
+        ig: document.getElementById('inIg').value.trim(),
+        mua: document.getElementById('inMua').value.trim(),
+        attire: document.getElementById('inAttire').value.trim(),
+        tauDari: document.getElementById('inTauDari').value.trim(),
+        status: document.getElementById('inStatus').value,
+        dibayar: document.getElementById('inDibayar').value
+      };
+
+      if (!payload.nama) {
+        st.className = "text-xs font-semibold text-red-600";
+        st.innerText = "❌ Nama klien belum terisi.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerText = "Menyimpan...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan ke Sheet";
+          st.className = "text-xs font-semibold " + (res && res.ok ? "text-emerald-600" : "text-red-600");
+          st.innerText = (res && res.ok ? "✅ " : "❌ ") + ((res && (res.msg || res.error)) || "Gagal menyimpan.");
+          if (res && res.ok) setTimeout(function() { tutupModal('modalInput'); muatData(); }, 700);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "💾 Simpan ke Sheet";
+          st.className = "text-xs font-semibold text-red-600";
+          st.innerText = "❌ Error: " + (err && err.message ? err.message : err);
+        })
+        .webInputBookingTerstruktur(activePin, document.getElementById('inputTargetTab').value, payload);
+    }
+
+    function bukaBackupListFoto(idx) {
+      var k = allData[idx];
+      if (!k || !k.listFotoBackup) return;
+      document.getElementById('bfTitle').innerText = "📋 Pilihan Foto — " + k.nama;
+      document.getElementById('bfSub').innerText = k.jmlFotoBackup + " foto tersimpan" + (k.waktuBackupFoto ? " • " + k.waktuBackupFoto + " WIB" : "");
+      document.getElementById('bfText').value = k.listFotoBackup;
+      bukaModal('modalBackupFoto');
+    }
+
+    function buatInvoiceWeb(tab, row) {
+      document.getElementById('invoiceBody').innerHTML = "⏳ Membuat PDF Invoice...";
+      document.getElementById('invoiceActions').classList.add('hidden');
+      bukaModal('modalInvoice');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            document.getElementById('invoiceBody').innerText = "❌ " + ((res && res.error) || "Gagal membuat invoice.");
+            return;
+          }
+          document.getElementById('invoiceBody').innerHTML = "Klien: <b>" + esc(res.nama) + "</b><br>Status: <b>" + esc(res.status) + "</b>";
+          document.getElementById('invBtnWa').href = res.linkWa;
+          document.getElementById('invBtnDl').href = res.linkDownload;
+          document.getElementById('invBtnView').href = res.linkView;
+          document.getElementById('invoiceActions').classList.remove('hidden');
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById('invoiceBody').innerText = "❌ Error: " + (err && err.message ? err.message : err);
+        })
+        .webBuatInvoicePDF(activePin, tab, row);
+    }
+
+    function logout() {
+      sessionStorage.removeItem('eterluck_pin');
+      activePin = "";
+      userRole = "";
+      document.getElementById('pinInput').value = "";
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // TASK EDIT (ALA GOOGLE TASKS)
+    // ==========================================
+    function setEditFilter(f) {
+      currentEditFilter = f;
+      document.querySelectorAll('.ef-btn').forEach(function(b) {
+        b.className = "ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+      });
+      var active = document.getElementById('ef-' + f);
+      if (active) active.className = "ef-btn px-3 py-1 rounded-full bg-slate-900 text-white";
+      renderTaskEdit();
+    }
+
+    function renderTaskEdit() {
+      var list = allData.filter(function(k) {
+        if (currentEditFilter === "SELESAI") return k.isEditSelesai;
+        if (k.isEditSelesai) return false;
+        if (currentEditFilter === "AKTIF") return !!k.tglListIso;
+        if (currentEditFilter === "MEPET") return !!k.tglListIso && k.sisaHariEdit !== null && k.sisaHariEdit <= 3;
+        if (currentEditFilter === "BELUM_PILIH") return !k.tglListIso;
+        return true;
+      });
+
+      list.sort(function(a, b) {
+        if (a.deadlineIso && b.deadlineIso) return a.deadlineIso.localeCompare(b.deadlineIso);
+        if (a.deadlineIso) return -1;
+        if (b.deadlineIso) return 1;
+        return (a.tglIso || "").localeCompare(b.tglIso || "");
+      });
+
+      var cont = document.getElementById('taskEditList');
+      if (list.length === 0) {
+        cont.innerHTML = '<div class="py-10 text-center text-xs text-slate-400">Tidak ada tugas edit di kategori ini 🎉</div>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(k) {
+        var idx = allData.indexOf(k);
+        var isFast = (k.addOn || "").toLowerCase().includes("kilat") || (k.addOn || "").toLowerCase().includes("fast");
+
+        var dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded-full">Belum Pilih Foto</span>';
+        if (k.isEditSelesai) {
+          dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">✅ Selesai</span>';
+        } else if (k.sisaHariEdit !== null && typeof k.sisaHariEdit !== "undefined") {
+          if (k.sisaHariEdit < 0) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">⚠️ Telat ' + Math.abs(k.sisaHariEdit) + ' hari</span>';
+          else if (k.sisaHariEdit === 0) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">🔥 Deadline Hari Ini</span>';
+          else if (k.sisaHariEdit <= 3) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">⏳ H-' + k.sisaHariEdit + ' (' + esc(k.deadlineTampil) + ')</span>';
+          else dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 rounded-full">📅 H-' + k.sisaHariEdit + ' (' + esc(k.deadlineTampil) + ')</span>';
+        }
+
+        var waEditUrl = k.cleanWa ? ("https://api.whatsapp.com/send?phone=" + k.cleanWa + "&text=" + encodeURIComponent(buatTeksWa(k, "editan"))) : "";
+        var checkBtnCls = k.isEditSelesai
+          ? 'bg-emerald-500 border-emerald-500 text-white'
+          : 'border-slate-300 hover:border-emerald-500 text-transparent hover:text-emerald-500';
+        var nameCls = k.isEditSelesai ? 'line-through text-slate-400' : 'text-slate-900';
+
+        return '<div class="py-3 flex items-start gap-3 hover:bg-slate-50/70 transition rounded-lg px-1">' +
+          '<button type="button" onclick="centangTaskEdit(\'' + esc(k.tab) + '\', ' + k.row + ', ' + (k.isEditSelesai ? 'true' : 'false') + ')" ' +
+            'class="mt-0.5 w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition ' + checkBtnCls + '" title="Tandai Selesai">✓</button>' +
+          '<div class="flex-1 min-w-0">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="font-bold text-sm ' + nameCls + '">' + esc(k.nama) + '</span>' +
+              '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-800 text-white rounded">' + esc(k.tab) + '</span>' +
+              (isFast ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded">⚡ FAST TRACK</span>' : '') +
+            '</div>' +
+            '<p class="text-[11px] text-slate-500 mt-0.5">' +
+              (k.tglListTampil ? 'Pilih: <b>' + esc(k.tglListTampil) + '</b> • ' : '') +
+              'Foto: ' + esc(k.tglTampil) + ' • ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') +
+            '</p>' +
+            '<div class="mt-1.5 flex flex-wrap items-center gap-2">' +
+              dlBadge +
+              (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="text-[11px] font-semibold text-blue-600 hover:underline">📁 Buka Drive</a>' : '') +
+              (k.listFotoBackup ? '<button type="button" onclick="bukaBackupListFoto(' + idx + ')" class="text-[11px] font-semibold text-purple-600 hover:underline">📋 Lihat List (' + k.jmlFotoBackup + ' foto)</button>' : '') +
+              (waEditUrl ? '<a href="' + waEditUrl + '" target="_blank" class="text-[11px] font-semibold text-emerald-600 hover:underline">💬 Kirim WA Editan</a>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function centangTaskEdit(tab, row, sudahSelesai) {
+      if (sudahSelesai) return;
+      if (!confirm("Tandai editan klien ini SELESAI?")) return;
+
+      var item = allData.find(function(k) { return k.tab === tab && Number(k.row) === Number(row); });
+      if (item) {
+        item.isEditSelesai = true;
+        item.statusEdit = "Selesai";
+        renderTaskEdit();
+        renderList();
+        var elAntrean = document.getElementById('stAntrean');
+        if (elAntrean) elAntrean.innerText = Math.max(0, (parseInt(elAntrean.innerText, 10) || 1) - 1);
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            alert("❌ Gagal menyimpan ke Sheet: " + ((res && res.error) || "Error server."));
+            muatData();
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Terjadi kesalahan koneksi: " + (err && err.message ? err.message : err));
+          muatData();
+        })
+        .webUpdateStatus(activePin, tab, row, 'edit_selesai');
+    }
+
+    function salinLinkPortofolio() {
+      var link = window.ETERLUCK_DOMAIN
+        ? (window.ETERLUCK_DOMAIN + "/")
+        : (webAppBaseUrl ? webAppBaseUrl + "?page=portofolio" : "");
+      if (!link) return alert("URL belum terdeteksi.");
+      salinTeksAman(link, "✅ Link Website Portofolio berhasil disalin!\n\n" + link);
+    }
+
+    function muatKuotaWeb() {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) return;
+          if (res.webAppUrl) webAppBaseUrl = res.webAppUrl;
+          var c = res.config || { defOutdoor: 3, defStudio: 1, custom: {} };
+          document.getElementById('kuotaDefOut').value = c.defOutdoor;
+          document.getElementById('kuotaDefStd').value = c.defStudio;
+
+          var customObj = c.custom || {};
+          var keys = Object.keys(customObj).sort();
+          var cont = document.getElementById('listKuotaKhusus');
+          if (keys.length === 0) {
+            cont.innerHTML = '<p class="text-slate-400">Belum ada tanggal khusus (semua memakai kuota default).</p>';
+            return;
+          }
+          cont.innerHTML = keys.map(function(tgl) {
+            var item = customObj[tgl];
+            return '<div class="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between gap-2">' +
+              '<div>' +
+                '<b>📅 ' + esc(tgl) + '</b> ' + (item.catatan ? '<span class="text-slate-500">(' + esc(item.catatan) + ')</span>' : '') + '<br>' +
+                '<span class="text-slate-600">Outdoor: <b>' + item.outdoor + ' FG</b> • Studio: <b>' + item.studio + ' slot</b></span>' +
+              '</div>' +
+              '<button type="button" onclick="hapusKuotaTanggal(\'' + esc(tgl) + '\')" class="px-2.5 py-1 bg-red-50 text-red-600 font-bold rounded-lg hover:bg-red-100">Hapus</button>' +
+            '</div>';
+          }).join('');
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Gagal memuat kuota: " + (err && err.message ? err.message : err));
+        })
+        .webGetKuota(activePin);
+    }
+
+    function simpanKuotaDefault() {
+      var outV = document.getElementById('kuotaDefOut').value;
+      var stdV = document.getElementById('kuotaDefStd').value;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res && res.ok ? "✅ " + res.msg : "❌ " + ((res && res.error) || "Gagal menyimpan."));
+          if (res && res.ok) muatKuotaWeb();
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webSaveKuotaDefault(activePin, outV, stdV);
+    }
+
+    function simpanKuotaTanggal() {
+      var tgl = document.getElementById('ktTanggal').value;
+      var outV = document.getElementById('ktOutdoor').value;
+      var stdV = document.getElementById('ktStudio').value;
+      var cat = document.getElementById('ktCatatan').value;
+      if (!tgl) return alert("Pilih tanggal terlebih dahulu.");
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res && res.ok ? "✅ " + res.msg : "❌ " + ((res && res.error) || "Gagal menyimpan."));
+          if (res && res.ok) {
+            document.getElementById('ktCatatan').value = "";
+            muatKuotaWeb();
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webSaveKuotaTanggal(activePin, tgl, outV, stdV, cat);
+    }
+
+    function hapusKuotaTanggal(tgl) {
+      if (!confirm("Kembalikan kuota tanggal " + tgl + " ke default?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok) muatKuotaWeb();
+          else alert("❌ " + ((res && res.error) || "Gagal menghapus."));
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webHapusKuotaTanggal(activePin, tgl);
+    }
+
+    // Auto-login jika PIN masih tersimpan di sesi tab
+    if (activePin) {
+      document.getElementById('pinInput').value = activePin;
+      muatData();
+    }
+  </script>
+</body>
+</html>
