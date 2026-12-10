@@ -1,1 +1,445 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Eterluck — Pilih Foto Edit</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="/api-bridge.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-28">
 
+  <!-- HEADER -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-serif font-bold text-slate-900 leading-tight">Eterluck</h1>
+        <p id="headerSub" class="text-[11px] text-slate-500">Galeri Pemilihan Foto Edit</p>
+      </div>
+      <div class="text-right">
+        <span id="badgeCount" class="px-3 py-1 text-xs font-bold bg-slate-900 text-white rounded-full">0 Dipilih</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
+
+    <!-- FORM MANUAL (MUNCUL JIKA LINK TIDAK MEMBAWA DATA KLIEN) -->
+    <section id="manualBox" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 hidden">
+      <h2 class="text-sm font-bold text-slate-900">📂 Masukkan Link Folder Google Drive</h2>
+      <p class="text-xs text-slate-500">Tempel tautan Google Drive hasil foto dari admin Eterluck untuk mulai memilih foto yang akan diedit.</p>
+      <div class="space-y-2">
+        <input id="inNamaKlien" type="text" placeholder="Nama Lengkap Kakak"
+          class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+        <input id="inFolderUrl" type="url" placeholder="https://drive.google.com/drive/folders/..."
+          class="w-full px-3 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+        <button type="button" onclick="muatGaleriManual()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-xl">
+          Buka Galeri Foto
+        </button>
+      </div>
+    </section>
+
+    <!-- LOADING / ERROR -->
+    <div id="statusBox" class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500 hidden"></div>
+
+    <!-- BANNER PILIHAN SEBELUMNYA (MUNCUL JIKA KLIEN BUKA LINK ULANG) -->
+    <div id="restoreBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div id="restoreBannerText"></div>
+      <button type="button" onclick="resetPilihan()" class="self-start sm:self-auto px-3 py-1.5 bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 font-bold rounded-lg shrink-0">
+        Reset Semua Centang
+      </button>
+    </div>
+
+    <!-- TOOLBAR GALERI -->
+    <div id="galleryToolbar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <p id="galleryInfo" class="text-xs text-slate-500"></p>
+      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto shrink-0">
+        <button type="button" id="filterAllBtn" onclick="setFilterGaleri('ALL')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">
+          Semua Foto
+        </button>
+        <button type="button" id="filterSelectedBtn" onclick="setFilterGaleri('SELECTED')"
+          class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+          Hanya Foto Dipilih (<span id="filterSelectedCount">0</span>)
+        </button>
+      </div>
+    </div>
+
+    <!-- GRID FOTO -->
+    <section id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-24"></section>
+
+  </main>
+
+  <!-- STICKY BOTTOM BAR -->
+  <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 shadow-lg z-30 hidden">
+    <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
+      <div class="text-xs">
+        <p class="font-bold text-slate-900"><span id="bottomCount">0</span> Foto Dipilih</p>
+        <button type="button" onclick="bukaModalPreviewList()" class="text-blue-600 hover:underline text-[11px]">Lihat daftar nama file</button>
+      </div>
+      <div class="flex gap-2">
+        <button type="button" onclick="salinDaftarFoto()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl">
+          📋 Salin List
+        </button>
+        <button type="button" onclick="kirimKeWaAdmin()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
+          💬 Kirim ke WA Admin
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL ZOOM FOTO (LIGHTBOX + PREV/NEXT) -->
+  <div id="zoomModal" onclick="if(event.target === this) tutupZoom()" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-4">
+    <div class="w-full max-w-4xl flex items-center justify-between text-white mb-2 gap-3">
+      <span id="zoomName" class="text-xs font-mono truncate"></span>
+      <button type="button" onclick="tutupZoom()" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-bold shrink-0">Tutup ✕</button>
+    </div>
+    <div class="relative w-full max-w-4xl flex items-center justify-center">
+      <button type="button" onclick="geserZoom(-1)" class="absolute left-0 sm:left-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">‹</button>
+      <img id="zoomImg" src="" alt="Preview" class="max-h-[75vh] max-w-full rounded-xl object-contain">
+      <button type="button" onclick="geserZoom(1)" class="absolute right-0 sm:right-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">›</button>
+    </div>
+    <button type="button" id="zoomSelectBtn" onclick="togglePilihDariZoom()" class="mt-4 px-6 py-2.5 rounded-xl text-xs font-bold"></button>
+  </div>
+
+  <!-- MODAL PREVIEW LIST -->
+  <div id="listModal" onclick="if(event.target === this) tutupListModal()" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl p-5 space-y-3 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Daftar Foto Dipilih</h3>
+        <button type="button" onclick="tutupListModal()" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
+      </div>
+      <textarea id="previewListText" rows="10" readonly class="w-full p-3 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+      <button type="button" onclick="salinDaftarFoto()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">📋 Salin Teks</button>
+    </div>
+  </div>
+
+  <script>
+    var ADMIN_WA = "6288226745440";
+    var urlParams = new URLSearchParams(window.location.search);
+    var initTab = urlParams.get('tab') || "";
+    var initRow = urlParams.get('row') || "";
+    var initFolder = urlParams.get('folder') || "";
+
+    var allFiles = [];
+    var selectedMap = {};
+    var filterGaleriMode = "ALL";
+    var namaKlienAktif = "";
+    var paketAktif = "";
+    var currentZoomIdx = -1;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function muatGaleriManual() {
+      var url = document.getElementById('inFolderUrl').value.trim();
+      namaKlienAktif = document.getElementById('inNamaKlien').value.trim();
+      if (!url) return alert("Masukkan link folder Google Drive terlebih dahulu.");
+      muatGaleri(url, "", "");
+    }
+
+    function muatGaleri(folderUrl, tab, row) {
+      document.getElementById('manualBox').classList.add('hidden');
+      document.getElementById('restoreBanner').classList.add('hidden');
+      document.getElementById('galleryToolbar').classList.add('hidden');
+      document.getElementById('bottomBar').classList.add('hidden');
+      document.getElementById('galleryGrid').innerHTML = "";
+
+      selectedMap = {};
+      filterGaleriMode = "ALL";
+      perbaruiTombolFilter();
+      updateCounter();
+
+      var st = document.getElementById('statusBox');
+      st.classList.remove('hidden');
+      st.innerHTML = "⏳ Sedang memuat foto dari Google Drive...<br><span class='text-xs text-slate-400'>Mohon tunggu sebentar</span>";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            st.innerHTML = "<span class='text-red-600 font-semibold'>❌ " + esc((res && res.error) || "Gagal memuat foto.") + "</span>";
+            document.getElementById('manualBox').classList.remove('hidden');
+            return;
+          }
+
+          st.classList.add('hidden');
+          allFiles = res.files || [];
+          if (res.namaKlien) namaKlienAktif = res.namaKlien;
+          if (res.paket) paketAktif = res.paket;
+
+          if (namaKlienAktif) {
+            document.getElementById('headerSub').innerText = namaKlienAktif + (paketAktif ? " • Paket " + paketAktif : "");
+          }
+
+          // Pulihkan centang dari pilihan terakhir klien jika ada
+          if (res.preselected && res.preselected.length > 0) {
+            for (var i = 0; i < res.preselected.length; i++) {
+              selectedMap[res.preselected[i]] = true;
+            }
+            updateCounter();
+
+            var waktuInfo = res.lastSavedTime ? " (" + esc(res.lastSavedTime) + " WIB)" : "";
+            document.getElementById('restoreBannerText').innerHTML =
+              "<b>✅ Pilihan sebelumnya dimuat (" + res.preselected.length + " foto" + waktuInfo + ").</b> " +
+              "Kakak bisa langsung menambah atau membatalkan foto, lalu klik Kirim ke WA Admin lagi.";
+            document.getElementById('restoreBanner').classList.remove('hidden');
+          }
+
+          document.getElementById('galleryInfo').innerText = "Total " + res.total + " foto. Ketuk foto untuk memilih, ketuk ikon 🔍 untuk memperbesar.";
+          document.getElementById('galleryToolbar').classList.remove('hidden');
+          document.getElementById('bottomBar').classList.remove('hidden');
+          renderGaleri();
+        })
+        .withFailureHandler(function(err) {
+          st.innerHTML = "<span class='text-red-600 font-semibold'>❌ Error: " + esc(err && err.message ? err.message : err) + "</span>";
+          document.getElementById('manualBox').classList.remove('hidden');
+        })
+        .getFotoDariDrive(folderUrl, tab, row);
+    }
+
+    function resetPilihan() {
+      if (Object.keys(selectedMap).length === 0) return;
+      if (!confirm("Hapus semua centang pilihan foto saat ini?")) return;
+      selectedMap = {};
+      filterGaleriMode = "ALL";
+      perbaruiTombolFilter();
+      updateCounter();
+      renderGaleri();
+    }
+
+    function setFilterGaleri(mode) {
+      filterGaleriMode = mode;
+      perbaruiTombolFilter();
+      renderGaleri();
+    }
+
+    function perbaruiTombolFilter() {
+      var btnAll = document.getElementById('filterAllBtn');
+      var btnSel = document.getElementById('filterSelectedBtn');
+      if (!btnAll || !btnSel) return;
+
+      if (filterGaleriMode === "SELECTED") {
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+        btnSel.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 text-white transition";
+      } else {
+        btnAll.className = "px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition";
+        btnSel.className = "px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition";
+      }
+    }
+
+    function renderGaleri() {
+      var grid = document.getElementById('galleryGrid');
+      var list = [];
+      for (var i = 0; i < allFiles.length; i++) {
+        if (filterGaleriMode === "SELECTED" && !selectedMap[allFiles[i].name]) continue;
+        list.push({ file: allFiles[i], idx: i });
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML =
+          '<div class="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-200 space-y-2">' +
+            '<p class="text-sm font-semibold text-slate-600">Belum ada foto yang dipilih.</p>' +
+            '<button type="button" onclick="setFilterGaleri(\'ALL\')" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Lihat Semua Foto</button>' +
+          '</div>';
+        return;
+      }
+
+      var html = "";
+      for (var j = 0; j < list.length; j++) {
+        var f = list[j].file;
+        var idx = list[j].idx;
+        var isSel = !!selectedMap[f.name];
+        var safeName = esc(f.name);
+        var safeThumb = esc(f.thumb);
+
+        html +=
+          '<div onclick="togglePilih(' + idx + ')" class="relative rounded-xl overflow-hidden bg-slate-100 cursor-pointer border-2 transition ' +
+            (isSel ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-transparent hover:border-slate-300') + '">' +
+            '<div class="aspect-[4/5] w-full overflow-hidden bg-slate-200">' +
+              '<img src="' + safeThumb + '" loading="lazy" alt="' + safeName + '" class="w-full h-full object-cover">' +
+            '</div>' +
+            '<div class="absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ' +
+              (isSel ? 'bg-emerald-500 text-white' : 'bg-black/40 text-white/80') + '">' +
+              (isSel ? '✓' : '') +
+            '</div>' +
+            '<button type="button" onclick="event.stopPropagation(); bukaZoom(' + idx + ')" ' +
+              'class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 text-white text-xs flex items-center justify-center" title="Perbesar">🔍</button>' +
+            '<div class="px-2 py-1.5 bg-white text-[11px] font-mono truncate ' +
+              (isSel ? 'text-emerald-700 font-bold' : 'text-slate-600') + '">' +
+              safeName +
+            '</div>' +
+          '</div>';
+      }
+      grid.innerHTML = html;
+    }
+
+    function togglePilih(idx) {
+      var f = allFiles[idx];
+      if (!f) return;
+      if (selectedMap[f.name]) delete selectedMap[f.name];
+      else selectedMap[f.name] = true;
+      updateCounter();
+      renderGaleri();
+    }
+
+    function updateCounter() {
+      var jml = Object.keys(selectedMap).length;
+      document.getElementById('badgeCount').innerText = jml + " Dipilih";
+      document.getElementById('bottomCount').innerText = jml;
+      var badgeFilter = document.getElementById('filterSelectedCount');
+      if (badgeFilter) badgeFilter.innerText = jml;
+    }
+
+    function bukaZoom(idx) {
+      if (!allFiles[idx]) return;
+      currentZoomIdx = idx;
+      renderZoomModal();
+      var m = document.getElementById('zoomModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function renderZoomModal() {
+      var f = allFiles[currentZoomIdx];
+      if (!f) return;
+      document.getElementById('zoomName').innerText = (currentZoomIdx + 1) + "/" + allFiles.length + " • " + f.name;
+      document.getElementById('zoomImg').src = f.full;
+      updateTombolZoom();
+    }
+
+    function geserZoom(arah) {
+      if (!allFiles.length) return;
+      currentZoomIdx = (currentZoomIdx + arah + allFiles.length) % allFiles.length;
+      renderZoomModal();
+    }
+
+    function updateTombolZoom() {
+      var btn = document.getElementById('zoomSelectBtn');
+      var f = allFiles[currentZoomIdx];
+      var isSel = f && !!selectedMap[f.name];
+      btn.className = "mt-4 px-6 py-2.5 rounded-xl text-xs font-bold " + (isSel ? "bg-red-500 hover:bg-red-600 text-white" : "bg-emerald-500 hover:bg-emerald-600 text-white");
+      btn.innerText = isSel ? "✕ Batalkan Pilihan Foto Ini" : "✓ Pilih Foto Ini";
+    }
+
+    function togglePilihDariZoom() {
+      if (currentZoomIdx < 0 || !allFiles[currentZoomIdx]) return;
+      togglePilih(currentZoomIdx);
+      updateTombolZoom();
+    }
+
+    function tutupZoom() {
+      var m = document.getElementById('zoomModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function buatTeksPilihan() {
+      var names = Object.keys(selectedMap).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      var teks = "Halo Admin Eterluck! 👋\nBerikut daftar pilihan foto untuk diedit:\n\n";
+      if (namaKlienAktif) teks += "Nama: " + namaKlienAktif + "\n";
+      if (paketAktif) teks += "Paket: " + paketAktif + "\n";
+      teks += "Total Dipilih: " + names.length + " foto\n\n";
+      for (var i = 0; i < names.length; i++) {
+        teks += (i + 1) + ". " + names[i] + "\n";
+      }
+      teks += "\nTerima kasih! ✨";
+      return teks;
+    }
+
+    function bukaModalPreviewList() {
+      if (Object.keys(selectedMap).length === 0) return alert("Belum ada foto yang dipilih.");
+      document.getElementById('previewListText').value = buatTeksPilihan();
+      var m = document.getElementById('listModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function tutupListModal() {
+      var m = document.getElementById('listModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function simpanBackupKeServer(aksiLabel) {
+      var names = Object.keys(selectedMap).sort(function(a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      if (names.length === 0) return;
+
+      google.script.run.simpanPilihanFotoKlien({
+        tab: initTab,
+        row: initRow,
+        namaKlien: namaKlienAktif,
+        paket: paketAktif,
+        aksi: aksiLabel,
+        files: names
+      });
+    }
+
+    function salinTeksAman(teks, onSuccess) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(onSuccess).catch(function() {
+          fallbackCopy(teks, onSuccess);
+        });
+      } else {
+        fallbackCopy(teks, onSuccess);
+      }
+    }
+
+    function fallbackCopy(teks, onSuccess) {
+      var ta = document.createElement('textarea');
+      ta.value = teks;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      onSuccess();
+    }
+
+    function salinDaftarFoto() {
+      if (Object.keys(selectedMap).length === 0) return alert("Pilih minimal 1 foto terlebih dahulu.");
+      simpanBackupKeServer("Salin List");
+
+      salinTeksAman(buatTeksPilihan(), function() {
+        alert("✅ Daftar nama file tersimpan & berhasil disalin! Silakan paste di chat WhatsApp Admin.");
+      });
+    }
+
+    function kirimKeWaAdmin() {
+      if (Object.keys(selectedMap).length === 0) return alert("Pilih minimal 1 foto terlebih dahulu.");
+      simpanBackupKeServer("Kirim WA");
+
+      var url = "https://api.whatsapp.com/send?phone=" + ADMIN_WA + "&text=" + encodeURIComponent(buatTeksPilihan());
+      window.open(url, "_blank");
+    }
+
+    document.addEventListener('keydown', function(e) {
+      var zm = document.getElementById('zoomModal');
+      if (zm && !zm.classList.contains('hidden')) {
+        if (e.key === 'ArrowRight') geserZoom(1);
+        if (e.key === 'ArrowLeft') geserZoom(-1);
+        if (e.key === 'Escape') tutupZoom();
+        return;
+      }
+      var lm = document.getElementById('listModal');
+      if (lm && !lm.classList.contains('hidden') && e.key === 'Escape') {
+        tutupListModal();
+      }
+    });
+
+    // Auto-load jika URL membawa parameter tab/row atau folder
+    if ((initTab && initRow) || initFolder) {
+      muatGaleri(initFolder, initTab, initRow);
+    } else {
+      document.getElementById('manualBox').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
