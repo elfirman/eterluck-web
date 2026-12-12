@@ -92,6 +92,8 @@
 
     <!-- ==================== TAB 1: KEUANGAN VENDOR ==================== -->
     <main id="viewVendor" class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+
+      <!-- Filter Periode & Tombol Aksi -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
           <select id="vFilterYear" onchange="renderVendor()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
@@ -108,13 +110,19 @@
           </select>
         </div>
 
-        <button onclick="toggleModal('modalVendor')"
-          class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-          + Catat Transaksi Vendor
-        </button>
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <button onclick="openMutasiModal('Transfer')"
+            class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition">
+            ⇄ Mutasi / Prive
+          </button>
+          <button onclick="toggleModal('modalVendor')"
+            class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+            + Catat Transaksi
+          </button>
+        </div>
       </div>
 
-      <!-- 4 KPI Cards Vendor -->
+      <!-- 4 KPI Cards Vendor (sesuai filter periode) -->
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
           <p class="text-[11px] font-semibold text-slate-500 uppercase">Omset Kotor</p>
@@ -124,7 +132,7 @@
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
           <p class="text-[11px] font-semibold text-slate-500 uppercase">Kas Keluar (Ops)</p>
           <p id="vKpiKeluar" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp0</p>
-          <p class="text-[11px] text-slate-400 mt-1">Biaya operasional</p>
+          <p id="vKpiKeluarCount" class="text-[11px] text-slate-400 mt-1">Biaya operasional</p>
         </div>
         <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
           <p class="text-[11px] font-semibold text-slate-500 uppercase">Fee Tim (Paid)</p>
@@ -138,11 +146,17 @@
         </div>
       </div>
 
-      <!-- Rincian Rekening Vendor -->
+      <!-- Saldo Rekening Riil (Kumulatif Real-Time, sudah potong Fee, Mutasi & Prive) -->
       <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-sm font-bold text-slate-800">🏦 Rincian per Rekening Vendor</h2>
-          <span class="text-[11px] text-slate-400">Arus Masuk, Keluar & Selisih sesuai filter (belum potong Fee Tim Paid)</span>
+          <div>
+            <h2 class="text-sm font-bold text-slate-800">🏦 Saldo Rekening Riil Vendor (Real-Time)</h2>
+            <p class="text-[11px] text-slate-400">Akumulasi total Masuk − Ops − Fee Paid ± Mutasi − Prive (cocok dengan m-banking)</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="badgeTotalPrive" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Prive: Rp0</span>
+            <span id="badgeTotalKasRiil" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Total Kas: Rp0</span>
+          </div>
         </div>
         <div id="vendorAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
       </div>
@@ -165,13 +179,40 @@
         </div>
       </div>
 
-      <!-- Tabel Detail Fee Tim -->
+      <!-- Monitoring Piutang Klien (DP / Belum Lunas) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-bold text-slate-800">🧾 Piutang Klien (DP / Belum Lunas)</h2>
+            <span id="badgeTotalPiutang" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0 klien • Rp0</span>
+          </div>
+          <input id="piutangSearchInput" oninput="renderPiutang()" type="text" placeholder="Cari klien / paket..."
+            class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="py-2.5 px-4">Tgl Foto</th>
+                <th class="py-2.5 px-4">Klien & Paket</th>
+                <th class="py-2.5 px-4 text-right">Total</th>
+                <th class="py-2.5 px-4 text-right">Sudah DP</th>
+                <th class="py-2.5 px-4 text-right">Sisa Tagihan</th>
+                <th class="py-2.5 px-4 text-center">Follow-up</th>
+              </tr>
+            </thead>
+            <tbody id="piutangTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Detail Fee Tim + Bulk Pay + Salin WA -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
         <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-slate-800">Detail Fee Fotografer</h2>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <input id="feeSearchInput" oninput="renderVendor()" type="text" placeholder="Cari nama tim (cth: mael)..."
-              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-52" />
             <select id="feeStatusFilter" onchange="renderVendor()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-semibold">
               <option value="ALL">Semua</option>
               <option value="Unpaid" selected>Unpaid</option>
@@ -180,13 +221,38 @@
           </div>
         </div>
 
-        <div id="feeSearchSummary" class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-          <div class="font-bold text-indigo-900" id="feeSumLabel">Ringkasan: Semua Tim</div>
-          <div class="flex flex-wrap items-center gap-4">
-            <div><span class="text-slate-500">Sesi:</span> <strong id="feeSumSesi" class="text-slate-900">0</strong></div>
-            <div><span class="text-slate-500">Paid:</span> <strong id="feeSumPaid" class="text-emerald-700">Rp0</strong></div>
-            <div><span class="text-slate-500">Unpaid:</span> <strong id="feeSumUnpaid" class="text-rose-600">Rp0</strong></div>
-            <div><span class="text-slate-500">Total Fee:</span> <strong id="feeSumTotal" class="text-indigo-700">Rp0</strong></div>
+        <!-- Ringkasan Fee + Pilih Akun Bayar + Bulk Pay + Salin WA -->
+        <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-indigo-900" id="feeSumLabel">Ringkasan: Semua Tim</div>
+            <div class="flex flex-wrap items-center gap-4">
+              <div><span class="text-slate-500">Sesi:</span> <strong id="feeSumSesi" class="text-slate-900">0</strong></div>
+              <div><span class="text-slate-500">Paid:</span> <strong id="feeSumPaid" class="text-emerald-700">Rp0</strong></div>
+              <div><span class="text-slate-500">Unpaid:</span> <strong id="feeSumUnpaid" class="text-rose-600">Rp0</strong></div>
+              <div><span class="text-slate-500">Total:</span> <strong id="feeSumTotal" class="text-indigo-700">Rp0</strong></div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-100">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-semibold text-slate-600">Bayar dari:</span>
+              <select id="feePayAccount" class="text-[11px] font-bold bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5">
+                <option value="Rekening Operasional">Rekening Operasional</option>
+                <option value="BRI Merchant">BRI Merchant</option>
+                <option value="Tunai">Tunai</option>
+                <option value="Rekening Profit & Dana Alat">Rekening Profit & Dana Alat</option>
+              </select>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="copyFeeWaRecap()"
+                class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
+                📋 Salin Rekap WA
+              </button>
+              <button id="bulkPayBtn" onclick="bulkPayVisibleFees()"
+                class="hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
+                ✅ Bayar Semua Unpaid
+              </button>
+            </div>
           </div>
         </div>
 
@@ -207,42 +273,77 @@
         </div>
       </div>
 
-      <!-- Tabel Kas Masuk & Keluar -->
+      <!-- Tabel Kas Masuk & Kas Keluar (dengan Pencarian, Lihat Semua & Hapus) -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-          <div class="p-4 border-b border-slate-100">
-            <h2 class="text-sm font-bold text-slate-800">Kas Masuk Terbaru</h2>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Kas Masuk</h2>
+            <input id="masukSearchInput" oninput="renderVendor()" type="text" placeholder="Cari klien / paket..."
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-40" />
           </div>
-          <div class="overflow-x-auto max-h-80">
+          <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
                 <tr>
-                  <th class="py-2.5 px-4">Tanggal</th>
-                  <th class="py-2.5 px-4">Klien</th>
-                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                  <th class="py-2.5 px-3">Tanggal</th>
+                  <th class="py-2.5 px-3">Klien</th>
+                  <th class="py-2.5 px-3 text-right">Nominal</th>
+                  <th class="py-2.5 px-2 text-center"></th>
                 </tr>
               </thead>
               <tbody id="masukTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div id="masukShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
+            <button onclick="toggleShowAll('masuk')" id="masukShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
+          </div>
         </div>
 
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-          <div class="p-4 border-b border-slate-100">
-            <h2 class="text-sm font-bold text-slate-800">Kas Keluar Terbaru</h2>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Kas Keluar</h2>
+            <input id="keluarSearchInput" oninput="renderVendor()" type="text" placeholder="Cari deskripsi / kat..."
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-40" />
           </div>
-          <div class="overflow-x-auto max-h-80">
+          <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left text-xs">
               <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
                 <tr>
-                  <th class="py-2.5 px-4">Tanggal</th>
-                  <th class="py-2.5 px-4">Deskripsi</th>
-                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                  <th class="py-2.5 px-3">Tanggal</th>
+                  <th class="py-2.5 px-3">Deskripsi</th>
+                  <th class="py-2.5 px-3 text-right">Nominal</th>
+                  <th class="py-2.5 px-2 text-center"></th>
                 </tr>
               </thead>
               <tbody id="keluarTableBody" class="divide-y divide-slate-100"></tbody>
             </table>
           </div>
+          <div id="keluarShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
+            <button onclick="toggleShowAll('keluar')" id="keluarShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Mutasi Rekening & Prive -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+          <h2 class="text-sm font-bold text-slate-800">⇄ Riwayat Mutasi Rekening & Prive</h2>
+          <button onclick="openMutasiModal('Transfer')" class="text-xs font-bold text-indigo-600 hover:underline">+ Tambah Mutasi</button>
+        </div>
+        <div class="overflow-x-auto max-h-72">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
+              <tr>
+                <th class="py-2.5 px-4">Tanggal</th>
+                <th class="py-2.5 px-4">Jenis</th>
+                <th class="py-2.5 px-4">Alur Dana</th>
+                <th class="py-2.5 px-4">Keterangan</th>
+                <th class="py-2.5 px-4 text-right">Nominal</th>
+                <th class="py-2.5 px-3 text-center"></th>
+              </tr>
+            </thead>
+            <tbody id="mutasiTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
         </div>
       </div>
     </main>
@@ -318,10 +419,12 @@
         </div>
       </div>
 
-      <!-- Riwayat Transaksi Pribadi -->
+      <!-- Riwayat Transaksi Pribadi (dengan Pencarian & Hapus) -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-        <div class="p-4 border-b border-slate-100">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
           <h2 class="text-sm font-bold text-slate-800">Riwayat Transaksi Pribadi</h2>
+          <input id="pribadiSearchInput" oninput="renderPribadi()" type="text" placeholder="Cari deskripsi / kategori..."
+            class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left text-xs">
@@ -332,6 +435,7 @@
                 <th class="py-3 px-4">Deskripsi</th>
                 <th class="py-3 px-4">Metode</th>
                 <th class="py-3 px-4 text-right">Nominal</th>
+                <th class="py-3 px-3 text-center"></th>
               </tr>
             </thead>
             <tbody id="pribadiTableBody" class="divide-y divide-slate-100"></tbody>
@@ -395,6 +499,56 @@
       <button onclick="submitVendorTx()" id="vSubmitBtn"
         class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
         Simpan Transaksi Vendor
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL MUTASI / TARIK PRIVE ==================== -->
+  <div id="modalMutasi" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Mutasi Rekening / Tarik Prive</h3>
+        <button onclick="toggleModal('modalMutasi')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Jenis</label>
+          <select id="mFormJenis" onchange="updateMutasiTargetOptions()" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold">
+            <option value="Transfer">⇄ Pindah Dana Antar Rekening Vendor</option>
+            <option value="Prive" id="mOptPrive">💸 Tarik Prive / Gaji Owner (Vendor → Pribadi)</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Tanggal</label>
+          <input type="date" id="mFormTanggal" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Dari Akun Vendor</label>
+            <select id="mFormDari" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="BRI Merchant">BRI Merchant</option>
+              <option value="Rekening Operasional">Rekening Operasional</option>
+              <option value="Tunai">Tunai</option>
+              <option value="Rekening Profit & Dana Alat">Rekening Profit & Dana Alat</option>
+            </select>
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1" id="mLabelKe">Ke Akun Tujuan</label>
+            <select id="mFormKe" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5"></select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
+          <input type="number" id="mFormNominal" placeholder="1500000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Keterangan</label>
+          <input type="text" id="mFormKet" placeholder="Contoh: Pencairan QRIS / Gaji Owner" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+      </div>
+      <button onclick="submitMutasiOrPrive()" id="mSubmitBtn"
+        class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        Simpan Mutasi
       </button>
     </div>
   </div>
@@ -469,12 +623,18 @@
     let pribadiChartInstance = null;
     let pribadiMode = 'bulanan';
     let pribadiCustomDate = '';
+    let showAllState = { masuk: false, keluar: false };
+    let lastVisibleUnpaidFees = [];
+    let lastFeeFilterContext = { label: '', rows: [] };
 
     const MONTH_NAMES = {
       '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
       '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
       '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
     };
+
+    const VENDOR_ACCOUNTS = ['Rekening Operasional', 'BRI Merchant', 'Tunai', 'Rekening Profit & Dana Alat'];
+    const PERSONAL_ACCOUNTS = ['Rekening Pribadi', 'E-Wallet Pribadi', 'Tunai Pribadi'];
 
     window.onload = function() {
       if (currentPin) {
@@ -494,24 +654,59 @@
       return (num < 0 ? '-Rp' : 'Rp') + Math.abs(Math.round(num)).toLocaleString('id-ID');
     }
 
+    function formatWaPhone(raw) {
+      let digits = String(raw || '').replace(/[^0-9]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+      else if (digits.startsWith('8')) digits = '62' + digits;
+      return digits;
+    }
+
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     }
 
     function toggleModal(id) {
       const el = document.getElementById(id);
       el.classList.toggle('hidden');
       if (!el.classList.contains('hidden') && appData) {
-        document.getElementById('vFormTanggal').value = appData.today;
-        document.getElementById('pFormTanggal').value = appData.today;
+        ['vFormTanggal', 'pFormTanggal', 'mFormTanggal'].forEach(fid => {
+          const inp = document.getElementById(fid);
+          if (inp) inp.value = appData.today;
+        });
       }
     }
 
-    // Pemanggil API JSON ke Google Apps Script (text/plain menghindari CORS preflight)
+    function openMutasiModal(defaultJenis) {
+      const sel = document.getElementById('mFormJenis');
+      const optPrive = document.getElementById('mOptPrive');
+      const isOwner = appData && appData.role === 'OWNER';
+      optPrive.disabled = !isOwner;
+      optPrive.hidden = !isOwner;
+      sel.value = (defaultJenis === 'Prive' && isOwner) ? 'Prive' : 'Transfer';
+      updateMutasiTargetOptions();
+      toggleModal('modalMutasi');
+    }
+
+    function updateMutasiTargetOptions() {
+      const jenis = document.getElementById('mFormJenis').value;
+      const keSel = document.getElementById('mFormKe');
+      const lbl = document.getElementById('mLabelKe');
+      if (jenis === 'Prive') {
+        lbl.textContent = 'Masuk ke Akun Pribadi';
+        keSel.innerHTML = PERSONAL_ACCOUNTS.map(a => `<option value="${a}">${a}</option>`).join('');
+        document.getElementById('mFormDari').value = 'Rekening Operasional';
+      } else {
+        lbl.textContent = 'Ke Akun Vendor';
+        keSel.innerHTML = VENDOR_ACCOUNTS.map(a => `<option value="${a}">${a}</option>`).join('');
+        keSel.value = 'Rekening Operasional';
+      }
+    }
+
     async function callApi(webAction, extra = {}) {
       if (!API_URL || API_URL.includes('ISI_URL_WEB_APP')) {
         throw new Error('API_URL belum diisi di finance/index.html.');
@@ -603,7 +798,7 @@
       try {
         appData = await callApi('runSync');
         renderVendor();
-        showToast('✅ Sinkronisasi booking selesai!');
+        showToast('✅ Sinkronisasi booking & piutang selesai!');
       } catch (err) {
         showToast('❌ Gagal sync: ' + err.message);
       } finally {
@@ -651,6 +846,11 @@
         : 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
     }
 
+    function toggleShowAll(type) {
+      showAllState[type] = !showAllState[type];
+      renderVendor();
+    }
+
     // ==================== RENDER VENDOR ====================
     function renderVendor() {
       if (!appData) return;
@@ -680,36 +880,58 @@
       document.getElementById('vKpiFeeUnpaid').textContent = 'Unpaid: ' + formatRp(totalFeeUnpaid);
       document.getElementById('vKpiBersih').textContent = formatRp(totalBersih);
 
-      // Rincian per Rekening Vendor
-      const akunMap = {
-        'Rekening Operasional': { masuk: 0, keluar: 0 },
-        'BRI Merchant': { masuk: 0, keluar: 0 },
-        'Tunai': { masuk: 0, keluar: 0 },
-        'Rekening Profit & Dana Alat': { masuk: 0, keluar: 0 }
-      };
-      masukFiltered.forEach(r => {
-        const m = r.metode || 'Rekening Operasional';
-        if (!akunMap[m]) akunMap[m] = { masuk: 0, keluar: 0 };
-        akunMap[m].masuk += r.nominal;
+      // SALDO REKENING RIIL (KUMULATIF ALL-TIME)
+      const akunMap = {};
+      VENDOR_ACCOUNTS.forEach(a => {
+        akunMap[a] = { masuk: 0, keluarOps: 0, feePaid: 0, mutasiNet: 0 };
       });
-      keluarFiltered.forEach(r => {
-        const m = r.metode || 'Rekening Operasional';
-        if (!akunMap[m]) akunMap[m] = { masuk: 0, keluar: 0 };
-        akunMap[m].keluar += r.nominal;
+      const ensureAkun = (m) => {
+        const key = m || 'Rekening Operasional';
+        if (!akunMap[key]) akunMap[key] = { masuk: 0, keluarOps: 0, feePaid: 0, mutasiNet: 0 };
+        return akunMap[key];
+      };
+
+      appData.masuk.forEach(r => { ensureAkun(r.metode).masuk += r.nominal; });
+      appData.keluar.forEach(r => { ensureAkun(r.metode).keluarOps += r.nominal; });
+      appData.fee.filter(r => r.status.toLowerCase() === 'paid').forEach(r => {
+        ensureAkun(r.akunBayar || 'Rekening Operasional').feePaid += r.nominal;
       });
 
-      document.getElementById('vendorAccountsGrid').innerHTML = Object.entries(akunMap).map(([nama, val]) => {
-        const selisih = val.masuk - val.keluar;
+      let totalPriveAll = 0;
+      (appData.mutasi || []).forEach(m => {
+        if (m.dariAkun) ensureAkun(m.dariAkun).mutasiNet -= m.nominal;
+        if (m.jenis.toLowerCase() === 'prive') {
+          totalPriveAll += m.nominal;
+        } else if (m.keAkun) {
+          ensureAkun(m.keAkun).mutasiNet += m.nominal;
+        }
+      });
+
+      let totalKasRiil = 0;
+      document.getElementById('vendorAccountsGrid').innerHTML = Object.entries(akunMap).map(([nama, v]) => {
+        const saldo = v.masuk - v.keluarOps - v.feePaid + v.mutasiNet;
+        const totalOut = v.keluarOps + v.feePaid;
+        totalKasRiil += saldo;
         return `
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
             <p class="text-[11px] font-bold text-slate-600 truncate">${escHtml(nama)}</p>
-            <p class="text-base font-extrabold text-slate-900 mt-1">${formatRp(selisih)}</p>
-            <div class="flex items-center justify-between text-[10px] mt-1.5 pt-1.5 border-t border-slate-200/70">
-              <span class="text-emerald-600 font-semibold">+${formatRp(val.masuk)}</span>
-              <span class="text-rose-600 font-semibold">-${formatRp(val.keluar)}</span>
+            <p class="text-base font-extrabold ${saldo < 0 ? 'text-rose-600' : 'text-slate-900'} mt-1">${formatRp(saldo)}</p>
+            <div class="text-[10px] mt-1.5 pt-1.5 border-t border-slate-200/70 space-y-0.5">
+              <div class="flex justify-between"><span class="text-slate-400">Masuk:</span><span class="text-emerald-600 font-semibold">+${formatRp(v.masuk)}</span></div>
+              <div class="flex justify-between"><span class="text-slate-400">Ops+Fee:</span><span class="text-rose-600 font-semibold">-${formatRp(totalOut)}</span></div>
+              ${v.mutasiNet !== 0 ? `<div class="flex justify-between"><span class="text-slate-400">Mutasi/Prive:</span><span class="${v.mutasiNet > 0 ? 'text-indigo-600' : 'text-amber-700'} font-semibold">${v.mutasiNet > 0 ? '+' : ''}${formatRp(v.mutasiNet)}</span></div>` : ''}
             </div>
           </div>`;
       }).join('');
+
+      document.getElementById('badgeTotalKasRiil').textContent = 'Total Kas Riil: ' + formatRp(totalKasRiil);
+      const priveBadge = document.getElementById('badgeTotalPrive');
+      if (totalPriveAll > 0) {
+        priveBadge.textContent = 'Total Prive: ' + formatRp(totalPriveAll);
+        priveBadge.classList.remove('hidden');
+      } else {
+        priveBadge.classList.add('hidden');
+      }
 
       // Ringkasan Fee Unpaid per Fotografer
       const unpaidMap = {};
@@ -719,9 +941,8 @@
         grandUnpaid += r.nominal;
       });
       document.getElementById('badgeTotalUnpaid').textContent = formatRp(grandUnpaid);
-      const unpaidListEl = document.getElementById('unpaidSummaryList');
       const unpaidEntries = Object.entries(unpaidMap).sort((a, b) => b[1] - a[1]);
-      unpaidListEl.innerHTML = unpaidEntries.length
+      document.getElementById('unpaidSummaryList').innerHTML = unpaidEntries.length
         ? unpaidEntries.map(([nama, nom]) => `
             <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-indigo-50 transition"
                  onclick="filterFeeByName(${JSON.stringify(nama)})">
@@ -730,7 +951,7 @@
             </div>`).join('')
         : '<p class="text-slate-400 text-center py-6">✅ Semua fee tim sudah lunas!</p>';
 
-      // Total Pencarian Fee Tim
+      // Total Pencarian Fee Tim + Bulk Pay
       const searchRaw = document.getElementById('feeSearchInput').value.trim();
       const searchQ = searchRaw.toLowerCase();
       const statusQ = document.getElementById('feeStatusFilter').value;
@@ -743,23 +964,33 @@
       const sumPaid = feeBySearch.filter(r => r.status.toLowerCase() === 'paid').reduce((s, r) => s + r.nominal, 0);
       const sumUnpaid = feeBySearch.filter(r => r.status.toLowerCase() !== 'paid').reduce((s, r) => s + r.nominal, 0);
       const periodeTxt = (month !== 'ALL' ? MONTH_NAMES[month] + ' ' : '') + (year !== 'ALL' ? year : 'Semua Tahun');
+      const feeLabelTxt = searchRaw ? `${searchRaw} (${periodeTxt})` : `Semua Tim (${periodeTxt})`;
 
-      document.getElementById('feeSumLabel').textContent = searchRaw
-        ? `Ringkasan "${searchRaw}" (${periodeTxt})`
-        : `Ringkasan Semua Tim (${periodeTxt})`;
+      document.getElementById('feeSumLabel').textContent = 'Ringkasan: ' + feeLabelTxt;
       document.getElementById('feeSumSesi').textContent = feeBySearch.length + ' sesi';
       document.getElementById('feeSumPaid').textContent = formatRp(sumPaid);
       document.getElementById('feeSumUnpaid').textContent = formatRp(sumUnpaid);
       document.getElementById('feeSumTotal').textContent = formatRp(sumPaid + sumUnpaid);
 
-      // Tabel Detail Fee Tim
       const feeTableRows = feeBySearch.filter(r => {
         if (statusQ !== 'ALL' && r.status.toLowerCase() !== statusQ.toLowerCase()) return false;
         return true;
       });
 
+      lastVisibleUnpaidFees = feeTableRows.filter(r => r.status.toLowerCase() !== 'paid');
+      lastFeeFilterContext = { label: feeLabelTxt, rows: feeTableRows };
+
+      const bulkBtn = document.getElementById('bulkPayBtn');
+      if (lastVisibleUnpaidFees.length > 0) {
+        const bulkTotal = lastVisibleUnpaidFees.reduce((s, r) => s + r.nominal, 0);
+        bulkBtn.textContent = `✅ Bayar Semua Unpaid (${lastVisibleUnpaidFees.length} sesi • ${formatRp(bulkTotal)})`;
+        bulkBtn.classList.remove('hidden');
+      } else {
+        bulkBtn.classList.add('hidden');
+      }
+
       document.getElementById('feeTableBody').innerHTML = feeTableRows.length
-        ? feeTableRows.slice(0, 60).map(r => {
+        ? feeTableRows.slice(0, 80).map(r => {
             const isPaid = r.status.toLowerCase() === 'paid';
             return `
               <tr class="hover:bg-slate-50">
@@ -773,34 +1004,244 @@
                   </span>
                 </td>
                 <td class="py-2.5 px-4 text-center">
-                  ${!isPaid ? `<button onclick="markFeePaid(${r.rowIndex}, this)" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Tandai Paid</button>` : `<span class="text-[10px] text-slate-400">${escHtml(r.tglBayar || 'Lunas')}</span>`}
+                  ${!isPaid
+                    ? `<button onclick="markFeePaid(${r.rowIndex}, this)" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Tandai Paid</button>`
+                    : `<div class="text-[10px] text-slate-400">${escHtml(r.tglBayar || 'Lunas')}</div><div class="text-[9px] text-slate-400">${escHtml(r.akunBayar || '')}</div>`}
                 </td>
               </tr>`;
           }).join('')
         : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada data fee pada filter ini.</td></tr>';
 
-      // Tabel Kas Masuk & Keluar
-      document.getElementById('masukTableBody').innerHTML = masukFiltered.slice(0, 20).map(r => `
+      // Tabel Kas Masuk (dengan Pencarian, Lihat Semua & Hapus non-booking)
+      const masukQ = document.getElementById('masukSearchInput').value.trim().toLowerCase();
+      const masukSearched = masukFiltered.filter(r =>
+        !masukQ || r.klien.toLowerCase().includes(masukQ) || r.paket.toLowerCase().includes(masukQ) || r.metode.toLowerCase().includes(masukQ)
+      );
+      const masukLimit = showAllState.masuk ? masukSearched.length : 20;
+      document.getElementById('masukTableBody').innerHTML = masukSearched.slice(0, masukLimit).map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
-          <td class="py-2.5 px-4"><div class="font-semibold text-slate-800">${escHtml(r.klien)}</div><div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.tipe)} • ${escHtml(r.metode)}</div></td>
-          <td class="py-2.5 px-4 text-right font-bold text-emerald-600 whitespace-nowrap">+${formatRp(r.nominal)}</td>
-        </tr>`).join('') || '<tr><td colspan="3" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+          <td class="py-2.5 px-3 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+          <td class="py-2.5 px-3"><div class="font-semibold text-slate-800">${escHtml(r.klien)}</div><div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.tipe)} • ${escHtml(r.metode)}</div></td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">+${formatRp(r.nominal)}</td>
+          <td class="py-2.5 px-2 text-center">
+            ${!r.isBookingRef ? `<button onclick="deleteTx('masuk', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.klien)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
+          </td>
+        </tr>`).join('') || '<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
 
-      document.getElementById('keluarTableBody').innerHTML = keluarFiltered.slice(0, 20).map(r => `
+      const masukWrap = document.getElementById('masukShowAllWrap');
+      if (masukSearched.length > 20) {
+        masukWrap.classList.remove('hidden');
+        document.getElementById('masukShowAllBtn').textContent = showAllState.masuk
+          ? 'Tampilkan Ringkas (20)'
+          : `Lihat Semua (${masukSearched.length} transaksi)`;
+      } else {
+        masukWrap.classList.add('hidden');
+      }
+
+      // Tabel Kas Keluar (dengan Pencarian, Lihat Semua & Hapus)
+      const keluarQ = document.getElementById('keluarSearchInput').value.trim().toLowerCase();
+      const keluarSearched = keluarFiltered.filter(r =>
+        !keluarQ || r.deskripsi.toLowerCase().includes(keluarQ) || r.kategori.toLowerCase().includes(keluarQ) || r.metode.toLowerCase().includes(keluarQ)
+      );
+      const keluarLimit = showAllState.keluar ? keluarSearched.length : 20;
+      document.getElementById('keluarTableBody').innerHTML = keluarSearched.slice(0, keluarLimit).map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
-          <td class="py-2.5 px-4"><div class="font-semibold text-slate-800">${escHtml(r.deskripsi)}</div><div class="text-[10px] text-slate-400">${escHtml(r.kategori)} • ${escHtml(r.metode)}</div></td>
-          <td class="py-2.5 px-4 text-right font-bold text-rose-600 whitespace-nowrap">-${formatRp(r.nominal)}</td>
-        </tr>`).join('') || '<tr><td colspan="3" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+          <td class="py-2.5 px-3 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+          <td class="py-2.5 px-3"><div class="font-semibold text-slate-800">${escHtml(r.deskripsi)}</div><div class="text-[10px] text-slate-400">${escHtml(r.kategori)} • ${escHtml(r.metode)}</div></td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap">-${formatRp(r.nominal)}</td>
+          <td class="py-2.5 px-2 text-center">
+            <button onclick="deleteTx('keluar', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.deskripsi)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
 
+      const keluarWrap = document.getElementById('keluarShowAllWrap');
+      if (keluarSearched.length > 20) {
+        keluarWrap.classList.remove('hidden');
+        document.getElementById('keluarShowAllBtn').textContent = showAllState.keluar
+          ? 'Tampilkan Ringkas (20)'
+          : `Lihat Semua (${keluarSearched.length} transaksi)`;
+      } else {
+        keluarWrap.classList.add('hidden');
+      }
+
+      // Riwayat Mutasi & Prive
+      const mutasiFiltered = (appData.mutasi || []).filter(r => matchFilter(r.bulan));
+      document.getElementById('mutasiTableBody').innerHTML = mutasiFiltered.length
+        ? mutasiFiltered.map(r => {
+            const isPrive = r.jenis.toLowerCase() === 'prive';
+            const canDel = !isPrive || appData.role === 'OWNER';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+                <td class="py-2.5 px-4">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPrive ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700'}">
+                    ${escHtml(r.jenis)}
+                  </span>
+                </td>
+                <td class="py-2.5 px-4 font-semibold text-slate-700">${escHtml(r.dariAkun)} → ${escHtml(r.keAkun)}</td>
+                <td class="py-2.5 px-4 text-slate-500">${escHtml(r.keterangan)}</td>
+                <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap">${formatRp(r.nominal)}</td>
+                <td class="py-2.5 px-3 text-center">
+                  ${canDel ? `<button onclick="deleteTx('mutasi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.jenis + ': ' + r.keterangan)}, ${isPrive})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
+                </td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada catatan mutasi / prive pada periode ini.</td></tr>';
+
+      renderPiutang();
       const chartYear = year === 'ALL' ? appData.today.slice(0, 4) : year;
       renderVendorChart(chartYear);
+    }
+
+    function renderPiutang() {
+      if (!appData) return;
+      const q = document.getElementById('piutangSearchInput').value.trim().toLowerCase();
+      const list = (appData.piutang || []).filter(r =>
+        !q || r.klien.toLowerCase().includes(q) || r.paket.toLowerCase().includes(q) || r.status.toLowerCase().includes(q)
+      );
+      const totalSisa = list.reduce((s, r) => s + r.sisaTagihan, 0);
+      document.getElementById('badgeTotalPiutang').textContent = `${list.length} klien • ${formatRp(totalSisa)}`;
+
+      document.getElementById('piutangTableBody').innerHTML = list.length
+        ? list.map(r => {
+            const waNum = formatWaPhone(r.noWa);
+            const waText = encodeURIComponent(
+              `Halo Kak ${r.klien.split(' (')[0]}, kami dari Eterluck Graduation ingin mengonfirmasi sisa pelunasan paket ${r.paket} (jadwal ${r.tanggal}) sebesar ${formatRp(r.sisaTagihan)}. Terima kasih!`
+            );
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+                <td class="py-2.5 px-4">
+                  <div class="font-semibold text-slate-800">${escHtml(r.klien)}</div>
+                  <div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.status)} (${escHtml(r.tab)})</div>
+                </td>
+                <td class="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap">${formatRp(r.totalTagihan)}</td>
+                <td class="py-2.5 px-4 text-right text-emerald-600 font-semibold whitespace-nowrap">${formatRp(r.sudahDibayar)}</td>
+                <td class="py-2.5 px-4 text-right text-amber-700 font-extrabold whitespace-nowrap">${formatRp(r.sisaTagihan)}</td>
+                <td class="py-2.5 px-4 text-center">
+                  ${waNum
+                    ? `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">💬 WA</a>`
+                    : '<span class="text-[10px] text-slate-300">-</span>'}
+                </td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="py-5 text-center text-slate-400">✅ Tidak ada piutang klien (atau klik Sync Booking untuk memperbarui).</td></tr>';
     }
 
     function filterFeeByName(nama) {
       document.getElementById('feeSearchInput').value = nama;
       renderVendor();
+    }
+
+    function copyFeeWaRecap() {
+      const rows = lastFeeFilterContext.rows || [];
+      if (rows.length === 0) return showToast('Tidak ada data fee untuk disalin.');
+
+      const unpaidRows = rows.filter(r => r.status.toLowerCase() !== 'paid');
+      const targetRows = unpaidRows.length > 0 ? unpaidRows : rows;
+      const total = targetRows.reduce((s, r) => s + r.nominal, 0);
+
+      let txt = `*REKAP FEE — ${lastFeeFilterContext.label}*\n`;
+      txt += `Status: ${unpaidRows.length > 0 ? 'Unpaid (Siap Transfer)' : 'Semua Sesi'}\n\n`;
+      targetRows.forEach((r, idx) => {
+        txt += `${idx + 1}. ${r.tanggal} | ${r.klien} (${r.paket}) — ${formatRp(r.nominal)}\n`;
+      });
+      txt += `\n*Total (${targetRows.length} sesi): ${formatRp(total)}*`;
+
+      navigator.clipboard.writeText(txt)
+        .then(() => showToast('📋 Rekap WA berhasil disalin! Tinggal paste di WhatsApp.'))
+        .catch(() => prompt('Salin teks rekap berikut:', txt));
+    }
+
+    async function bulkPayVisibleFees() {
+      if (lastVisibleUnpaidFees.length === 0) return;
+      const akunBayar = document.getElementById('feePayAccount').value;
+      const total = lastVisibleUnpaidFees.reduce((s, r) => s + r.nominal, 0);
+      const ok = confirm(
+        `Tandai PAID untuk ${lastVisibleUnpaidFees.length} sesi unpaid (Total ${formatRp(total)})?\n\n` +
+        `• Sumber dana: ${akunBayar}\n` +
+        `• Kolom Payment Fee FG di Sheet Booking juga otomatis menjadi ✅ Selesai.`
+      );
+      if (!ok) return;
+
+      const btn = document.getElementById('bulkPayBtn');
+      btn.disabled = true;
+      showToast('⏳ Memproses pelunasan massal...');
+      try {
+        const rowIndices = lastVisibleUnpaidFees.map(r => r.rowIndex);
+        appData = await callApi('bulkMarkFeePaid', { rowIndices, akunBayar });
+        renderVendor();
+        showToast(`✅ ${rowIndices.length} sesi berhasil ditandai Paid!`);
+      } catch (err) {
+        showToast('❌ Gagal bulk pay: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function markFeePaid(rowIndex, btnEl) {
+      const akunBayar = document.getElementById('feePayAccount').value;
+      if (btnEl) { btnEl.disabled = true; btnEl.textContent = '...'; }
+      showToast(`Menyimpan Paid (${akunBayar})...`);
+      try {
+        appData = await callApi('markFeePaid', { rowIndex, akunBayar });
+        renderVendor();
+        showToast('✅ Fee ditandai Paid & Booking terupdate!');
+      } catch (err) {
+        if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Tandai Paid'; }
+        showToast('❌ Gagal: ' + err.message);
+      }
+    }
+
+    async function deleteTx(target, rowIndex, tanggal, nominal, label, isPrive = false) {
+      const extraNote = isPrive ? '\n\nCatatan: Pasangan pemasukan Prive di Keuangan Pribadi juga akan ikut dihapus.' : '';
+      const ok = confirm(`Hapus transaksi ini?\n\n• ${label}\n• Tanggal: ${tanggal}\n• Nominal: ${formatRp(nominal)}${extraNote}`);
+      if (!ok) return;
+
+      showToast('Menghapus transaksi...');
+      try {
+        appData = await callApi('deleteTx', { payload: { target, rowIndex, tanggal, nominal } });
+        renderVendor();
+        if (appData.role === 'OWNER') renderPribadi();
+        showToast('🗑️ Transaksi berhasil dihapus!');
+      } catch (err) {
+        showToast('❌ Gagal hapus: ' + err.message);
+      }
+    }
+
+    async function submitMutasiOrPrive() {
+      const btn = document.getElementById('mSubmitBtn');
+      const payload = {
+        jenis: document.getElementById('mFormJenis').value,
+        tanggal: document.getElementById('mFormTanggal').value,
+        dariAkun: document.getElementById('mFormDari').value,
+        keAkun: document.getElementById('mFormKe').value,
+        nominal: document.getElementById('mFormNominal').value,
+        keterangan: document.getElementById('mFormKet').value.trim()
+      };
+      if (!payload.nominal) return alert('Masukkan nominal!');
+      if (payload.jenis === 'Transfer' && payload.dariAkun === payload.keAkun) {
+        return alert('Akun asal dan tujuan tidak boleh sama!');
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        appData = await callApi('addMutasiOrPrive', { payload });
+        document.getElementById('mFormNominal').value = '';
+        document.getElementById('mFormKet').value = '';
+        toggleModal('modalMutasi');
+        renderVendor();
+        if (appData.role === 'OWNER') renderPribadi();
+        showToast(payload.jenis === 'Prive'
+          ? '✅ Prive tercatat di Vendor & Keuangan Pribadi!'
+          : '✅ Mutasi rekening berhasil dicatat!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Mutasi';
+      }
     }
 
     function renderVendorChart(targetYear) {
@@ -836,25 +1277,6 @@
           scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
         }
       });
-    }
-
-    async function markFeePaid(rowIndex, btnEl) {
-      if (btnEl) {
-        btnEl.disabled = true;
-        btnEl.textContent = '...';
-      }
-      showToast('Menyimpan Paid ke Keuangan & Booking...');
-      try {
-        appData = await callApi('markFeePaid', { rowIndex });
-        renderVendor();
-        showToast('✅ Fee ditandai Paid & Booking terupdate!');
-      } catch (err) {
-        if (btnEl) {
-          btnEl.disabled = false;
-          btnEl.textContent = 'Tandai Paid';
-        }
-        showToast('❌ Gagal: ' + err.message);
-      }
     }
 
     async function submitVendorTx() {
@@ -941,7 +1363,7 @@
       const selYear = document.getElementById('pCustomYear').value;
 
       let label = 'Bulan Ini';
-      const filtered = appData.pribadi.filter(r => {
+      const filteredPeriod = appData.pribadi.filter(r => {
         if (pribadiMode === 'harian') { label = 'Hari Ini'; return r.tanggal === today; }
         if (pribadiMode === 'mingguan') { label = 'Minggu Ini'; return r.tanggal >= monStr && r.tanggal <= sunStr; }
         if (pribadiMode === 'tahunan') { label = 'Tahun ' + thisYear; return r.bulan.startsWith(thisYear); }
@@ -959,8 +1381,8 @@
       });
 
       document.getElementById('pLabelPeriode').textContent = label;
-      const masuk = filtered.filter(r => r.tipe === 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
-      const keluar = filtered.filter(r => r.tipe !== 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
+      const masuk = filteredPeriod.filter(r => r.tipe === 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
+      const keluar = filteredPeriod.filter(r => r.tipe !== 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
 
       document.getElementById('pKpiMasuk').textContent = formatRp(masuk);
       document.getElementById('pKpiKeluar').textContent = formatRp(keluar);
@@ -980,7 +1402,12 @@
           <span class="font-extrabold text-slate-900">${formatRp(val)}</span>
         </div>`).join('');
 
-      document.getElementById('pribadiTableBody').innerHTML = filtered.map(r => {
+      const pQ = document.getElementById('pribadiSearchInput').value.trim().toLowerCase();
+      const filteredTable = filteredPeriod.filter(r =>
+        !pQ || r.deskripsi.toLowerCase().includes(pQ) || r.kategori.toLowerCase().includes(pQ) || r.metode.toLowerCase().includes(pQ)
+      );
+
+      document.getElementById('pribadiTableBody').innerHTML = filteredTable.map(r => {
         const isMasuk = r.tipe === 'Pemasukan';
         return `
           <tr class="hover:bg-slate-50">
@@ -991,11 +1418,14 @@
             <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
               ${isMasuk ? '+' : '-'}${formatRp(r.nominal)}
             </td>
+            <td class="py-2.5 px-3 text-center">
+              <button onclick="deleteTx('pribadi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.deskripsi)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
+            </td>
           </tr>`;
-      }).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada transaksi pribadi pada periode ini.</td></tr>';
+      }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada transaksi pribadi pada periode ini.</td></tr>';
 
       const katMap = {};
-      filtered.filter(r => r.tipe !== 'Pemasukan').forEach(r => {
+      filteredPeriod.filter(r => r.tipe !== 'Pemasukan').forEach(r => {
         katMap[r.kategori] = (katMap[r.kategori] || 0) + r.nominal;
       });
       if (pribadiChartInstance) pribadiChartInstance.destroy();
