@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Eterluck Finance" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Eterluck Finance — Dashboard Keuangan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- ==================== LAYAR LOGIN PIN ==================== -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-7 text-center">
+      <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-extrabold shadow-lg shadow-indigo-200">
+        EF
+      </div>
+      <h1 class="text-xl font-extrabold text-slate-900">Eterluck Finance</h1>
+      <p class="text-xs text-slate-500 mt-1 mb-6">Masukkan PIN untuk membuka dashboard</p>
+
+      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••"
+        onkeydown="if(event.key==='Enter') handleLogin()"
+        class="w-full text-center text-2xl tracking-[0.4em] font-bold py-3.5 px-4 border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-600 transition mb-3" />
+
+      <label class="flex items-center justify-center gap-2 text-xs text-slate-500 mb-4 cursor-pointer select-none">
+        <input id="rememberPin" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+        <span>Tetap masuk di perangkat ini</span>
+      </label>
+
+      <p id="loginError" class="text-xs text-rose-600 font-medium mb-3 hidden"></p>
+
+      <button id="loginBtn" onclick="handleLogin()"
+        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-2xl shadow-md transition">
+        Masuk Dashboard
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== APLIKASI UTAMA ==================== -->
+  <div id="appScreen" class="hidden min-h-screen pb-24">
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center font-extrabold text-sm">EF</div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-sm sm:text-base tracking-tight">Eterluck Finance</span>
+              <span id="roleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">OWNER</span>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Sistem Keuangan Otomatis Vendor & Pribadi</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="triggerWebSync()" id="syncBtn"
+            class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+            <span>🔄</span><span class="hidden sm:inline">Sync Booking</span>
+          </button>
+          <button onclick="refreshData()" id="refreshBtn"
+            class="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition" title="Muat ulang data">
+            ↻
+          </button>
+          <button onclick="logout()"
+            class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+            Keluar
+          </button>
+        </div>
+      </div>
+
+      <div id="tabBar" class="max-w-6xl mx-auto px-4 pb-3 flex gap-2">
+        <button onclick="switchTab('vendor')" id="tabBtnVendor"
+          class="flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+          🏢 Keuangan Vendor
+        </button>
+        <button onclick="switchTab('pribadi')" id="tabBtnPribadi"
+          class="hidden flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">
+          👤 Keuangan Pribadi
+        </button>
+      </div>
+    </header>
+
+    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden"></div>
+
+    <!-- ==================== TAB 1: KEUANGAN VENDOR ==================== -->
+    <main id="viewVendor" class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="vFilterYear" onchange="renderVendor()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
+            <option value="ALL">Semua Tahun</option>
+            <option value="2026" selected>2026</option>
+            <option value="2027">2027</option>
+          </select>
+          <select id="vFilterMonth" onchange="renderVendor()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
+            <option value="ALL">Semua Bulan</option>
+            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+          </select>
+        </div>
+
+        <button onclick="toggleModal('modalVendor')"
+          class="w-full sm:w-auto bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+          + Catat Transaksi Vendor
+        </button>
+      </div>
+
+      <!-- 4 KPI Cards Vendor -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Omset Kotor</p>
+          <p id="vKpiKotor" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp0</p>
+          <p id="vKpiKotorCount" class="text-[11px] text-emerald-600 font-medium mt-1">0 transaksi masuk</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Kas Keluar (Ops)</p>
+          <p id="vKpiKeluar" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp0</p>
+          <p class="text-[11px] text-slate-400 mt-1">Biaya operasional</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Fee Tim (Paid)</p>
+          <p id="vKpiFeePaid" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1">Rp0</p>
+          <p id="vKpiFeeUnpaid" class="text-[11px] text-rose-600 font-semibold mt-1">Unpaid: Rp0</p>
+        </div>
+        <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-md">
+          <p class="text-[11px] font-semibold text-indigo-200 uppercase">Omset Bersih</p>
+          <p id="vKpiBersih" class="text-lg sm:text-xl font-extrabold mt-1">Rp0</p>
+          <p class="text-[11px] text-indigo-200 mt-1">Kotor - Ops - Fee Paid</p>
+        </div>
+      </div>
+
+      <!-- Rincian Rekening Vendor -->
+      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h2 class="text-sm font-bold text-slate-800">🏦 Rincian per Rekening Vendor</h2>
+          <span class="text-[11px] text-slate-400">Arus Masuk, Keluar & Selisih sesuai filter (belum potong Fee Tim Paid)</span>
+        </div>
+        <div id="vendorAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+      </div>
+
+      <!-- Grafik & Fee Unpaid -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+          <h2 id="vendorChartTitle" class="text-sm font-bold text-slate-800 mb-3">Grafik Omset Kotor vs Bersih per Bulan</h2>
+          <div class="h-60">
+            <canvas id="vendorChart"></canvas>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 flex flex-col">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-sm font-bold text-slate-800">Fee Tim Belum Dibayar</h2>
+            <span id="badgeTotalUnpaid" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">Rp0</span>
+          </div>
+          <div id="unpaidSummaryList" class="space-y-2 overflow-y-auto max-h-60 pr-1 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Tabel Detail Fee Tim -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-slate-800">Detail Fee Fotografer</h2>
+          <div class="flex items-center gap-2">
+            <input id="feeSearchInput" oninput="renderVendor()" type="text" placeholder="Cari nama tim (cth: mael)..."
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
+            <select id="feeStatusFilter" onchange="renderVendor()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-semibold">
+              <option value="ALL">Semua</option>
+              <option value="Unpaid" selected>Unpaid</option>
+              <option value="Paid">Paid</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="feeSearchSummary" class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="font-bold text-indigo-900" id="feeSumLabel">Ringkasan: Semua Tim</div>
+          <div class="flex flex-wrap items-center gap-4">
+            <div><span class="text-slate-500">Sesi:</span> <strong id="feeSumSesi" class="text-slate-900">0</strong></div>
+            <div><span class="text-slate-500">Paid:</span> <strong id="feeSumPaid" class="text-emerald-700">Rp0</strong></div>
+            <div><span class="text-slate-500">Unpaid:</span> <strong id="feeSumUnpaid" class="text-rose-600">Rp0</strong></div>
+            <div><span class="text-slate-500">Total Fee:</span> <strong id="feeSumTotal" class="text-indigo-700">Rp0</strong></div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Tim</th>
+                <th class="py-3 px-4">Klien & Paket</th>
+                <th class="py-3 px-4 text-right">Nominal Fee</th>
+                <th class="py-3 px-4 text-center">Status</th>
+                <th class="py-3 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="feeTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabel Kas Masuk & Keluar -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <h2 class="text-sm font-bold text-slate-800">Kas Masuk Terbaru</h2>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
+                <tr>
+                  <th class="py-2.5 px-4">Tanggal</th>
+                  <th class="py-2.5 px-4">Klien</th>
+                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="masukTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+          <div class="p-4 border-b border-slate-100">
+            <h2 class="text-sm font-bold text-slate-800">Kas Keluar Terbaru</h2>
+          </div>
+          <div class="overflow-x-auto max-h-80">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
+                <tr>
+                  <th class="py-2.5 px-4">Tanggal</th>
+                  <th class="py-2.5 px-4">Deskripsi</th>
+                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                </tr>
+              </thead>
+              <tbody id="keluarTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: KEUANGAN PRIBADI (OWNER) ==================== -->
+    <main id="viewPribadi" class="hidden max-w-6xl mx-auto px-4 pt-5 space-y-5">
+      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button onclick="setPribadiMode('harian')" id="pModeHarian" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Hari Ini</button>
+          <button onclick="setPribadiMode('mingguan')" id="pModeMingguan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
+          <button onclick="setPribadiMode('bulanan')" id="pModeBulanan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">Bulan Ini</button>
+          <button onclick="setPribadiMode('tahunan')" id="pModeTahunan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Tahun Ini</button>
+
+          <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200 ml-1">
+            <select id="pCustomMonth" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="">Pilih Bulan...</option>
+              <option value="ALL">Semua Bulan</option>
+              <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
+              <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
+              <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
+              <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+            </select>
+            <select id="pCustomYear" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+              <option value="2025">2025</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
+            </select>
+          </div>
+
+          <input type="date" id="pCustomDate" onchange="setPribadiCustomDate(this.value)"
+            class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5" title="Cek tanggal spesifik" />
+        </div>
+
+        <button onclick="toggleModal('modalPribadi')"
+          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+          + Catat Keuangan Pribadi
+        </button>
+      </div>
+
+      <!-- KPI Pribadi -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Pemasukan (<span id="pLabelPeriode">Bulan Ini</span>)</p>
+          <p id="pKpiMasuk" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1">Rp0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Pengeluaran Periode</p>
+          <p id="pKpiKeluar" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp0</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
+          <p class="text-[11px] font-semibold text-slate-500 uppercase">Selisih Periode</p>
+          <p id="pKpiSelisih" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp0</p>
+        </div>
+        <div class="bg-gradient-to-br from-emerald-600 to-teal-900 text-white p-4 rounded-2xl shadow-md">
+          <p class="text-[11px] font-semibold text-emerald-100 uppercase">Total Saldo Pribadi</p>
+          <p id="pKpiSaldoTotal" class="text-lg sm:text-xl font-extrabold mt-1">Rp0</p>
+          <p class="text-[11px] text-emerald-100 mt-1">Akumulasi semua akun</p>
+        </div>
+      </div>
+
+      <!-- Saldo per Akun Pribadi + Grafik Kategori -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">Saldo per Akun Pribadi</h2>
+          <div id="pSaldoAkunList" class="space-y-2.5 text-xs"></div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+          <h2 class="text-sm font-bold text-slate-800 mb-3">Pengeluaran Pribadi per Kategori</h2>
+          <div class="h-56">
+            <canvas id="pribadiChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Riwayat Transaksi Pribadi -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+        <div class="p-4 border-b border-slate-100">
+          <h2 class="text-sm font-bold text-slate-800">Riwayat Transaksi Pribadi</h2>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
+              <tr>
+                <th class="py-3 px-4">Tanggal</th>
+                <th class="py-3 px-4">Kategori</th>
+                <th class="py-3 px-4">Deskripsi</th>
+                <th class="py-3 px-4">Metode</th>
+                <th class="py-3 px-4 text-right">Nominal</th>
+              </tr>
+            </thead>
+            <tbody id="pribadiTableBody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL INPUT VENDOR ==================== -->
+  <div id="modalVendor" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Catat Transaksi Vendor</h3>
+        <button onclick="toggleModal('modalVendor')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Jenis Transaksi</label>
+          <select id="vFormJenis" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold">
+            <option value="KELUAR">Pengeluaran Vendor (Kas Keluar)</option>
+            <option value="MASUK">Pemasukan Non-Booking (Kas Masuk)</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Tanggal</label>
+            <input type="date" id="vFormTanggal" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Metode</label>
+            <select id="vFormMetode" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="Rekening Operasional">Rekening Operasional</option>
+              <option value="BRI Merchant">BRI Merchant</option>
+              <option value="Tunai">Tunai</option>
+              <option value="Rekening Profit & Dana Alat">Rekening Profit & Dana Alat</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Kategori (jika Pengeluaran)</label>
+          <select id="vFormKategori" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
+            <option value="Transportasi/Bensin">Transportasi/Bensin</option>
+            <option value="Konsumsi">Konsumsi</option>
+            <option value="Perawatan/Sewa Alat">Perawatan/Sewa Alat</option>
+            <option value="Fee Fotografer">Fee Fotografer</option>
+            <option value="Gaji Admin">Gaji Admin</option>
+            <option value="Marketing/Iklan">Marketing/Iklan</option>
+            <option value="Operasional Lainnya">Operasional Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Deskripsi</label>
+          <input type="text" id="vFormDeskripsi" placeholder="Contoh: Bensin ke Unimus" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
+          <input type="number" id="vFormNominal" placeholder="50000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+        </div>
+      </div>
+      <button onclick="submitVendorTx()" id="vSubmitBtn"
+        class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        Simpan Transaksi Vendor
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL INPUT PRIBADI ==================== -->
+  <div id="modalPribadi" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+      <div class="flex justify-between items-center">
+        <h3 class="font-bold text-base">Catat Keuangan Pribadi</h3>
+        <button onclick="toggleModal('modalPribadi')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Tipe</label>
+          <select id="pFormTipe" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold">
+            <option value="Pengeluaran">Pengeluaran Pribadi</option>
+            <option value="Pemasukan">Pemasukan Pribadi</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Tanggal</label>
+            <input type="date" id="pFormTanggal" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="font-semibold text-slate-600 block mb-1">Metode</label>
+            <select id="pFormMetode" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
+              <option value="Rekening Pribadi">Rekening Pribadi</option>
+              <option value="E-Wallet Pribadi">E-Wallet Pribadi</option>
+              <option value="Tunai Pribadi">Tunai Pribadi</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Kategori</label>
+          <select id="pFormKategori" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
+            <option value="Makan & Minum">Makan & Minum</option>
+            <option value="Transportasi">Transportasi</option>
+            <option value="Gaji/Prive">Gaji/Prive</option>
+            <option value="Tagihan & Pulsa">Tagihan & Pulsa</option>
+            <option value="Hobi & Game">Hobi & Game</option>
+            <option value="Belanja Pribadi">Belanja Pribadi</option>
+            <option value="Tabungan/Investasi">Tabungan/Investasi</option>
+            <option value="Freelance/Lainnya">Freelance/Lainnya</option>
+            <option value="Lainnya">Lainnya</option>
+          </select>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Deskripsi</label>
+          <input type="text" id="pFormDeskripsi" placeholder="Contoh: Kopi & makan siang" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
+          <input type="number" id="pFormNominal" placeholder="35000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+        </div>
+      </div>
+      <button onclick="submitPersonalTx()" id="pSubmitBtn"
+        class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        Simpan Transaksi Pribadi
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== SCRIPT FRONTEND (FETCH API) ==================== -->
+  <script>
+    // Ganti dengan Web App URL Google Apps Script kamu (.../exec)
+    const API_URL = 'https://script.google.com/macros/s/AKfycbwUul5GVJOIXT0KccOjRjprwTsx9QLY1jG-Le9Ct1naMO4qCuqCs5YgpCuhzibLPk5j0A/exec';
+
+    let currentPin = localStorage.getItem('eterluck_pin') || sessionStorage.getItem('eterluck_pin') || '';
+    let appData = null;
+    let vendorChartInstance = null;
+    let pribadiChartInstance = null;
+    let pribadiMode = 'bulanan';
+    let pribadiCustomDate = '';
+
+    const MONTH_NAMES = {
+      '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
+      '05': 'Mei', '06': 'Juni', '07': 'Juli', '08': 'Agustus',
+      '09': 'September', '10': 'Oktober', '11': 'November', '12': 'Desember'
+    };
+
+    window.onload = function() {
+      if (currentPin) {
+        document.getElementById('pinInput').value = currentPin;
+        handleLogin(true);
+      }
+    };
+
+    function escHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function formatRp(n) {
+      const num = Number(n) || 0;
+      return (num < 0 ? '-Rp' : 'Rp') + Math.abs(Math.round(num)).toLocaleString('id-ID');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function toggleModal(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden') && appData) {
+        document.getElementById('vFormTanggal').value = appData.today;
+        document.getElementById('pFormTanggal').value = appData.today;
+      }
+    }
+
+    // Pemanggil API JSON ke Google Apps Script (text/plain menghindari CORS preflight)
+    async function callApi(webAction, extra = {}) {
+      if (!API_URL || API_URL.includes('ISI_URL_WEB_APP')) {
+        throw new Error('API_URL belum diisi di finance/index.html.');
+      }
+
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow',
+        body: JSON.stringify({
+          webAction,
+          pin: extra.pin !== undefined ? extra.pin : currentPin,
+          ...extra
+        })
+      });
+
+      if (!res.ok) throw new Error('Server gagal merespons (HTTP ' + res.status + ').');
+      const json = await res.json();
+      if (!json.ok) throw new Error(json.error || 'Permintaan ditolak.');
+      return json.data;
+    }
+
+    async function handleLogin(silent = false) {
+      const pin = document.getElementById('pinInput').value.trim();
+      if (!pin) return;
+
+      const btn = document.getElementById('loginBtn');
+      const errEl = document.getElementById('loginError');
+      btn.textContent = 'Memuat data...';
+      btn.disabled = true;
+      errEl.classList.add('hidden');
+
+      try {
+        const res = await callApi('getDashboard', { pin });
+        currentPin = pin;
+        const remember = document.getElementById('rememberPin').checked;
+        if (remember) {
+          localStorage.setItem('eterluck_pin', pin);
+          sessionStorage.removeItem('eterluck_pin');
+        } else {
+          sessionStorage.setItem('eterluck_pin', pin);
+          localStorage.removeItem('eterluck_pin');
+        }
+        appData = res;
+        initAppUI();
+      } catch (err) {
+        if (!silent) {
+          errEl.textContent = err.message || 'PIN tidak valid atau koneksi gagal.';
+          errEl.classList.remove('hidden');
+        }
+        localStorage.removeItem('eterluck_pin');
+        sessionStorage.removeItem('eterluck_pin');
+      } finally {
+        btn.textContent = 'Masuk Dashboard';
+        btn.disabled = false;
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem('eterluck_pin');
+      sessionStorage.removeItem('eterluck_pin');
+      currentPin = '';
+      appData = null;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    async function refreshData() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      showToast('Memperbarui data...');
+      try {
+        appData = await callApi('getDashboard');
+        renderVendor();
+        if (appData.role === 'OWNER') renderPribadi();
+        showToast('✅ Data berhasil diperbarui');
+      } catch (err) {
+        showToast('❌ Gagal memuat ulang: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function triggerWebSync() {
+      const btn = document.getElementById('syncBtn');
+      btn.disabled = true;
+      showToast('⏳ Menyinkronkan Sheet Booking...');
+      try {
+        appData = await callApi('runSync');
+        renderVendor();
+        showToast('✅ Sinkronisasi booking selesai!');
+      } catch (err) {
+        showToast('❌ Gagal sync: ' + err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function ensureYearOption(selectId, yearStr) {
+      const sel = document.getElementById(selectId);
+      if (!Array.from(sel.options).some(o => o.value === yearStr)) {
+        const opt = document.createElement('option');
+        opt.value = yearStr;
+        opt.textContent = yearStr;
+        sel.appendChild(opt);
+      }
+      sel.value = yearStr;
+    }
+
+    function initAppUI() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      document.getElementById('roleBadge').textContent = appData.role;
+
+      const curYear = appData.today.slice(0, 4);
+      ensureYearOption('vFilterYear', curYear);
+      ensureYearOption('pCustomYear', curYear);
+
+      document.getElementById('tabBtnPribadi').classList.toggle('hidden', appData.role !== 'OWNER');
+
+      renderVendor();
+      if (appData.role === 'OWNER') renderPribadi();
+    }
+
+    function switchTab(tab) {
+      const isVendor = tab === 'vendor';
+      document.getElementById('viewVendor').classList.toggle('hidden', !isVendor);
+      document.getElementById('viewPribadi').classList.toggle('hidden', isVendor);
+
+      document.getElementById('tabBtnVendor').className = isVendor
+        ? 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+        : 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+
+      document.getElementById('tabBtnPribadi').className = !isVendor
+        ? 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
+        : 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+    }
+
+    // ==================== RENDER VENDOR ====================
+    function renderVendor() {
+      if (!appData) return;
+      const year = document.getElementById('vFilterYear').value;
+      const month = document.getElementById('vFilterMonth').value;
+
+      const matchFilter = (blnStr) => {
+        if (year !== 'ALL' && !blnStr.startsWith(year)) return false;
+        if (month !== 'ALL' && !blnStr.endsWith('-' + month)) return false;
+        return true;
+      };
+
+      const masukFiltered = appData.masuk.filter(r => matchFilter(r.bulan));
+      const keluarFiltered = appData.keluar.filter(r => matchFilter(r.bulan));
+      const feeFiltered = appData.fee.filter(r => matchFilter(r.bulan));
+
+      const totalKotor = masukFiltered.reduce((s, r) => s + r.nominal, 0);
+      const totalKeluar = keluarFiltered.reduce((s, r) => s + r.nominal, 0);
+      const totalFeePaid = feeFiltered.filter(r => r.status.toLowerCase() === 'paid').reduce((s, r) => s + r.nominal, 0);
+      const totalFeeUnpaid = feeFiltered.filter(r => r.status.toLowerCase() !== 'paid').reduce((s, r) => s + r.nominal, 0);
+      const totalBersih = totalKotor - totalKeluar - totalFeePaid;
+
+      document.getElementById('vKpiKotor').textContent = formatRp(totalKotor);
+      document.getElementById('vKpiKotorCount').textContent = masukFiltered.length + ' transaksi masuk';
+      document.getElementById('vKpiKeluar').textContent = formatRp(totalKeluar);
+      document.getElementById('vKpiFeePaid').textContent = formatRp(totalFeePaid);
+      document.getElementById('vKpiFeeUnpaid').textContent = 'Unpaid: ' + formatRp(totalFeeUnpaid);
+      document.getElementById('vKpiBersih').textContent = formatRp(totalBersih);
+
+      // Rincian per Rekening Vendor
+      const akunMap = {
+        'Rekening Operasional': { masuk: 0, keluar: 0 },
+        'BRI Merchant': { masuk: 0, keluar: 0 },
+        'Tunai': { masuk: 0, keluar: 0 },
+        'Rekening Profit & Dana Alat': { masuk: 0, keluar: 0 }
+      };
+      masukFiltered.forEach(r => {
+        const m = r.metode || 'Rekening Operasional';
+        if (!akunMap[m]) akunMap[m] = { masuk: 0, keluar: 0 };
+        akunMap[m].masuk += r.nominal;
+      });
+      keluarFiltered.forEach(r => {
+        const m = r.metode || 'Rekening Operasional';
+        if (!akunMap[m]) akunMap[m] = { masuk: 0, keluar: 0 };
+        akunMap[m].keluar += r.nominal;
+      });
+
+      document.getElementById('vendorAccountsGrid').innerHTML = Object.entries(akunMap).map(([nama, val]) => {
+        const selisih = val.masuk - val.keluar;
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
+            <p class="text-[11px] font-bold text-slate-600 truncate">${escHtml(nama)}</p>
+            <p class="text-base font-extrabold text-slate-900 mt-1">${formatRp(selisih)}</p>
+            <div class="flex items-center justify-between text-[10px] mt-1.5 pt-1.5 border-t border-slate-200/70">
+              <span class="text-emerald-600 font-semibold">+${formatRp(val.masuk)}</span>
+              <span class="text-rose-600 font-semibold">-${formatRp(val.keluar)}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      // Ringkasan Fee Unpaid per Fotografer
+      const unpaidMap = {};
+      let grandUnpaid = 0;
+      appData.fee.filter(r => r.status.toLowerCase() !== 'paid').forEach(r => {
+        unpaidMap[r.tim] = (unpaidMap[r.tim] || 0) + r.nominal;
+        grandUnpaid += r.nominal;
+      });
+      document.getElementById('badgeTotalUnpaid').textContent = formatRp(grandUnpaid);
+      const unpaidListEl = document.getElementById('unpaidSummaryList');
+      const unpaidEntries = Object.entries(unpaidMap).sort((a, b) => b[1] - a[1]);
+      unpaidListEl.innerHTML = unpaidEntries.length
+        ? unpaidEntries.map(([nama, nom]) => `
+            <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-indigo-50 transition"
+                 onclick="filterFeeByName(${JSON.stringify(nama)})">
+              <span class="font-bold text-slate-700">${escHtml(nama)}</span>
+              <span class="font-extrabold text-rose-600">${formatRp(nom)}</span>
+            </div>`).join('')
+        : '<p class="text-slate-400 text-center py-6">✅ Semua fee tim sudah lunas!</p>';
+
+      // Total Pencarian Fee Tim
+      const searchRaw = document.getElementById('feeSearchInput').value.trim();
+      const searchQ = searchRaw.toLowerCase();
+      const statusQ = document.getElementById('feeStatusFilter').value;
+
+      const feeBySearch = feeFiltered.filter(r => {
+        if (searchQ && !r.tim.toLowerCase().includes(searchQ) && !r.klien.toLowerCase().includes(searchQ)) return false;
+        return true;
+      });
+
+      const sumPaid = feeBySearch.filter(r => r.status.toLowerCase() === 'paid').reduce((s, r) => s + r.nominal, 0);
+      const sumUnpaid = feeBySearch.filter(r => r.status.toLowerCase() !== 'paid').reduce((s, r) => s + r.nominal, 0);
+      const periodeTxt = (month !== 'ALL' ? MONTH_NAMES[month] + ' ' : '') + (year !== 'ALL' ? year : 'Semua Tahun');
+
+      document.getElementById('feeSumLabel').textContent = searchRaw
+        ? `Ringkasan "${searchRaw}" (${periodeTxt})`
+        : `Ringkasan Semua Tim (${periodeTxt})`;
+      document.getElementById('feeSumSesi').textContent = feeBySearch.length + ' sesi';
+      document.getElementById('feeSumPaid').textContent = formatRp(sumPaid);
+      document.getElementById('feeSumUnpaid').textContent = formatRp(sumUnpaid);
+      document.getElementById('feeSumTotal').textContent = formatRp(sumPaid + sumUnpaid);
+
+      // Tabel Detail Fee Tim
+      const feeTableRows = feeBySearch.filter(r => {
+        if (statusQ !== 'ALL' && r.status.toLowerCase() !== statusQ.toLowerCase()) return false;
+        return true;
+      });
+
+      document.getElementById('feeTableBody').innerHTML = feeTableRows.length
+        ? feeTableRows.slice(0, 60).map(r => {
+            const isPaid = r.status.toLowerCase() === 'paid';
+            return `
+              <tr class="hover:bg-slate-50">
+                <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+                <td class="py-2.5 px-4 font-bold text-slate-800">${escHtml(r.tim)}</td>
+                <td class="py-2.5 px-4">${escHtml(r.klien)} <span class="text-slate-400">(${escHtml(r.paket)})</span></td>
+                <td class="py-2.5 px-4 text-right font-bold">${formatRp(r.nominal)}</td>
+                <td class="py-2.5 px-4 text-center">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                    ${escHtml(r.status)}
+                  </span>
+                </td>
+                <td class="py-2.5 px-4 text-center">
+                  ${!isPaid ? `<button onclick="markFeePaid(${r.rowIndex}, this)" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">Tandai Paid</button>` : `<span class="text-[10px] text-slate-400">${escHtml(r.tglBayar || 'Lunas')}</span>`}
+                </td>
+              </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada data fee pada filter ini.</td></tr>';
+
+      // Tabel Kas Masuk & Keluar
+      document.getElementById('masukTableBody').innerHTML = masukFiltered.slice(0, 20).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-slate-800">${escHtml(r.klien)}</div><div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.tipe)} • ${escHtml(r.metode)}</div></td>
+          <td class="py-2.5 px-4 text-right font-bold text-emerald-600 whitespace-nowrap">+${formatRp(r.nominal)}</td>
+        </tr>`).join('') || '<tr><td colspan="3" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+
+      document.getElementById('keluarTableBody').innerHTML = keluarFiltered.slice(0, 20).map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+          <td class="py-2.5 px-4"><div class="font-semibold text-slate-800">${escHtml(r.deskripsi)}</div><div class="text-[10px] text-slate-400">${escHtml(r.kategori)} • ${escHtml(r.metode)}</div></td>
+          <td class="py-2.5 px-4 text-right font-bold text-rose-600 whitespace-nowrap">-${formatRp(r.nominal)}</td>
+        </tr>`).join('') || '<tr><td colspan="3" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+
+      const chartYear = year === 'ALL' ? appData.today.slice(0, 4) : year;
+      renderVendorChart(chartYear);
+    }
+
+    function filterFeeByName(nama) {
+      document.getElementById('feeSearchInput').value = nama;
+      renderVendor();
+    }
+
+    function renderVendorChart(targetYear) {
+      document.getElementById('vendorChartTitle').textContent = 'Grafik Omset Kotor vs Bersih per Bulan (' + targetYear + ')';
+      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const kotorArr = Array(12).fill(0);
+      const bersihArr = Array(12).fill(0);
+
+      for (let m = 0; m < 12; m++) {
+        const key = targetYear + '-' + String(m + 1).padStart(2, '0');
+        const k = appData.masuk.filter(r => r.bulan === key).reduce((s, r) => s + r.nominal, 0);
+        const out = appData.keluar.filter(r => r.bulan === key).reduce((s, r) => s + r.nominal, 0);
+        const fp = appData.fee.filter(r => r.bulan === key && r.status.toLowerCase() === 'paid').reduce((s, r) => s + r.nominal, 0);
+        kotorArr[m] = k;
+        bersihArr[m] = k - out - fp;
+      }
+
+      if (vendorChartInstance) vendorChartInstance.destroy();
+      const ctx = document.getElementById('vendorChart').getContext('2d');
+      vendorChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            { label: 'Omset Kotor', data: kotorArr, backgroundColor: '#cbd5e1', borderRadius: 6 },
+            { label: 'Omset Bersih', data: bersihArr, backgroundColor: '#4f46e5', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+          scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+        }
+      });
+    }
+
+    async function markFeePaid(rowIndex, btnEl) {
+      if (btnEl) {
+        btnEl.disabled = true;
+        btnEl.textContent = '...';
+      }
+      showToast('Menyimpan Paid ke Keuangan & Booking...');
+      try {
+        appData = await callApi('markFeePaid', { rowIndex });
+        renderVendor();
+        showToast('✅ Fee ditandai Paid & Booking terupdate!');
+      } catch (err) {
+        if (btnEl) {
+          btnEl.disabled = false;
+          btnEl.textContent = 'Tandai Paid';
+        }
+        showToast('❌ Gagal: ' + err.message);
+      }
+    }
+
+    async function submitVendorTx() {
+      const btn = document.getElementById('vSubmitBtn');
+      const payload = {
+        jenis: document.getElementById('vFormJenis').value,
+        tanggal: document.getElementById('vFormTanggal').value,
+        metode: document.getElementById('vFormMetode').value,
+        kategori: document.getElementById('vFormKategori').value,
+        deskripsi: document.getElementById('vFormDeskripsi').value.trim(),
+        nominal: document.getElementById('vFormNominal').value
+      };
+      if (!payload.deskripsi || !payload.nominal) return alert('Lengkapi deskripsi dan nominal!');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        appData = await callApi('addVendorTx', { payload });
+        document.getElementById('vFormDeskripsi').value = '';
+        document.getElementById('vFormNominal').value = '';
+        toggleModal('modalVendor');
+        renderVendor();
+        showToast('✅ Transaksi vendor tersimpan!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Transaksi Vendor';
+      }
+    }
+
+    // ==================== RENDER PRIBADI ====================
+    function clearPribadiModeBtns() {
+      document.querySelectorAll('.p-mode-btn').forEach(b => {
+        b.className = 'p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+      });
+    }
+
+    function setPribadiMode(mode) {
+      pribadiMode = mode;
+      pribadiCustomDate = '';
+      document.getElementById('pCustomDate').value = '';
+      document.getElementById('pCustomMonth').value = '';
+      clearPribadiModeBtns();
+      const activeId = 'pMode' + mode.charAt(0).toUpperCase() + mode.slice(1);
+      document.getElementById(activeId).className = 'p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+      renderPribadi();
+    }
+
+    function setPribadiCustomMonth() {
+      const m = document.getElementById('pCustomMonth').value;
+      if (!m) return;
+      pribadiMode = 'customMonth';
+      pribadiCustomDate = '';
+      document.getElementById('pCustomDate').value = '';
+      clearPribadiModeBtns();
+      renderPribadi();
+    }
+
+    function setPribadiCustomDate(val) {
+      if (!val) return;
+      pribadiMode = 'customDate';
+      pribadiCustomDate = val;
+      document.getElementById('pCustomMonth').value = '';
+      clearPribadiModeBtns();
+      renderPribadi();
+    }
+
+    function renderPribadi() {
+      if (!appData || appData.role !== 'OWNER') return;
+      const today = appData.today;
+      const thisMonth = today.slice(0, 7);
+      const thisYear = today.slice(0, 4);
+
+      const now = new Date(today + 'T12:00:00');
+      const day = now.getDay();
+      const diffMon = day === 0 ? -6 : 1 - day;
+      const monDate = new Date(now); monDate.setDate(now.getDate() + diffMon);
+      const sunDate = new Date(monDate); sunDate.setDate(monDate.getDate() + 6);
+      const monStr = monDate.toISOString().slice(0, 10);
+      const sunStr = sunDate.toISOString().slice(0, 10);
+
+      const selMonth = document.getElementById('pCustomMonth').value;
+      const selYear = document.getElementById('pCustomYear').value;
+
+      let label = 'Bulan Ini';
+      const filtered = appData.pribadi.filter(r => {
+        if (pribadiMode === 'harian') { label = 'Hari Ini'; return r.tanggal === today; }
+        if (pribadiMode === 'mingguan') { label = 'Minggu Ini'; return r.tanggal >= monStr && r.tanggal <= sunStr; }
+        if (pribadiMode === 'tahunan') { label = 'Tahun ' + thisYear; return r.bulan.startsWith(thisYear); }
+        if (pribadiMode === 'customDate') { label = pribadiCustomDate; return r.tanggal === pribadiCustomDate; }
+        if (pribadiMode === 'customMonth') {
+          if (selMonth === 'ALL') {
+            label = 'Tahun ' + selYear;
+            return r.bulan.startsWith(selYear);
+          }
+          label = (MONTH_NAMES[selMonth] || selMonth) + ' ' + selYear;
+          return r.bulan === (selYear + '-' + selMonth);
+        }
+        label = 'Bulan Ini';
+        return r.bulan === thisMonth;
+      });
+
+      document.getElementById('pLabelPeriode').textContent = label;
+      const masuk = filtered.filter(r => r.tipe === 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
+      const keluar = filtered.filter(r => r.tipe !== 'Pemasukan').reduce((s, r) => s + r.nominal, 0);
+
+      document.getElementById('pKpiMasuk').textContent = formatRp(masuk);
+      document.getElementById('pKpiKeluar').textContent = formatRp(keluar);
+      document.getElementById('pKpiSelisih').textContent = formatRp(masuk - keluar);
+
+      const saldoAkun = { 'Rekening Pribadi': 0, 'E-Wallet Pribadi': 0, 'Tunai Pribadi': 0 };
+      appData.pribadi.forEach(r => {
+        const delta = r.tipe === 'Pemasukan' ? r.nominal : -r.nominal;
+        saldoAkun[r.metode] = (saldoAkun[r.metode] || 0) + delta;
+      });
+      const totalSaldo = Object.values(saldoAkun).reduce((a, b) => a + b, 0);
+      document.getElementById('pKpiSaldoTotal').textContent = formatRp(totalSaldo);
+
+      document.getElementById('pSaldoAkunList').innerHTML = Object.entries(saldoAkun).map(([akun, val]) => `
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+          <span class="font-semibold text-slate-700">${escHtml(akun)}</span>
+          <span class="font-extrabold text-slate-900">${formatRp(val)}</span>
+        </div>`).join('');
+
+      document.getElementById('pribadiTableBody').innerHTML = filtered.map(r => {
+        const isMasuk = r.tipe === 'Pemasukan';
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
+            <td class="py-2.5 px-4 font-semibold">${escHtml(r.kategori)}</td>
+            <td class="py-2.5 px-4">${escHtml(r.deskripsi)}</td>
+            <td class="py-2.5 px-4 text-slate-500">${escHtml(r.metode)}</td>
+            <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+              ${isMasuk ? '+' : '-'}${formatRp(r.nominal)}
+            </td>
+          </tr>`;
+      }).join('') || '<tr><td colspan="5" class="py-6 text-center text-slate-400">Belum ada transaksi pribadi pada periode ini.</td></tr>';
+
+      const katMap = {};
+      filtered.filter(r => r.tipe !== 'Pemasukan').forEach(r => {
+        katMap[r.kategori] = (katMap[r.kategori] || 0) + r.nominal;
+      });
+      if (pribadiChartInstance) pribadiChartInstance.destroy();
+      const ctx = document.getElementById('pribadiChart').getContext('2d');
+      const labels = Object.keys(katMap);
+      pribadiChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels.length ? labels : ['Belum ada pengeluaran'],
+          datasets: [{
+            data: labels.length ? Object.values(katMap) : [1],
+            backgroundColor: labels.length
+              ? ['#4f46e5', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#64748b']
+              : ['#e2e8f0']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    async function submitPersonalTx() {
+      const btn = document.getElementById('pSubmitBtn');
+      const payload = {
+        tipe: document.getElementById('pFormTipe').value,
+        tanggal: document.getElementById('pFormTanggal').value,
+        metode: document.getElementById('pFormMetode').value,
+        kategori: document.getElementById('pFormKategori').value,
+        deskripsi: document.getElementById('pFormDeskripsi').value.trim(),
+        nominal: document.getElementById('pFormNominal').value
+      };
+      if (!payload.deskripsi || !payload.nominal) return alert('Lengkapi deskripsi dan nominal!');
+
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      try {
+        appData = await callApi('addPersonalTx', { payload });
+        document.getElementById('pFormDeskripsi').value = '';
+        document.getElementById('pFormNominal').value = '';
+        toggleModal('modalPribadi');
+        renderPribadi();
+        showToast('✅ Transaksi pribadi tersimpan!');
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Simpan Transaksi Pribadi';
+      }
+    }
+  </script>
+</body>
+</html>
