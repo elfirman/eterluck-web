@@ -222,11 +222,18 @@
             <input id="pl_harga_extra_edit" type="number" class="w-36 px-2.5 py-1.5 border rounded-lg">
           </div>
 
-          <!-- Paket Tambahan -->
+          <!-- Paket Tambahan (Custom) -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-slate-700">✨ Paket Tambahan (Custom)</h3>
               <button type="button" onclick="tambahBarisPaketCustom()" class="px-2.5 py-1 text-[11px] font-bold bg-slate-900 text-white rounded-lg">+ Tambah Paket</button>
+            </div>
+            <div class="grid grid-cols-12 gap-1.5 text-[10px] font-bold text-slate-400 px-0.5">
+              <span class="col-span-4">Nama Paket</span>
+              <span class="col-span-3">Harga (Rp)</span>
+              <span class="col-span-2">Mnt</span>
+              <span class="col-span-2">Jatah</span>
+              <span class="col-span-1"></span>
             </div>
             <div id="customPaketContainer" class="space-y-2"></div>
           </div>
@@ -1146,13 +1153,14 @@
     }
 
     // PRICELIST (OWNER) — STANDAR + JATAH EDIT + CUSTOM
-    function tambahBarisPaketCustom(nama, harga, durasi) {
+    function tambahBarisPaketCustom(nama, harga, durasi, kuota) {
       var row = document.createElement('div');
       row.className = 'custom-pkg-row grid grid-cols-12 gap-1.5 items-center text-xs';
       row.innerHTML =
-        '<input type="text" placeholder="Nama Paket" value="' + esc(nama || '') + '" class="cp-nama col-span-5 px-2 py-1.5 border rounded">' +
-        '<input type="number" placeholder="Harga" value="' + esc(harga || '') + '" class="cp-harga col-span-4 px-2 py-1.5 border rounded">' +
+        '<input type="text" placeholder="Nama Paket" value="' + esc(nama || '') + '" class="cp-nama col-span-4 px-2 py-1.5 border rounded">' +
+        '<input type="number" placeholder="Harga" value="' + esc(harga || '') + '" class="cp-harga col-span-3 px-2 py-1.5 border rounded">' +
         '<input type="number" placeholder="Mnt" value="' + esc(durasi || 60) + '" class="cp-durasi col-span-2 px-2 py-1.5 border rounded">' +
+        '<input type="number" placeholder="Jatah" value="' + esc(kuota || 0) + '" class="cp-kuota col-span-2 px-2 py-1.5 border rounded">' +
         '<button type="button" onclick="this.parentElement.remove()" class="col-span-1 py-1.5 text-red-600 font-bold hover:bg-red-50 rounded">✕</button>';
       document.getElementById('customPaketContainer').appendChild(row);
     }
@@ -1191,7 +1199,7 @@
 
           document.getElementById('customPaketContainer').innerHTML = "";
           (d.customPackages || []).forEach(function(cp) {
-            tambahBarisPaketCustom(cp.nama, cp.harga, cp.durasi);
+            tambahBarisPaketCustom(cp.nama, cp.harga, cp.durasi, cp.kuota);
           });
 
           document.getElementById('customAddonContainer').innerHTML = "";
@@ -1228,7 +1236,8 @@
         var nm = r.querySelector('.cp-nama').value.trim();
         var hg = r.querySelector('.cp-harga').value;
         var dr = r.querySelector('.cp-durasi').value;
-        if (nm) data.customPackages.push({ nama: nm, harga: hg, durasi: dr });
+        var kt = r.querySelector('.cp-kuota').value;
+        if (nm) data.customPackages.push({ nama: nm, harga: hg, durasi: dr, kuota: kt });
       });
 
       document.querySelectorAll('.custom-addon-row').forEach(function(r) {
