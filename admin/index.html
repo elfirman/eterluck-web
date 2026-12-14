@@ -107,9 +107,10 @@
             <button type="button" onclick="setMode('BESOK')" id="modeBtn-BESOK" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Besok</button>
             <button type="button" onclick="setMode('PIUTANG')" id="modeBtn-PIUTANG" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Belum Lunas</button>
             <button type="button" onclick="setMode('EDIT')" id="modeBtn-EDIT" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">Belum Edit</button>
+            <button type="button" onclick="setMode('NO_POST')" id="modeBtn-NO_POST" class="mode-btn px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600">🚫 Jangan Post</button>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input id="searchInput" type="text" oninput="renderList()" placeholder="Cari nama klien, kampus, atau FG..." class="sm:col-span-2 px-3 py-2 text-sm border border-slate-300 rounded-lg">
+            <input id="searchInput" type="text" oninput="renderList()" placeholder="Cari nama, kampus, FG, catatan, atau fast track..." class="sm:col-span-2 px-3 py-2 text-sm border border-slate-300 rounded-lg">
             <input id="dateFilter" type="date" onchange="renderList()" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
           </div>
         </section>
@@ -121,16 +122,17 @@
         <section id="klienContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3"></section>
       </div>
 
-      <!-- HALAMAN 2: TASK EDIT (ALA GOOGLE TASKS) -->
+      <!-- HALAMAN 2: TASK EDIT (FAST TRACK 24 JAM + REGULER 12 HARI) -->
       <div id="page-edit" class="page-section hidden space-y-4">
         <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 class="text-base font-bold text-slate-900">🎨 Antrean & Task Edit</h2>
-              <p class="text-[11px] text-slate-500">Diurutkan otomatis dari deadline terdekat (+12 hari dari tgl pilih)</p>
+              <p class="text-[11px] text-slate-500">Fast Track: deadline 24 jam (1 hari) • Reguler: +12 hari dari tgl pilih</p>
             </div>
             <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
-              <button type="button" onclick="setEditFilter('AKTIF')" id="ef-AKTIF" class="ef-btn px-3 py-1 rounded-full bg-slate-900 text-white">Siap Edit</button>
+              <button type="button" onclick="setEditFilter('FAST_TRACK')" id="ef-FAST_TRACK" class="ef-btn px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200">⚡ Fast Track <span id="cntFastTrack"></span></button>
+              <button type="button" onclick="setEditFilter('AKTIF')" id="ef-AKTIF" class="ef-btn px-3 py-1 rounded-full bg-slate-900 text-white">Siap Edit <span id="cntSiapEdit"></span></button>
               <button type="button" onclick="setEditFilter('MEPET')" id="ef-MEPET" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">🔥 Mepet/Telat</button>
               <button type="button" onclick="setEditFilter('BELUM_PILIH')" id="ef-BELUM_PILIH" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">Belum Pilih</button>
               <button type="button" onclick="setEditFilter('SELESAI')" id="ef-SELESAI" class="ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">✅ Selesai</button>
@@ -216,13 +218,11 @@
           </div>
           <div id="pricelistPaketGrid" class="grid grid-cols-4 gap-2 text-xs items-center"></div>
 
-          <!-- Harga Tambahan Edit / Foto di Galeri -->
           <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
             <label class="font-bold text-slate-700">🖼️ Harga Tambahan Edit / Foto (di Galeri)</label>
             <input id="pl_harga_extra_edit" type="number" class="w-36 px-2.5 py-1.5 border rounded-lg">
           </div>
 
-          <!-- Paket Tambahan (Custom) -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-slate-700">✨ Paket Tambahan (Custom)</h3>
@@ -238,13 +238,11 @@
             <div id="customPaketContainer" class="space-y-2"></div>
           </div>
 
-          <!-- Add-on Standar -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <h3 class="text-xs font-bold text-slate-700">➕ Harga Add-on Standar</h3>
             <div id="pricelistAddonGrid" class="grid grid-cols-2 gap-2 text-xs items-center"></div>
           </div>
 
-          <!-- Add-on Tambahan -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
             <div class="flex items-center justify-between">
               <h3 class="text-xs font-bold text-slate-700">➕ Add-on Tambahan (Custom)</h3>
@@ -360,7 +358,7 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG (+ DETEKSI BENTROK + KUOTA EDIT CUSTOM) -->
+  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG (+ FAST TRACK, PRIVASI SOSMED & CATATAN) -->
   <div id="modalEdit" onclick="if(event.target === this) tutupModal('modalEdit')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between">
@@ -404,11 +402,25 @@
           <select id="edFeeFg" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white"><option value="">Belum Cair</option><option value="✅ Selesai">✅ Selesai</option></select>
         </div>
       </div>
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+        <label class="flex items-center gap-2 font-semibold text-rose-700 cursor-pointer">
+          <input id="edFastTrack" type="checkbox" class="rounded">
+          <span>⚡ Edit Fast Track (Deadline 1 Hari / 24 Jam)</span>
+        </label>
+        <label class="flex items-center gap-2 font-semibold text-red-700 cursor-pointer">
+          <input id="edNoPost" type="checkbox" class="rounded">
+          <span>🚫 Klien Tidak Mau Dipost di Sosmed (Privasi)</span>
+        </label>
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">📝 Catatan / Keterangan Tambahan</label>
+        <textarea id="edCatatan" rows="2" placeholder="Request khusus klien, catatan edit, titik kumpul, atau info tambahan..." class="w-full mt-1 px-2.5 py-2 border rounded-lg"></textarea>
+      </div>
       <button type="button" id="btnSimpanEdit" onclick="simpanEditKlien()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">💾 Simpan Perubahan</button>
     </div>
   </div>
 
-  <!-- MODAL INPUT BOOKING (AUTO-EKSTRAK + PREVIEW KOLOM) -->
+  <!-- MODAL INPUT BOOKING (AUTO-EKSTRAK + PREVIEW KOLOM + FAST TRACK / PRIVASI / CATATAN) -->
   <div id="modalInput" onclick="if(event.target === this) tutupModal('modalInput')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-lg rounded-2xl shadow-xl p-5 space-y-3 max-h-[92vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between">
@@ -426,7 +438,6 @@
       <textarea id="rawChatInput" rows="4" oninput="ekstrakRawChatKeForm()" placeholder="Paste format booking WA di sini (kolom di bawah akan terisi otomatis)..."
         class="w-full p-2.5 font-mono border border-slate-300 rounded-lg bg-slate-50"></textarea>
 
-      <!-- Preview Kolom yang Bisa Langsung Dicek/Dilengkapi -->
       <div class="border-t border-slate-200 pt-3 space-y-2">
         <p class="text-[11px] font-bold text-slate-500 uppercase">Cek & Lengkapi Hasil Ekstraksi</p>
         <div class="grid grid-cols-2 gap-2">
@@ -450,6 +461,20 @@
           <div class="col-span-2">
             <label class="font-semibold text-slate-600">Jatah Foto Edit Custom (Opsional)</label>
             <input id="inKuotaCustom" type="number" min="0" placeholder="Kosongkan jika ikut pricelist paket terbaru" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg">
+          </div>
+          <div class="col-span-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+            <label class="flex items-center gap-2 font-semibold text-rose-700 cursor-pointer">
+              <input id="inFastTrack" type="checkbox" class="rounded">
+              <span>⚡ Edit Fast Track (Deadline 1 Hari / 24 Jam)</span>
+            </label>
+            <label class="flex items-center gap-2 font-semibold text-red-700 cursor-pointer">
+              <input id="inNoPost" type="checkbox" class="rounded">
+              <span>🚫 Klien Tidak Mau Dipost di Sosmed (Privasi)</span>
+            </label>
+          </div>
+          <div class="col-span-2">
+            <label class="font-semibold text-slate-600">📝 Catatan / Keterangan Tambahan (Opsional)</label>
+            <textarea id="inCatatan" rows="2" placeholder="Hal lain yang disampaikan klien di luar form..." class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></textarea>
           </div>
         </div>
       </div>
@@ -743,8 +768,14 @@
         if (currentMode === "BESOK" && item.tglIso !== isoBesok) return false;
         if (currentMode === "PIUTANG" && (item.isLunas || item.sisa <= 0)) return false;
         if (currentMode === "EDIT" && item.isEditSelesai) return false;
+        if (currentMode === "NO_POST" && !item.noPostSosmed) return false;
         if (tglPick && item.tglIso !== tglPick) return false;
-        var hay = ((item.nama || "") + " " + (item.kampus || "") + " " + (item.fg || "") + " " + (item.paket || "")).toLowerCase();
+        var hay = (
+          (item.nama || "") + " " + (item.kampus || "") + " " + (item.fg || "") + " " +
+          (item.paket || "") + " " + (item.catatan || "") +
+          (item.isFastTrack ? " fast track kilat" : "") +
+          (item.noPostSosmed ? " jangan post privasi no post" : "")
+        ).toLowerCase();
         if (q && !hay.includes(q)) return false;
         return true;
       });
@@ -774,8 +805,17 @@
         var badgeKuota = k.kuotaCustom > 0
           ? '<span class="px-2 py-0.5 text-[11px] bg-teal-50 text-teal-700 font-semibold rounded-full">Jatah Edit: ' + k.kuotaCustom + '</span>'
           : '';
+        var badgeFast = k.isFastTrack
+          ? '<span class="px-2 py-0.5 text-[11px] font-bold bg-rose-600 text-white rounded-full">⚡ Fast Track (24 Jam)</span>'
+          : '';
+        var badgeNoPost = k.noPostSosmed
+          ? '<span class="px-2 py-0.5 text-[11px] font-bold bg-red-600 text-white rounded-full">🚫 Jangan Post Sosmed</span>'
+          : '';
         var badgeDrive = (k.linkFolder && k.isLinkRestricted)
           ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-red-100 text-red-700 rounded-full">🔒 Link Restricted</span>'
+          : '';
+        var noteBox = k.catatan
+          ? '<div class="mt-2 p-2 rounded-lg bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>📝 Catatan:</b> ' + esc(k.catatan) + '</div>'
           : '';
 
         var btnDriveLock = k.linkFolder
@@ -796,7 +836,8 @@
               '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== '-' ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
               '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
             '</div>' +
-            '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeEdit + badgeFee + badgeKuota + badgeDrive + '</div>' +
+            '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeFast + badgeNoPost + badgeEdit + badgeFee + badgeKuota + badgeDrive + '</div>' +
+            noteBox +
           '</div>' +
           '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">' +
             '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-500 text-white rounded-lg">💬 WA</button>' +
@@ -882,7 +923,7 @@
       bukaModal('modalWa');
     }
 
-    // EDIT KLIEN, ASSIGN FG, DETEKSI BENTROK & KUOTA EDIT CUSTOM
+    // EDIT KLIEN, ASSIGN FG, DETEKSI BENTROK, KUOTA CUSTOM, FAST TRACK, PRIVASI & CATATAN
     function normalisasiStatusEdit(k) {
       if (k.isEditSelesai) return "Selesai";
       var low = String(k.statusEdit || "").toLowerCase();
@@ -958,6 +999,10 @@
       document.getElementById('edStatusEdit').value = normalisasiStatusEdit(k);
       if (userRole === "owner") document.getElementById('edFeeFg').value = k.isFeeCair ? "✅ Selesai" : "";
 
+      document.getElementById('edFastTrack').checked = !!k.isFastTrack;
+      document.getElementById('edNoPost').checked = !!k.noPostSosmed;
+      document.getElementById('edCatatan').value = k.catatan || "";
+
       editingKlienMeta = { tab: k.tab, row: k.row, tglIso: k.tglIso, durasi: k.durasi || 60 };
       cekBentrokFgModal();
 
@@ -982,7 +1027,10 @@
         kuotaCustom: document.getElementById('edKuotaCustom').value.trim(),
         status: document.getElementById('edStatus').value,
         dibayar: document.getElementById('edDibayar').value,
-        statusEdit: document.getElementById('edStatusEdit').value
+        statusEdit: document.getElementById('edStatusEdit').value,
+        isFastTrack: document.getElementById('edFastTrack').checked,
+        noPostSosmed: document.getElementById('edNoPost').checked,
+        catatan: document.getElementById('edCatatan').value.trim()
       };
       if (userRole === "owner") payload.statusFeeFG = document.getElementById('edFeeFg').value;
 
@@ -1028,6 +1076,8 @@
           "• Lokasi: " + (k.lokasi || "-") + "\n" +
           "• Paket: " + (k.paket || "-") + "\n";
         if (k.addOn && k.addOn !== "-") teks += "• Add-on: " + k.addOn + "\n";
+        if (k.noPostSosmed) teks += "• 🚫 PRIVASI: Jangan post di sosmed/BTS\n";
+        if (k.catatan) teks += "• 📝 Catatan: " + k.catatan + "\n";
         teks += "• WA Klien: " + (k.noWa || "-") + "\n" +
           "• Link Upload: " + (k.linkFolder || "(Link belum tersedia)") + "\n\n";
       });
@@ -1280,9 +1330,11 @@
 
     function bukaModalInput() {
       document.getElementById('rawChatInput').value = "";
-      EXTRACT_FIELD_IDS.concat(['inDibayar', 'inKuotaCustom']).forEach(function(id) {
+      EXTRACT_FIELD_IDS.concat(['inDibayar', 'inKuotaCustom', 'inCatatan']).forEach(function(id) {
         document.getElementById(id).value = "";
       });
+      document.getElementById('inFastTrack').checked = false;
+      document.getElementById('inNoPost').checked = false;
       document.getElementById('inStatus').value = "DP";
       document.getElementById('inputStatus').classList.add('hidden');
       var btn = document.getElementById('btnSimpanRaw');
@@ -1298,6 +1350,7 @@
       EXTRACT_FIELD_IDS.forEach(function(id) {
         document.getElementById(id).value = "";
       });
+      document.getElementById('inFastTrack').checked = false;
       if (!raw.trim()) return;
 
       var aturan = [
@@ -1312,7 +1365,8 @@
         { id: 'inIg',      re: /^(?:ig|instagram|instagram\s*\/\s*ig|ig\s*\/\s*instagram|akun\s+ig|username\s+ig)$/i },
         { id: 'inMua',     re: /^(?:mua|make\s*up(?:\s+artist)?)$/i },
         { id: 'inAttire',  re: /^(?:attire|kebaya|baju|outfit|busana|dresscode|attire\s*\/\s*kebaya)$/i },
-        { id: 'inTauDari', re: /^(?:tau\s+eterluck\s+dari|tau\s+dari|tahu\s+dari|sumber|info\s+dari|kenal\s+dari)$/i }
+        { id: 'inTauDari', re: /^(?:tau\s+eterluck\s+dari|tau\s+dari|tahu\s+dari|sumber|info\s+dari|kenal\s+dari)$/i },
+        { id: 'inCatatan', re: /^(?:catatan|notes?|keterangan|request)$/i }
       ];
 
       var hasil = {};
@@ -1345,6 +1399,12 @@
       for (var fieldId in hasil) {
         document.getElementById(fieldId).value = hasil[fieldId];
       }
+
+      // Otomatis centang Fast Track jika Add-on mengandung "fast" / "kilat"
+      var aoLow = (hasil.inAddOn || "").toLowerCase();
+      if (aoLow.includes("fast") || aoLow.includes("kilat")) {
+        document.getElementById('inFastTrack').checked = true;
+      }
     }
 
     function kirimRawChat() {
@@ -1364,7 +1424,10 @@
         tauDari: document.getElementById('inTauDari').value.trim(),
         status: document.getElementById('inStatus').value,
         dibayar: document.getElementById('inDibayar').value,
-        kuotaCustom: document.getElementById('inKuotaCustom').value.trim()
+        kuotaCustom: document.getElementById('inKuotaCustom').value.trim(),
+        isFastTrack: document.getElementById('inFastTrack').checked,
+        noPostSosmed: document.getElementById('inNoPost').checked,
+        catatan: document.getElementById('inCatatan').value.trim()
       };
 
       if (!payload.nama) {
@@ -1433,30 +1496,54 @@
     }
 
     // ==========================================
-    // TASK EDIT (ALA GOOGLE TASKS)
+    // TASK EDIT (TAB FAST TRACK 24 JAM + SIAP EDIT)
     // ==========================================
     function setEditFilter(f) {
       currentEditFilter = f;
       document.querySelectorAll('.ef-btn').forEach(function(b) {
-        b.className = "ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+        if (b.id === 'ef-FAST_TRACK') {
+          b.className = "ef-btn px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200";
+        } else {
+          b.className = "ef-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+        }
       });
       var active = document.getElementById('ef-' + f);
-      if (active) active.className = "ef-btn px-3 py-1 rounded-full bg-slate-900 text-white";
+      if (active) {
+        active.className = (f === 'FAST_TRACK')
+          ? "ef-btn px-3 py-1 rounded-full bg-rose-600 text-white border border-rose-600"
+          : "ef-btn px-3 py-1 rounded-full bg-slate-900 text-white";
+      }
       renderTaskEdit();
     }
 
     function renderTaskEdit() {
+      var jmlFast = allData.filter(function(k) { return !k.isEditSelesai && k.isFastTrack; }).length;
+      var jmlRegAktif = allData.filter(function(k) { return !k.isEditSelesai && !k.isFastTrack && !!k.tglListIso; }).length;
+      var elCntFt = document.getElementById('cntFastTrack');
+      var elCntSe = document.getElementById('cntSiapEdit');
+      if (elCntFt) elCntFt.innerText = jmlFast > 0 ? "(" + jmlFast + ")" : "";
+      if (elCntSe) elCntSe.innerText = jmlRegAktif > 0 ? "(" + jmlRegAktif + ")" : "";
+
       var list = allData.filter(function(k) {
         if (currentEditFilter === "SELESAI") return k.isEditSelesai;
         if (k.isEditSelesai) return false;
-        if (currentEditFilter === "AKTIF") return !!k.tglListIso;
-        if (currentEditFilter === "MEPET") return !!k.tglListIso && k.sisaHariEdit !== null && k.sisaHariEdit <= 3;
+        if (currentEditFilter === "FAST_TRACK") return !!k.isFastTrack;
+        if (currentEditFilter === "AKTIF") return !k.isFastTrack && !!k.tglListIso;
+        if (currentEditFilter === "MEPET") {
+          if (!k.tglListIso) return false;
+          if (k.isFastTrack) return (k.sisaJamEdit !== null ? k.sisaJamEdit <= 24 : (k.sisaHariEdit !== null && k.sisaHariEdit <= 1));
+          return k.sisaHariEdit !== null && k.sisaHariEdit <= 3;
+        }
         if (currentEditFilter === "BELUM_PILIH") return !k.tglListIso;
         return true;
       });
 
       list.sort(function(a, b) {
-        if (a.deadlineIso && b.deadlineIso) return a.deadlineIso.localeCompare(b.deadlineIso);
+        // Yang sudah pilih foto & punya deadline diletakkan di atas
+        if (a.deadlineIso && b.deadlineIso) {
+          if (a.deadlineIso !== b.deadlineIso) return a.deadlineIso.localeCompare(b.deadlineIso);
+          if (a.sisaJamEdit !== null && b.sisaJamEdit !== null) return a.sisaJamEdit - b.sisaJamEdit;
+        }
         if (a.deadlineIso) return -1;
         if (b.deadlineIso) return 1;
         return (a.tglIso || "").localeCompare(b.tglIso || "");
@@ -1470,15 +1557,23 @@
 
       cont.innerHTML = list.map(function(k) {
         var idx = allData.indexOf(k);
-        var isFast = (k.addOn || "").toLowerCase().includes("kilat") || (k.addOn || "").toLowerCase().includes("fast");
+        var isFast = !!k.isFastTrack;
 
         var dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded-full">Belum Pilih Foto</span>';
         if (k.isEditSelesai) {
           dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-emerald-100 text-emerald-700 rounded-full">✅ Selesai</span>';
+        } else if (isFast && k.sisaJamEdit !== null && typeof k.sisaJamEdit !== "undefined") {
+          if (k.sisaJamEdit < 0) {
+            dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">⚠️ Telat ' + Math.abs(k.sisaJamEdit) + ' jam (' + esc(k.deadlineTampil) + ')</span>';
+          } else if (k.sisaJamEdit <= 6) {
+            dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded-full">🔥 Sisa ' + k.sisaJamEdit + ' jam (' + esc(k.deadlineTampil) + ')</span>';
+          } else {
+            dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-rose-100 text-rose-800 rounded-full">⚡ Sisa ' + k.sisaJamEdit + ' jam (' + esc(k.deadlineTampil) + ')</span>';
+          }
         } else if (k.sisaHariEdit !== null && typeof k.sisaHariEdit !== "undefined") {
           if (k.sisaHariEdit < 0) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">⚠️ Telat ' + Math.abs(k.sisaHariEdit) + ' hari</span>';
-          else if (k.sisaHariEdit === 0) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">🔥 Deadline Hari Ini</span>';
-          else if (k.sisaHariEdit <= 3) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">⏳ H-' + k.sisaHariEdit + ' (' + esc(k.deadlineTampil) + ')</span>';
+          else if (k.sisaHariEdit === 0) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">🔥 Deadline Hari Ini (' + esc(k.deadlineTampil) + ')</span>';
+          else if (isFast || k.sisaHariEdit <= 3) dlBadge = '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">⏳ H-' + k.sisaHariEdit + ' (' + esc(k.deadlineTampil) + ')</span>';
           else dlBadge = '<span class="px-2 py-0.5 text-[10px] font-semibold bg-blue-50 text-blue-700 rounded-full">📅 H-' + k.sisaHariEdit + ' (' + esc(k.deadlineTampil) + ')</span>';
         }
 
@@ -1495,14 +1590,17 @@
             '<div class="flex flex-wrap items-center gap-1.5">' +
               '<span class="font-bold text-sm ' + nameCls + '">' + esc(k.nama) + '</span>' +
               '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-800 text-white rounded">' + esc(k.tab) + '</span>' +
-              (isFast ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded">⚡ FAST TRACK</span>' : '') +
+              (isFast ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded">⚡ FAST TRACK 24J</span>' : '') +
+              (k.noPostSosmed ? '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded">🚫 JANGAN POST</span>' : '') +
             '</div>' +
             '<p class="text-[11px] text-slate-500 mt-0.5">' +
               (k.tglListTampil ? 'Pilih: <b>' + esc(k.tglListTampil) + '</b> • ' : '') +
               'Foto: ' + esc(k.tglTampil) + ' • ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') +
             '</p>' +
+            (k.catatan ? '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded px-2 py-1 mt-1"><b>📝 Catatan:</b> ' + esc(k.catatan) + '</p>' : '') +
             '<div class="mt-1.5 flex flex-wrap items-center gap-2">' +
               dlBadge +
+              '<button type="button" onclick="bukaModalEdit(' + idx + ')" class="text-[11px] font-semibold text-slate-600 hover:underline">✏️ Edit</button>' +
               (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="text-[11px] font-semibold text-blue-600 hover:underline">📁 Buka Drive</a>' : '') +
               (k.listFotoBackup ? '<button type="button" onclick="bukaBackupListFoto(' + idx + ')" class="text-[11px] font-semibold text-purple-600 hover:underline">📋 Lihat List (' + k.jmlFotoBackup + ' foto)</button>' : '') +
               (waEditUrl ? '<a href="' + waEditUrl + '" target="_blank" class="text-[11px] font-semibold text-emerald-600 hover:underline">💬 Kirim WA Editan</a>' : '') +
