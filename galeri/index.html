@@ -24,7 +24,7 @@
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-32 overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-36 overflow-x-hidden">
 
   <!-- HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
@@ -41,7 +41,7 @@
 
   <main class="max-w-5xl mx-auto px-4 pt-5 space-y-4">
 
-    <!-- FORM MANUAL (MUNCUL JIKA LINK TIDAK MEMBAWA DATA KLIEN) -->
+    <!-- FORM MANUAL -->
     <section id="manualBox" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-3 hidden">
       <h2 class="text-sm font-bold text-slate-900">📂 Masukkan Link Folder Google Drive</h2>
       <p class="text-xs text-slate-500">Tempel tautan Google Drive hasil foto dari admin Eterluck untuk mulai memilih foto yang akan diedit.</p>
@@ -59,7 +59,7 @@
     <!-- LOADING / ERROR -->
     <div id="statusBox" class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-sm text-slate-500 hidden"></div>
 
-    <!-- BANNER PILIHAN SEBELUMNYA (MUNCUL JIKA KLIEN BUKA LINK ULANG) -->
+    <!-- BANNER PILIHAN SEBELUMNYA -->
     <div id="restoreBanner" class="hidden bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
       <div id="restoreBannerText"></div>
       <button type="button" onclick="resetPilihan()" class="self-start sm:self-auto px-3 py-1.5 bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-800 font-bold rounded-lg shrink-0">
@@ -70,39 +70,52 @@
     <!-- TOOLBAR GALERI -->
     <div id="galleryToolbar" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
       <p id="galleryInfo" class="text-xs text-slate-500"></p>
-      <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl self-start sm:self-auto shrink-0">
-        <button type="button" id="filterAllBtn" onclick="setFilterGaleri('ALL')"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">
-          Semua Foto
-        </button>
-        <button type="button" id="filterSelectedBtn" onclick="setFilterGaleri('SELECTED')"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
-          Hanya Foto Dipilih (<span id="filterSelectedCount">0</span>)
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl shrink-0">
+          <button type="button" id="filterAllBtn" onclick="setFilterGaleri('ALL')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white transition">
+            Semua Foto
+          </button>
+          <button type="button" id="filterSelectedBtn" onclick="setFilterGaleri('SELECTED')"
+            class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition">
+            Dipilih (<span id="filterSelectedCount">0</span>)
+          </button>
+        </div>
+        <button type="button" id="retryFailedBtn" onclick="muatUlangSemuaGagal()"
+          class="hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+          🔄 Muat Ulang Gagal (<span id="failedCountLabel">0</span>)
         </button>
       </div>
     </div>
 
     <!-- GRID FOTO -->
-    <section id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-28"></section>
+    <section id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></section>
+
+    <!-- TOMBOL MUAT LEBIH BANYAK -->
+    <div id="loadMoreWrap" class="hidden text-center pt-2 pb-12">
+      <button type="button" id="btnLoadMore" onclick="tampilkanBatchBerikutnya()"
+        class="px-6 py-2.5 bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-bold rounded-xl shadow-sm transition">
+        Tampilkan Foto Berikutnya
+      </button>
+    </div>
 
   </main>
 
   <!-- STICKY BOTTOM BAR -->
-  <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 shadow-lg z-30 hidden">
-    <!-- INFO TAMBAHAN EXTRA EDIT -->
+  <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 p-3 shadow-lg z-30 hidden">
     <div id="extraEditBanner" class="hidden max-w-5xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold flex items-center justify-between gap-2"></div>
 
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
-      <div class="text-xs">
-        <p class="font-bold text-slate-900"><span id="bottomCount">0</span> Foto Dipilih</p>
-        <button type="button" onclick="bukaModalPreviewList()" class="text-blue-600 hover:underline text-[11px]">Lihat daftar nama file</button>
+      <div class="text-xs min-w-0">
+        <p class="font-bold text-slate-900 truncate"><span id="bottomCount">0</span> Dipilih</p>
+        <button type="button" onclick="bukaModalPreviewList()" class="text-blue-600 hover:underline text-[11px]">Lihat daftar file</button>
       </div>
-      <div class="flex gap-2">
-        <button type="button" onclick="salinDaftarFoto()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl">
-          📋 Salin List
+      <div class="flex gap-1.5 shrink-0">
+        <button type="button" onclick="salinDaftarFoto()" class="px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold rounded-xl whitespace-nowrap">
+          📋 Salin
         </button>
-        <button type="button" onclick="kirimKeWaAdmin()" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">
-          💬 Kirim ke WA Admin
+        <button type="button" onclick="kirimKeWaAdmin()" class="px-3.5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl whitespace-nowrap">
+          💬 Kirim WA Admin
         </button>
       </div>
     </div>
@@ -114,10 +127,10 @@
       <span id="zoomName" class="text-xs font-mono truncate"></span>
       <button type="button" onclick="tutupZoom()" class="px-3 py-1.5 bg-white/20 hover:bg-white/30 rounded-lg text-xs font-bold shrink-0">Tutup ✕</button>
     </div>
-    <div class="relative w-full max-w-4xl flex items-center justify-center">
-      <button type="button" onclick="geserZoom(-1)" class="absolute left-0 sm:left-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">‹</button>
-      <img id="zoomImg" src="" alt="Preview" class="max-h-[75vh] max-w-full rounded-xl object-contain">
-      <button type="button" onclick="geserZoom(1)" class="absolute right-0 sm:right-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold">›</button>
+    <div class="relative w-full max-w-4xl flex items-center justify-center min-h-[40vh]">
+      <button type="button" onclick="geserZoom(-1)" class="absolute left-0 sm:left-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold z-10">‹</button>
+      <img id="zoomImg" src="" alt="" referrerpolicy="no-referrer" class="max-h-[75vh] max-w-full rounded-xl object-contain">
+      <button type="button" onclick="geserZoom(1)" class="absolute right-0 sm:right-2 w-10 h-10 flex items-center justify-center bg-black/50 hover:bg-black/80 text-white rounded-full text-xl font-bold z-10">›</button>
     </div>
     <button type="button" id="zoomSelectBtn" onclick="togglePilihDariZoom()" class="mt-4 px-6 py-2.5 rounded-xl text-xs font-bold"></button>
   </div>
@@ -150,6 +163,18 @@
     var hargaExtraEditAktif = 10000;
     var currentZoomIdx = -1;
 
+    // Pengendali antrean muat gambar (anti rate-limit 429 Google Drive)
+    var BATCH_SIZE = 36;
+    var MAX_CONCURRENT = 4;
+    var renderedAllCount = 0;
+    var loadedThumbUrlMap = {};
+    var failedIdxMap = {};
+    var queuedIdxSet = {};
+    var imgQueue = [];
+    var activeLoads = 0;
+    var renderEpoch = 0;
+    var imgObserver = null;
+
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, function(m) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
@@ -158,6 +183,37 @@
 
     function formatRpGaleri(n) {
       return "Rp " + Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function getFileId(f) {
+      if (f && f.id) return f.id;
+      var m = String((f && f.thumb) || "").match(/id=([-\w]{20,})/);
+      return m ? m[1] : "";
+    }
+
+    function getThumbCandidates(f) {
+      var id = getFileId(f);
+      if (id) {
+        return [
+          "https://lh3.googleusercontent.com/d/" + id + "=w500",
+          "https://drive.google.com/thumbnail?id=" + id + "&sz=w500",
+          "https://lh3.googleusercontent.com/d/" + id + "=w360",
+          "https://drive.google.com/thumbnail?id=" + id + "&sz=w360"
+        ];
+      }
+      return [f.thumb];
+    }
+
+    function getFullCandidates(f) {
+      var id = getFileId(f);
+      if (id) {
+        return [
+          "https://lh3.googleusercontent.com/d/" + id + "=w1600",
+          "https://drive.google.com/thumbnail?id=" + id + "&sz=w1600",
+          f.full
+        ];
+      }
+      return [f.full || f.thumb];
     }
 
     function muatGaleriManual() {
@@ -172,17 +228,21 @@
       document.getElementById('restoreBanner').classList.add('hidden');
       document.getElementById('galleryToolbar').classList.add('hidden');
       document.getElementById('bottomBar').classList.add('hidden');
+      document.getElementById('loadMoreWrap').classList.add('hidden');
       document.getElementById('galleryGrid').innerHTML = "";
 
       selectedMap = {};
+      loadedThumbUrlMap = {};
+      failedIdxMap = {};
       kuotaEditAktif = 0;
       filterGaleriMode = "ALL";
       perbaruiTombolFilter();
       updateCounter();
+      updateFailedBadge();
 
       var st = document.getElementById('statusBox');
       st.classList.remove('hidden');
-      st.innerHTML = "⏳ Sedang memuat foto dari Google Drive...<br><span class='text-xs text-slate-400'>Mohon tunggu sebentar</span>";
+      st.innerHTML = "⏳ Sedang memuat daftar foto dari Google Drive...<br><span class='text-xs text-slate-400'>Mohon tunggu sebentar</span>";
 
       google.script.run
         .withSuccessHandler(function(res) {
@@ -206,7 +266,6 @@
               (kuotaEditAktif > 0 ? " (Jatah " + kuotaEditAktif + " foto)" : "");
           }
 
-          // Pulihkan centang dari pilihan terakhir klien jika ada
           if (res.preselected && res.preselected.length > 0) {
             for (var i = 0; i < res.preselected.length; i++) {
               selectedMap[res.preselected[i]] = true;
@@ -214,12 +273,12 @@
             var waktuInfo = res.lastSavedTime ? " (" + esc(res.lastSavedTime) + " WIB)" : "";
             document.getElementById('restoreBannerText').innerHTML =
               "<b>✅ Pilihan sebelumnya dimuat (" + res.preselected.length + " foto" + waktuInfo + ").</b> " +
-              "Kakak bisa langsung menambah atau membatalkan foto, lalu klik Kirim ke WA Admin lagi.";
+              "Kakak bisa langsung menambah atau membatalkan foto, lalu klik Kirim WA Admin lagi.";
             document.getElementById('restoreBanner').classList.remove('hidden');
           }
 
           updateCounter();
-          document.getElementById('galleryInfo').innerText = "Total " + res.total + " foto. Ketuk foto untuk memilih, ketuk ikon 🔍 untuk memperbesar.";
+          document.getElementById('galleryInfo').innerText = "Total " + res.total + " foto. Ketuk foto untuk memilih, ketuk 🔍 untuk perbesar.";
           document.getElementById('galleryToolbar').classList.remove('hidden');
           document.getElementById('bottomBar').classList.remove('hidden');
           renderGaleri();
@@ -261,50 +320,287 @@
       }
     }
 
-    function renderGaleri() {
-      var grid = document.getElementById('galleryGrid');
-      var list = [];
-      for (var i = 0; i < allFiles.length; i++) {
-        if (filterGaleriMode === "SELECTED" && !selectedMap[allFiles[i].name]) continue;
-        list.push({ file: allFiles[i], idx: i });
+    function resetImageQueue() {
+      renderEpoch++;
+      imgQueue = [];
+      queuedIdxSet = {};
+      activeLoads = 0;
+      if (imgObserver) {
+        try { imgObserver.disconnect(); } catch (e) {}
+      }
+      if ('IntersectionObserver' in window) {
+        imgObserver = new IntersectionObserver(function(entries) {
+          for (var i = 0; i < entries.length; i++) {
+            if (entries[i].isIntersecting) {
+              var idx = parseInt(entries[i].target.getAttribute('data-idx'), 10);
+              imgObserver.unobserve(entries[i].target);
+              if (!isNaN(idx)) enqueueImage(idx);
+            }
+          }
+        }, { rootMargin: "350px 0px" });
+      } else {
+        imgObserver = null;
+      }
+    }
+
+    function updateFailedBadge() {
+      var cnt = Object.keys(failedIdxMap).length;
+      var btn = document.getElementById('retryFailedBtn');
+      var lbl = document.getElementById('failedCountLabel');
+      if (!btn || !lbl) return;
+      lbl.innerText = cnt;
+      if (cnt > 0) btn.classList.remove('hidden');
+      else btn.classList.add('hidden');
+    }
+
+    function enqueueImage(idx, priorityFront) {
+      if (queuedIdxSet[idx]) return;
+      var f = allFiles[idx];
+      if (!f) return;
+      var fid = getFileId(f);
+      if (fid && loadedThumbUrlMap[fid]) return;
+
+      queuedIdxSet[idx] = true;
+      if (priorityFront) imgQueue.unshift(idx);
+      else imgQueue.push(idx);
+      processImgQueue();
+    }
+
+    function processImgQueue() {
+      var myEpoch = renderEpoch;
+      while (activeLoads < MAX_CONCURRENT && imgQueue.length > 0) {
+        var idx = imgQueue.shift();
+        var card = document.getElementById('photoCard-' + idx);
+        if (!card) {
+          delete queuedIdxSet[idx];
+          continue;
+        }
+        activeLoads++;
+        loadCardImageAttempt(idx, 0, myEpoch);
+      }
+    }
+
+    function loadCardImageAttempt(idx, attempt, myEpoch) {
+      if (myEpoch !== renderEpoch) return;
+      var f = allFiles[idx];
+      var card = document.getElementById('photoCard-' + idx);
+      if (!f || !card) {
+        delete queuedIdxSet[idx];
+        activeLoads = Math.max(0, activeLoads - 1);
+        processImgQueue();
+        return;
       }
 
-      if (list.length === 0) {
+      var candidates = getThumbCandidates(f);
+      var url = candidates[attempt];
+      var imgEl = card.querySelector('.thumb-img');
+      var phEl = card.querySelector('.thumb-ph');
+      var retryEl = card.querySelector('.thumb-retry');
+
+      if (retryEl) retryEl.classList.add('hidden');
+      if (phEl) phEl.classList.remove('hidden');
+
+      var finishSlot = function() {
+        if (myEpoch !== renderEpoch) return;
+        delete queuedIdxSet[idx];
+        activeLoads = Math.max(0, activeLoads - 1);
+        processImgQueue();
+      };
+
+      var probe = new Image();
+      probe.referrerPolicy = "no-referrer";
+      probe.onload = function() {
+        if (myEpoch !== renderEpoch) return;
+        var fid = getFileId(f);
+        if (fid) loadedThumbUrlMap[fid] = url;
+        delete failedIdxMap[idx];
+        updateFailedBadge();
+
+        if (imgEl) {
+          imgEl.src = url;
+          imgEl.classList.remove('opacity-0');
+          imgEl.classList.add('opacity-100');
+        }
+        if (phEl) phEl.classList.add('hidden');
+        if (retryEl) retryEl.classList.add('hidden');
+        finishSlot();
+      };
+
+      probe.onerror = function() {
+        if (myEpoch !== renderEpoch) return;
+        var nextAttempt = attempt + 1;
+        if (nextAttempt < candidates.length) {
+          var delay = nextAttempt >= 2 ? (nextAttempt * 900) : 250;
+          setTimeout(function() {
+            loadCardImageAttempt(idx, nextAttempt, myEpoch);
+          }, delay);
+        } else {
+          failedIdxMap[idx] = true;
+          updateFailedBadge();
+          if (phEl) phEl.classList.add('hidden');
+          if (retryEl) retryEl.classList.remove('hidden');
+          finishSlot();
+        }
+      };
+
+      probe.src = url;
+    }
+
+    function muatUlangSatuFoto(idx) {
+      delete failedIdxMap[idx];
+      delete queuedIdxSet[idx];
+      updateFailedBadge();
+      enqueueImage(idx, true);
+    }
+
+    function muatUlangSemuaGagal() {
+      var list = Object.keys(failedIdxMap).map(function(k) { return parseInt(k, 10); });
+      failedIdxMap = {};
+      updateFailedBadge();
+      for (var i = 0; i < list.length; i++) {
+        delete queuedIdxSet[list[i]];
+        enqueueImage(list[i]);
+      }
+    }
+
+    function buatHtmlKartu(f, idx) {
+      var isSel = !!selectedMap[f.name];
+      var safeName = esc(f.name);
+      var fid = getFileId(f);
+      var cachedUrl = fid ? loadedThumbUrlMap[fid] : "";
+
+      var imgTag = cachedUrl
+        ? '<img src="' + esc(cachedUrl) + '" alt="" referrerpolicy="no-referrer" class="thumb-img w-full h-full object-cover opacity-100 transition-opacity duration-300">'
+        : '<img alt="" referrerpolicy="no-referrer" class="thumb-img w-full h-full object-cover opacity-0 transition-opacity duration-300">';
+
+      return (
+        '<div id="photoCard-' + idx + '" data-idx="' + idx + '" onclick="togglePilih(' + idx + ')" class="relative rounded-xl overflow-hidden bg-slate-100 cursor-pointer border-2 transition ' +
+          (isSel ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-transparent hover:border-slate-300') + '">' +
+          '<div class="relative aspect-[4/5] w-full overflow-hidden bg-slate-200">' +
+            imgTag +
+            '<div class="thumb-ph absolute inset-0 flex items-center justify-center text-slate-400 text-xs ' + (cachedUrl ? 'hidden' : 'animate-pulse') + '">Memuat...</div>' +
+            '<div class="thumb-retry hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-200/90 p-2 text-center gap-1.5">' +
+              '<span class="text-[11px] text-slate-500 font-medium">Gagal muat</span>' +
+              '<button type="button" onclick="event.stopPropagation(); muatUlangSatuFoto(' + idx + ')" class="px-2.5 py-1 bg-white border border-slate-300 rounded-lg text-[11px] font-bold text-slate-700 shadow-sm">🔄 Coba Lagi</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="chk-badge absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ' +
+            (isSel ? 'bg-emerald-500 text-white' : 'bg-black/40 text-white/80') + '">' +
+            (isSel ? '✓' : '') +
+          '</div>' +
+          '<button type="button" onclick="event.stopPropagation(); bukaZoom(' + idx + ')" ' +
+            'class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 text-white text-xs flex items-center justify-center" title="Perbesar">🔍</button>' +
+          '<div class="fname-label px-2 py-1.5 bg-white text-[11px] font-mono truncate ' +
+            (isSel ? 'text-emerald-700 font-bold' : 'text-slate-600') + '">' +
+            safeName +
+          '</div>' +
+        '</div>'
+      );
+    }
+
+    function daftarkanObserverKartu(startIdxList) {
+      for (var i = 0; i < startIdxList.length; i++) {
+        var idx = startIdxList[i];
+        var f = allFiles[idx];
+        var fid = getFileId(f);
+        if (fid && loadedThumbUrlMap[fid]) continue;
+        var el = document.getElementById('photoCard-' + idx);
+        if (!el) continue;
+        if (imgObserver) imgObserver.observe(el);
+        else enqueueImage(idx);
+      }
+    }
+
+    function updateTombolLoadMore() {
+      var wrap = document.getElementById('loadMoreWrap');
+      var btn = document.getElementById('btnLoadMore');
+      if (filterGaleriMode !== "ALL" || renderedAllCount >= allFiles.length) {
+        wrap.classList.add('hidden');
+        return;
+      }
+      var sisa = allFiles.length - renderedAllCount;
+      btn.innerText = "Tampilkan " + Math.min(BATCH_SIZE, sisa) + " Foto Berikutnya (" + renderedAllCount + " / " + allFiles.length + ")";
+      wrap.classList.remove('hidden');
+    }
+
+    function renderGaleri() {
+      resetImageQueue();
+      failedIdxMap = {};
+      updateFailedBadge();
+
+      var grid = document.getElementById('galleryGrid');
+      var items = [];
+
+      if (filterGaleriMode === "SELECTED") {
+        for (var i = 0; i < allFiles.length; i++) {
+          if (selectedMap[allFiles[i].name]) items.push({ file: allFiles[i], idx: i });
+        }
+      } else {
+        renderedAllCount = Math.min(BATCH_SIZE, allFiles.length);
+        for (var j = 0; j < renderedAllCount; j++) {
+          items.push({ file: allFiles[j], idx: j });
+        }
+      }
+
+      if (items.length === 0) {
         grid.innerHTML =
           '<div class="col-span-full py-12 text-center bg-white rounded-2xl border border-slate-200 space-y-2">' +
             '<p class="text-sm font-semibold text-slate-600">Belum ada foto yang dipilih.</p>' +
             '<button type="button" onclick="setFilterGaleri(\'ALL\')" class="px-4 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl">Lihat Semua Foto</button>' +
           '</div>';
+        updateTombolLoadMore();
         return;
       }
 
       var html = "";
-      for (var j = 0; j < list.length; j++) {
-        var f = list[j].file;
-        var idx = list[j].idx;
-        var isSel = !!selectedMap[f.name];
-        var safeName = esc(f.name);
-        var safeThumb = esc(f.thumb);
-
-        html +=
-          '<div onclick="togglePilih(' + idx + ')" class="relative rounded-xl overflow-hidden bg-slate-100 cursor-pointer border-2 transition ' +
-            (isSel ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-transparent hover:border-slate-300') + '">' +
-            '<div class="aspect-[4/5] w-full overflow-hidden bg-slate-200">' +
-              '<img src="' + safeThumb + '" loading="lazy" alt="' + safeName + '" class="w-full h-full object-cover">' +
-            '</div>' +
-            '<div class="absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ' +
-              (isSel ? 'bg-emerald-500 text-white' : 'bg-black/40 text-white/80') + '">' +
-              (isSel ? '✓' : '') +
-            '</div>' +
-            '<button type="button" onclick="event.stopPropagation(); bukaZoom(' + idx + ')" ' +
-              'class="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/50 hover:bg-black/75 text-white text-xs flex items-center justify-center" title="Perbesar">🔍</button>' +
-            '<div class="px-2 py-1.5 bg-white text-[11px] font-mono truncate ' +
-              (isSel ? 'text-emerald-700 font-bold' : 'text-slate-600') + '">' +
-              safeName +
-            '</div>' +
-          '</div>';
+      var idxList = [];
+      for (var k = 0; k < items.length; k++) {
+        html += buatHtmlKartu(items[k].file, items[k].idx);
+        idxList.push(items[k].idx);
       }
       grid.innerHTML = html;
+      daftarkanObserverKartu(idxList);
+      updateTombolLoadMore();
+    }
+
+    function tampilkanBatchBerikutnya() {
+      if (filterGaleriMode !== "ALL" || renderedAllCount >= allFiles.length) return;
+      var grid = document.getElementById('galleryGrid');
+      var start = renderedAllCount;
+      var end = Math.min(start + BATCH_SIZE, allFiles.length);
+      var html = "";
+      var idxList = [];
+      for (var i = start; i < end; i++) {
+        html += buatHtmlKartu(allFiles[i], i);
+        idxList.push(i);
+      }
+      renderedAllCount = end;
+      grid.insertAdjacentHTML('beforeend', html);
+      daftarkanObserverKartu(idxList);
+      updateTombolLoadMore();
+    }
+
+    function updateTampilanKartu(idx) {
+      var f = allFiles[idx];
+      var card = document.getElementById('photoCard-' + idx);
+      if (!f || !card) return;
+      var isSel = !!selectedMap[f.name];
+
+      card.className = 'relative rounded-xl overflow-hidden bg-slate-100 cursor-pointer border-2 transition ' +
+        (isSel ? 'border-emerald-500 ring-2 ring-emerald-200' : 'border-transparent hover:border-slate-300');
+
+      var chk = card.querySelector('.chk-badge');
+      if (chk) {
+        chk.className = 'chk-badge absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shadow ' +
+          (isSel ? 'bg-emerald-500 text-white' : 'bg-black/40 text-white/80');
+        chk.innerText = isSel ? '✓' : '';
+      }
+
+      var lbl = card.querySelector('.fname-label');
+      if (lbl) {
+        lbl.className = 'fname-label px-2 py-1.5 bg-white text-[11px] font-mono truncate ' +
+          (isSel ? 'text-emerald-700 font-bold' : 'text-slate-600');
+      }
     }
 
     function togglePilih(idx) {
@@ -313,7 +609,12 @@
       if (selectedMap[f.name]) delete selectedMap[f.name];
       else selectedMap[f.name] = true;
       updateCounter();
-      renderGaleri();
+
+      if (filterGaleriMode === "SELECTED") {
+        renderGaleri();
+      } else {
+        updateTampilanKartu(idx);
+      }
     }
 
     function updateCounter() {
@@ -325,7 +626,7 @@
 
       if (kuotaEditAktif > 0) {
         badge.innerText = jml + " / " + kuotaEditAktif + " Foto";
-        bottomCount.innerText = jml + " / " + kuotaEditAktif;
+        bottomCount.innerText = jml + " / " + kuotaEditAktif + " Foto";
         if (jml > kuotaEditAktif) {
           var extra = jml - kuotaEditAktif;
           var biayaExtra = extra * hargaExtraEditAktif;
@@ -338,7 +639,7 @@
         }
       } else {
         badge.innerText = jml + " Dipilih";
-        bottomCount.innerText = jml;
+        bottomCount.innerText = jml + " Foto";
         badge.className = "px-3 py-1 text-xs font-bold bg-slate-900 text-white rounded-full";
         extraBar.classList.add('hidden');
       }
@@ -359,7 +660,14 @@
       var f = allFiles[currentZoomIdx];
       if (!f) return;
       document.getElementById('zoomName').innerText = (currentZoomIdx + 1) + "/" + allFiles.length + " • " + f.name;
-      document.getElementById('zoomImg').src = f.full;
+      var img = document.getElementById('zoomImg');
+      var cands = getFullCandidates(f);
+      var att = 0;
+      img.onerror = function() {
+        att++;
+        if (att < cands.length) img.src = cands[att];
+      };
+      img.src = cands[0];
       updateTombolZoom();
     }
 
@@ -493,7 +801,6 @@
       }
     });
 
-    // Auto-load jika URL membawa parameter tab/row atau folder
     if ((initTab && initRow) || initFolder) {
       muatGaleri(initFolder, initTab, initRow);
     } else {
