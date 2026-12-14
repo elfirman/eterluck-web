@@ -62,6 +62,7 @@
         <button type="button" onclick="bukaHalaman('analitik')" id="nav-analitik" class="nav-btn owner-only hidden px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">📊 Analitik</button>
         <button type="button" onclick="bukaHalaman('pricelist')" id="nav-pricelist" class="nav-btn owner-only hidden px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">⚙️ Pricelist</button>
         <button type="button" onclick="bukaHalaman('kuota')" id="nav-kuota" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">🗓️ Kuota FG</button>
+        <button type="button" onclick="bukaHalaman('drive')" id="nav-drive" class="nav-btn px-3 py-1.5 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">🔒 Akses Drive</button>
       </nav>
     </header>
 
@@ -297,6 +298,47 @@
         </div>
       </div>
 
+      <!-- HALAMAN 8: KELOLA & CABUT AKSES LINK DRIVE -->
+      <div id="page-drive" class="page-section hidden space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-red-200 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-red-700">🔒 Cabut Semua Link Expired (≥ 30 Hari)</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Mengubah akses link Google Drive lama (≥ 30 hari dari tanggal foto) menjadi <b>Restricted</b> di semua tab (2026, 2027, STUDIO). Klien yang belum selesai edit otomatis dilewati.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="jalankanCabutMassalWeb('EXPIRED_30', true)" class="drv-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">👁️ Preview Daftar</button>
+            <button type="button" onclick="jalankanCabutMassalWeb('EXPIRED_30', false)" class="drv-btn px-4 py-2 bg-red-600 hover:bg-red-700 text-white text-xs font-bold rounded-xl">🔒 Cabut Semua Link ≥ 30 Hari</button>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">📅 Cabut Link Berdasarkan Rentang Tanggal Foto</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Contoh: pilih 07/10/2026 sampai 30/10/2026 untuk menutup seluruh link pada periode tersebut.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div>
+              <label class="font-semibold text-slate-600">Dari Tanggal Foto</label>
+              <input id="drvTglMulai" type="date" class="w-full mt-1 px-3 py-2 border rounded-lg">
+            </div>
+            <div>
+              <label class="font-semibold text-slate-600">Sampai Tanggal Foto</label>
+              <input id="drvTglAkhir" type="date" class="w-full mt-1 px-3 py-2 border rounded-lg">
+            </div>
+          </div>
+          <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+            <input id="drvSkipEdit" type="checkbox" checked class="rounded">
+            <span>Lewati klien yang <b>belum selesai edit</b> (Disarankan)</span>
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="jalankanCabutMassalWeb('RANGE', true)" class="drv-btn px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">👁️ Preview Rentang</button>
+            <button type="button" onclick="jalankanCabutMassalWeb('RANGE', false)" class="drv-btn px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">🔒 Cabut Link Rentang Ini</button>
+          </div>
+        </div>
+
+        <div id="drvResultBox" class="hidden bg-white p-4 rounded-xl border border-slate-200 shadow-sm text-xs space-y-2"></div>
+      </div>
+
     </main>
   </div>
 
@@ -311,7 +353,7 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG (+ DETEKSI BENTROK) -->
+  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG (+ DETEKSI BENTROK + KUOTA EDIT CUSTOM) -->
   <div id="modalEdit" onclick="if(event.target === this) tutupModal('modalEdit')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between">
@@ -334,6 +376,10 @@
       <div><label class="font-semibold text-slate-600">Lokasi</label><input id="edLokasi" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       <div><label class="font-semibold text-slate-600">Add-on</label><input id="edAddOn" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       <div><label class="font-semibold text-slate-600">Link Folder Drive</label><input id="edLink" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+      <div>
+        <label class="font-semibold text-slate-600">Jatah Foto Edit Custom <span id="edKuotaHint" class="font-normal text-[10px] text-slate-400"></span></label>
+        <input id="edKuotaCustom" type="number" min="0" placeholder="Kosongkan untuk ikut pricelist paket" class="w-full mt-1 px-2.5 py-2 border rounded-lg">
+      </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="font-semibold text-slate-600">Status Bayar</label>
@@ -394,6 +440,10 @@
             <select id="inStatus" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg bg-white"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
           </div>
           <div><label class="font-semibold text-slate-600">Nominal DP / Dibayar</label><input id="inDibayar" type="number" placeholder="0" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
+          <div class="col-span-2">
+            <label class="font-semibold text-slate-600">Jatah Foto Edit Custom (Opsional)</label>
+            <input id="inKuotaCustom" type="number" min="0" placeholder="Kosongkan jika ikut pricelist paket terbaru" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg">
+          </div>
         </div>
       </div>
 
@@ -714,6 +764,18 @@
         var badgeFee = (userRole === 'owner' && k.isFeeCair)
           ? '<span class="px-2 py-0.5 text-[11px] bg-purple-100 text-purple-700 rounded-full">Fee Cair</span>'
           : '';
+        var badgeKuota = k.kuotaCustom > 0
+          ? '<span class="px-2 py-0.5 text-[11px] bg-teal-50 text-teal-700 font-semibold rounded-full">Jatah Edit: ' + k.kuotaCustom + '</span>'
+          : '';
+        var badgeDrive = (k.linkFolder && k.isLinkRestricted)
+          ? '<span class="px-2 py-0.5 text-[11px] font-semibold bg-red-100 text-red-700 rounded-full">🔒 Link Restricted</span>'
+          : '';
+
+        var btnDriveLock = k.linkFolder
+          ? (k.isLinkRestricted
+              ? '<button type="button" onclick="toggleAksesLinkKlien(' + idx + ', \'open\')" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-lg">🔓 Buka Link</button>'
+              : '<button type="button" onclick="toggleAksesLinkKlien(' + idx + ', \'restrict\')" class="px-2.5 py-1.5 text-xs font-semibold bg-red-50 hover:bg-red-100 text-red-700 rounded-lg">🔒 Matikan Link</button>')
+          : '';
 
         html += '<div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-col justify-between gap-3">' +
           '<div>' +
@@ -727,7 +789,7 @@
               '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== '-' ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
               '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
             '</div>' +
-            '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeEdit + badgeFee + '</div>' +
+            '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeEdit + badgeFee + badgeKuota + badgeDrive + '</div>' +
           '</div>' +
           '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">' +
             '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-500 text-white rounded-lg">💬 WA</button>' +
@@ -735,6 +797,7 @@
             '<button type="button" onclick="buatInvoiceWeb(\'' + esc(k.tab) + '\', ' + k.row + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-indigo-50 text-indigo-700 rounded-lg">🧾 Invoice</button>' +
             (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 text-blue-700 rounded-lg">📁 Drive</a>' : '') +
             (k.linkFolder ? '<button type="button" onclick="salinLinkGaleri(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg">🖼️ Link Galeri</button>' : '') +
+            btnDriveLock +
             (!k.isLunas ? '<button type="button" onclick="aksiCepat(\'' + esc(k.tab) + '\', ' + k.row + ', \'lunas\')" class="px-2.5 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-lg">✅ Lunas</button>' : '') +
             (!k.isEditSelesai ? '<button type="button" onclick="aksiCepat(\'' + esc(k.tab) + '\', ' + k.row + ', \'edit_selesai\')" class="px-2.5 py-1.5 text-xs font-semibold bg-amber-50 text-amber-700 rounded-lg">🎨 Selesai</button>' : '') +
           '</div>' +
@@ -812,7 +875,7 @@
       bukaModal('modalWa');
     }
 
-    // EDIT KLIEN, ASSIGN FG & DETEKSI BENTROK JADWAL
+    // EDIT KLIEN, ASSIGN FG, DETEKSI BENTROK & KUOTA EDIT CUSTOM
     function normalisasiStatusEdit(k) {
       if (k.isEditSelesai) return "Selesai";
       var low = String(k.statusEdit || "").toLowerCase();
@@ -878,6 +941,11 @@
       document.getElementById('edLokasi').value = k.lokasi || "";
       document.getElementById('edAddOn').value = k.addOn || "";
       document.getElementById('edLink').value = k.linkFolder || "";
+      document.getElementById('edKuotaCustom').value = k.kuotaCustom > 0 ? k.kuotaCustom : "";
+      var hintEl = document.getElementById('edKuotaHint');
+      if (hintEl) {
+        hintEl.innerText = k.kuotaPaket > 0 ? "(Default paket: " + k.kuotaPaket + " foto)" : "(Default paket: bebas)";
+      }
       document.getElementById('edStatus').value = k.isLunas ? "Lunas" : (k.dibayar > 0 ? "DP" : "Belum Bayar");
       document.getElementById('edDibayar').value = k.dibayar || 0;
       document.getElementById('edStatusEdit').value = normalisasiStatusEdit(k);
@@ -904,6 +972,7 @@
         lokasi: document.getElementById('edLokasi').value.trim(),
         addOn: document.getElementById('edAddOn').value.trim(),
         linkFolder: document.getElementById('edLink').value.trim(),
+        kuotaCustom: document.getElementById('edKuotaCustom').value.trim(),
         status: document.getElementById('edStatus').value,
         dibayar: document.getElementById('edDibayar').value,
         statusEdit: document.getElementById('edStatusEdit').value
@@ -1202,7 +1271,7 @@
 
     function bukaModalInput() {
       document.getElementById('rawChatInput').value = "";
-      EXTRACT_FIELD_IDS.concat(['inDibayar']).forEach(function(id) {
+      EXTRACT_FIELD_IDS.concat(['inDibayar', 'inKuotaCustom']).forEach(function(id) {
         document.getElementById(id).value = "";
       });
       document.getElementById('inStatus').value = "DP";
@@ -1285,7 +1354,8 @@
         attire: document.getElementById('inAttire').value.trim(),
         tauDari: document.getElementById('inTauDari').value.trim(),
         status: document.getElementById('inStatus').value,
-        dibayar: document.getElementById('inDibayar').value
+        dibayar: document.getElementById('inDibayar').value,
+        kuotaCustom: document.getElementById('inKuotaCustom').value.trim()
       };
 
       if (!payload.nama) {
@@ -1543,6 +1613,99 @@
           alert("❌ Error: " + (err && err.message ? err.message : err));
         })
         .webHapusKuotaTanggal(activePin, tgl);
+    }
+
+    // ==========================================
+    // KELOLA AKSES LINK DRIVE (PER KLIEN & MASSAL)
+    // ==========================================
+    function toggleAksesLinkKlien(idx, aksi) {
+      var k = allData[idx];
+      if (!k) return;
+      var pesan = aksi === 'open'
+        ? 'Buka kembali akses link Drive untuk ' + k.nama + ' (mode Lihat/Unduh)?'
+        : 'Matikan link Drive untuk ' + k.nama + ' sekarang (ubah jadi Restricted)?';
+      if (!confirm(pesan)) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res && res.ok ? "✅ " + res.msg : "❌ " + ((res && res.error) || "Gagal mengubah akses."));
+          if (res && res.ok) muatData();
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webToggleAksesLinkKlien(activePin, k.tab, k.row, aksi);
+    }
+
+    function setDrvButtonsDisabled(disabled) {
+      document.querySelectorAll('.drv-btn').forEach(function(b) {
+        b.disabled = disabled;
+        b.style.opacity = disabled ? "0.6" : "1";
+      });
+    }
+
+    function jalankanCabutMassalWeb(mode, dryRun) {
+      var box = document.getElementById('drvResultBox');
+      var opsi = {
+        mode: mode,
+        tglMulai: document.getElementById('drvTglMulai').value,
+        tglAkhir: document.getElementById('drvTglAkhir').value,
+        skipBelumEdit: mode === 'EXPIRED_30' ? true : document.getElementById('drvSkipEdit').checked,
+        dryRun: dryRun
+      };
+
+      if (mode === 'RANGE' && (!opsi.tglMulai || !opsi.tglAkhir)) {
+        return alert("Pilih tanggal mulai dan tanggal akhir terlebih dahulu.");
+      }
+      if (mode === 'RANGE' && opsi.tglMulai > opsi.tglAkhir) {
+        return alert("Tanggal mulai tidak boleh lebih besar dari tanggal akhir.");
+      }
+      if (!dryRun && !confirm("Yakin ubah akses folder Google Drive yang cocok menjadi Restricted?")) {
+        return;
+      }
+
+      setDrvButtonsDisabled(true);
+      box.classList.remove('hidden');
+      box.innerHTML = '<p class="text-slate-500">⏳ Memeriksa dan memproses folder Google Drive...</p>';
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          setDrvButtonsDisabled(false);
+          if (!res || !res.ok) {
+            box.innerHTML = '<p class="text-red-600 font-semibold">❌ ' + esc((res && res.error) || 'Gagal memproses.') + '</p>';
+            return;
+          }
+          if (res.dryRun) {
+            var listHtml = (res.preview || []).map(function(x, i) {
+              return '<li class="py-1 border-b border-slate-100">' + (i + 1) + '. <b>' + esc(x.nama) + '</b> <span class="text-slate-400">[' + esc(x.tab) + ']</span> — ' + esc(x.tglTampil) + ' (' + x.umurHari + ' hr)</li>';
+            }).join('');
+            box.innerHTML =
+              '<p class="font-bold text-slate-900">📋 Preview: ' + res.totalTarget + ' folder siap dicabut</p>' +
+              '<p class="text-[11px] text-slate-500">Dilewati (belum selesai edit): <b>' + res.skipBelumSelesaiEdit + '</b> • Sudah Restricted sebelumnya: <b>' + res.sudahRestricted + '</b></p>' +
+              (listHtml ? '<ul class="max-h-56 overflow-y-auto mt-2">' + listHtml + '</ul>' : '<p class="text-emerald-600 mt-2">Tidak ada link aktif yang perlu dicabut pada kriteria ini ✅</p>');
+          } else {
+            var errHtml = (res.detailError && res.detailError.length)
+              ? '<div class="mt-2 p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700"><b>⚠️ Gagal (' + res.errorCount + '):</b><br>' + res.detailError.map(esc).join('<br>') + '</div>'
+              : '';
+            var sisaHtml = res.sisaBelumDiproses > 0
+              ? '<p class="mt-2 text-amber-700 font-semibold">ℹ️ Masih ada ' + res.sisaBelumDiproses + ' folder lagi yang belum diproses (batas aman per klik). Klik tombol Cabut sekali lagi untuk melanjutkan.</p>'
+              : '';
+            box.innerHTML =
+              '<p class="font-bold text-emerald-700">✅ Proses Selesai!</p>' +
+              '<ul class="list-disc pl-4 space-y-0.5 text-slate-700">' +
+                '<li>Berhasil Restricted: <b>' + res.dicabut + ' folder</b></li>' +
+                '<li>Dilewati (belum selesai edit): <b>' + res.skipBelumSelesaiEdit + '</b></li>' +
+                '<li>Dilewati (folder di Sampah): <b>' + res.skipSampah + '</b></li>' +
+                '<li>Error / bukan milik Eterluck: <b>' + res.errorCount + '</b></li>' +
+              '</ul>' + sisaHtml + errHtml;
+            muatData();
+          }
+        })
+        .withFailureHandler(function(err) {
+          setDrvButtonsDisabled(false);
+          box.innerHTML = '<p class="text-red-600 font-semibold">❌ Error koneksi: ' + esc(err && err.message ? err.message : err) + '</p>';
+        })
+        .webCabutAksesMassal(activePin, opsi);
     }
 
     // Auto-login jika PIN masih tersimpan di sesi tab
