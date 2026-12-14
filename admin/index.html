@@ -3,18 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Eterluck Graduation App</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eterluck — Dashboard Operasional</title>
   <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="/api-bridge.js"></script>
   <style>
-  @media (max-width: 640px) {
-    input, select, textarea { font-size: 16px !important; }
-  }
-</style>
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen font-sans">
-  <body class="bg-stone-50 text-stone-800 font-sans antialiased overflow-x-hidden">
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans overflow-x-hidden">
 
   <!-- LAYAR LOGIN PIN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
@@ -139,12 +139,15 @@
         </div>
       </div>
 
-      <!-- HALAMAN 3: SALIN FORMAT JADWAL TIM FG -->
+      <!-- HALAMAN 3: SALIN FORMAT JADWAL TIM FG + LINK PORTAL TIM -->
       <div id="page-tim" class="page-section hidden space-y-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h2 class="text-base font-bold text-slate-900">📋 Salin Format Jadwal Tim FG</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">📋 Salin Format Jadwal Tim FG</h2>
+            <button type="button" onclick="salinLinkPortalFg()" class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold rounded-lg">🔗 Salin Link Portal FG (/tim)</button>
+          </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="timFgSelect" class="px-3 py-2 text-sm border border-slate-300 rounded-lg"></select>
+            <select id="timFgSelect" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white"></select>
             <input id="timDateInput" type="date" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
             <button type="button" onclick="generateFormatTim()" class="py-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold rounded-lg">Buat Format</button>
           </div>
@@ -159,7 +162,7 @@
           <h2 class="text-base font-bold text-slate-900">📲 Kirim Chat Massal Per Tanggal</h2>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <input id="massalDateInput" type="date" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
-            <select id="massalJenis" class="px-3 py-2 text-sm border border-slate-300 rounded-lg">
+            <select id="massalJenis" class="px-3 py-2 text-sm border border-slate-300 rounded-lg bg-white">
               <option value="reminder">1. Reminder H-1 (Belum Lunas)</option>
               <option value="mentahan">2. Link File Mentahan</option>
               <option value="editan">3. Link Hasil Editan</option>
@@ -173,7 +176,7 @@
       <!-- HALAMAN 5: ANALITIK & KEUANGAN (KHUSUS OWNER) -->
       <div id="page-analitik" class="page-section hidden space-y-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <div class="flex items-center justify-between">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-bold text-slate-900">📊 Statistik Bulanan & Kasbon FG</h2>
             <input id="analitikBulan" type="month" onchange="renderAnalitik()" class="px-3 py-1.5 text-xs border border-slate-300 rounded-lg">
           </div>
@@ -193,7 +196,7 @@
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-3">
           <div class="flex items-center justify-between">
             <h2 class="text-base font-bold text-slate-900">📢 Sumber Klien (Tau Eterluck Dari Mana)</h2>
-            <select id="sumberMode" onchange="renderSumberWeb()" class="px-2 py-1 text-xs border border-slate-300 rounded-lg">
+            <select id="sumberMode" onchange="renderSumberWeb()" class="px-2 py-1 text-xs border border-slate-300 rounded-lg bg-white">
               <option value="all">Semua Waktu</option>
               <option value="bulan">Bulan Dipilih</option>
             </select>
@@ -202,15 +205,21 @@
         </div>
       </div>
 
-      <!-- HALAMAN 6: PRICELIST & DURASI (KHUSUS OWNER) -->
+      <!-- HALAMAN 6: PRICELIST, DURASI & KUOTA EDIT (KHUSUS OWNER) -->
       <div id="page-pricelist" class="page-section hidden space-y-4">
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm space-y-4">
-          <h2 class="text-base font-bold text-slate-900">⚙️ Pengaturan Pricelist & Durasi</h2>
+          <h2 class="text-base font-bold text-slate-900">⚙️ Pengaturan Pricelist, Durasi & Jatah Edit</h2>
 
-          <div class="grid grid-cols-3 gap-2 text-xs font-bold text-slate-500">
-            <span>Paket Standar</span><span>Harga (Rp)</span><span>Durasi (Mnt)</span>
+          <div class="grid grid-cols-4 gap-2 text-[11px] font-bold text-slate-500">
+            <span>Paket</span><span>Harga (Rp)</span><span>Durasi (Mnt)</span><span>Jatah Edit</span>
           </div>
-          <div id="pricelistPaketGrid" class="grid grid-cols-3 gap-2 text-xs items-center"></div>
+          <div id="pricelistPaketGrid" class="grid grid-cols-4 gap-2 text-xs items-center"></div>
+
+          <!-- Harga Tambahan Edit / Foto di Galeri -->
+          <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <label class="font-bold text-slate-700">🖼️ Harga Tambahan Edit / Foto (di Galeri)</label>
+            <input id="pl_harga_extra_edit" type="number" class="w-36 px-2.5 py-1.5 border rounded-lg">
+          </div>
 
           <!-- Paket Tambahan -->
           <div class="pt-3 border-t border-slate-100 space-y-2">
@@ -302,7 +311,7 @@
     </div>
   </div>
 
-  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG -->
+  <!-- MODAL EDIT DATA KLIEN & ASSIGN FG (+ DETEKSI BENTROK) -->
   <div id="modalEdit" onclick="if(event.target === this) tutupModal('modalEdit')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between">
@@ -311,27 +320,35 @@
       </div>
       <input type="hidden" id="edTab"><input type="hidden" id="edRow">
       <div class="grid grid-cols-2 gap-2">
-        <div><label class="font-semibold text-slate-600">Fotografer (FG)</label><input id="edFg" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
-        <div><label class="font-semibold text-slate-600">Jam</label><input id="edJam" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
+        <div>
+          <label class="font-semibold text-slate-600">Fotografer (FG)</label>
+          <input id="edFg" type="text" list="fgDatalist" oninput="cekBentrokFgModal()" onchange="cekBentrokFgModal()" placeholder="Pilih / ketik FG" class="w-full mt-1 px-2.5 py-2 border rounded-lg">
+          <datalist id="fgDatalist"></datalist>
+        </div>
+        <div>
+          <label class="font-semibold text-slate-600">Jam</label>
+          <input id="edJam" type="text" oninput="cekBentrokFgModal()" class="w-full mt-1 px-2.5 py-2 border rounded-lg">
+        </div>
       </div>
+      <div id="fgConflictBox" class="hidden p-2.5 rounded-lg text-[11px] font-medium"></div>
       <div><label class="font-semibold text-slate-600">Lokasi</label><input id="edLokasi" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       <div><label class="font-semibold text-slate-600">Add-on</label><input id="edAddOn" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       <div><label class="font-semibold text-slate-600">Link Folder Drive</label><input id="edLink" type="text" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="font-semibold text-slate-600">Status Bayar</label>
-          <select id="edStatus" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
+          <select id="edStatus" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
         </div>
         <div><label class="font-semibold text-slate-600">Nominal Dibayar</label><input id="edDibayar" type="number" class="w-full mt-1 px-2.5 py-2 border rounded-lg"></div>
       </div>
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="font-semibold text-slate-600">Status Edit</label>
-          <select id="edStatusEdit" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option>Belum Pilih</option><option>Proses Edit</option><option>Selesai</option></select>
+          <select id="edStatusEdit" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white"><option>Belum Pilih</option><option>Proses Edit</option><option>Selesai</option></select>
         </div>
         <div class="owner-only hidden">
           <label class="font-semibold text-slate-600">Fee FG (Kolom S)</label>
-          <select id="edFeeFg" class="w-full mt-1 px-2.5 py-2 border rounded-lg"><option value="">Belum Cair</option><option value="✅ Selesai">✅ Selesai</option></select>
+          <select id="edFeeFg" class="w-full mt-1 px-2.5 py-2 border rounded-lg bg-white"><option value="">Belum Cair</option><option value="✅ Selesai">✅ Selesai</option></select>
         </div>
       </div>
       <button type="button" id="btnSimpanEdit" onclick="simpanEditKlien()" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">💾 Simpan Perubahan</button>
@@ -347,7 +364,7 @@
       </div>
 
       <div class="flex gap-2">
-        <select id="inputTargetTab" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg font-semibold">
+        <select id="inputTargetTab" class="flex-1 px-3 py-2 border border-slate-300 rounded-lg font-semibold bg-white">
           <option value="2026">Tab 2026</option><option value="2027">Tab 2027</option><option value="STUDIO">Tab STUDIO</option>
         </select>
         <button type="button" onclick="ekstrakRawChatKeForm()" class="px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg">⚡ Ekstrak Chat</button>
@@ -374,7 +391,7 @@
           <div><label class="font-semibold text-slate-600">Tau Eterluck Dari</label><input id="inTauDari" type="text" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
           <div>
             <label class="font-semibold text-slate-600">Status</label>
-            <select id="inStatus" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
+            <select id="inStatus" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg bg-white"><option>DP</option><option>Lunas</option><option>Belum Bayar</option></select>
           </div>
           <div><label class="font-semibold text-slate-600">Nominal DP / Dibayar</label><input id="inDibayar" type="number" placeholder="0" class="w-full mt-0.5 px-2.5 py-1.5 border rounded-lg"></div>
         </div>
@@ -420,6 +437,8 @@
     var webAppBaseUrl = "";
     var isoToday = "", isoBesok = "", currentTab = "ALL", currentMode = "ALL";
     var currentEditFilter = "AKTIF";
+    var editingKlienMeta = null;
+    var lastAnalitikFgList = [];
     var namaBulanFull = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
     var namaHariFull = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
 
@@ -484,7 +503,7 @@
 
     function buatLinkGaleri(k) {
       if (window.ETERLUCK_DOMAIN) {
-        return window.ETERLUCK_DOMAIN + "/galeri?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+        return window.ETERLUCK_DOMAIN + "/galeri/?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
       }
       if (!webAppBaseUrl) return "";
       return webAppBaseUrl + "?page=galeri&tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
@@ -494,8 +513,30 @@
       var k = allData[idx];
       if (!k) return;
       var link = buatLinkGaleri(k);
-      if (!link) return alert("❌ URL Web App belum terdeteksi.");
+      if (!link) return alert("❌ URL belum terdeteksi.");
       salinTeksAman(link, "✅ Link Galeri untuk " + k.nama + " berhasil disalin!\n\n" + link);
+    }
+
+    function salinLinkPortofolio() {
+      var link = window.ETERLUCK_DOMAIN
+        ? (window.ETERLUCK_DOMAIN + "/")
+        : (webAppBaseUrl ? webAppBaseUrl + "?page=portofolio" : "");
+      if (!link) return alert("URL belum terdeteksi.");
+      salinTeksAman(link, "✅ Link Website Portofolio berhasil disalin!\n\n" + link);
+    }
+
+    function salinLinkPortalFg() {
+      var link = window.ETERLUCK_DOMAIN
+        ? (window.ETERLUCK_DOMAIN + "/tim/")
+        : (webAppBaseUrl ? webAppBaseUrl + "?page=tim" : "");
+      if (!link) return alert("URL belum terdeteksi.");
+      salinTeksAman(link, "✅ Link Portal Jadwal Tim FG berhasil disalin!\n\n" + link);
+    }
+
+    function parseMenitJam(jamStr) {
+      var m = String(jamStr || "").match(/(\d{1,2})[\.:](\d{2})/);
+      if (!m) return null;
+      return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
     }
 
     function hitungRentangJam(jamStr, dur) {
@@ -557,10 +598,18 @@
           document.getElementById('stAntrean').innerText = res.stats.antreanEdit;
           document.getElementById('stFeeFg').innerText = formatRp(res.stats.totalFeeBelum);
 
+          var fgList = res.fgList || [];
           var fgSel = document.getElementById('timFgSelect');
-          fgSel.innerHTML = (res.fgList || []).map(function(f) {
+          fgSel.innerHTML = fgList.map(function(f) {
             return '<option value="' + esc(f) + '">' + esc(f) + '</option>';
           }).join('');
+          var fgDl = document.getElementById('fgDatalist');
+          if (fgDl) {
+            fgDl.innerHTML = fgList.map(function(f) {
+              return '<option value="' + esc(f) + '">';
+            }).join('');
+          }
+
           if (!document.getElementById('timDateInput').value) document.getElementById('timDateInput').value = isoBesok;
           if (!document.getElementById('massalDateInput').value) document.getElementById('massalDateInput').value = isoBesok;
           if (!document.getElementById('analitikBulan').value) document.getElementById('analitikBulan').value = isoToday.slice(0, 7);
@@ -675,7 +724,7 @@
             '</div>' +
             '<div class="mt-2 text-xs text-slate-600 space-y-1">' +
               '<p>📅 <b>' + esc(k.tglTampil) + '</b> • ⏰ ' + esc(k.jam) + ' WIB (' + (k.durasi || 60) + ' mnt)</p>' +
-              '<p>📍 ' + esc(k.kampus) + (k.lokasi ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
+              '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== '-' ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
               '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
             '</div>' +
             '<div class="mt-2 flex flex-wrap gap-1.5">' + badgeEdit + badgeFee + '</div>' +
@@ -707,7 +756,7 @@
       }
       if (jenis === "mentahan") {
         var linkGaleri = buatLinkGaleri(k);
-        var infoPilih = linkGaleri
+        var infoPilih = (k.linkFolder && linkGaleri)
           ? "\n\nUntuk memudahkan memilih foto yang mau diedit, Kakak bisa langsung pilih lewat galeri berikut (otomatis, bisa klik kirim list ke WA admin atau salin list dan kirim manual ke WA admin):\n🖼️ " + linkGaleri
           : "";
         return "Halo Kak " + k.nama + ", terima kasih banyak sudah mempercayakan momen bahagianya bersama kami.\n\n" +
@@ -729,7 +778,7 @@
           "Izin mengonfirmasi kembali jadwal sesi fotonya ya kak:\n" +
           "• Tanggal: " + k.tglTampil + "\n" +
           "• Jam: " + rentang + " WIB\n" +
-          "• Kampus/Lokasi: " + k.kampus + (k.lokasi ? " (" + k.lokasi + ")" : "") + "\n" +
+          "• Kampus/Lokasi: " + k.kampus + (k.lokasi && k.lokasi !== '-' ? " (" + k.lokasi + ")" : "") + "\n" +
           "• Paket: " + k.paket + "\n\n" +
           "Apakah ada moodboard yang bisa saya cek terlebih dahulu?\n" +
           "Untuk titik kumpul besok mau dimana kak? Terima kasih, sampai jumpa! 📸✨";
@@ -763,12 +812,59 @@
       bukaModal('modalWa');
     }
 
-    // EDIT KLIEN & ASSIGN FG
+    // EDIT KLIEN, ASSIGN FG & DETEKSI BENTROK JADWAL
     function normalisasiStatusEdit(k) {
       if (k.isEditSelesai) return "Selesai";
       var low = String(k.statusEdit || "").toLowerCase();
       if (low.includes("proses") || low.includes("edit")) return "Proses Edit";
       return "Belum Pilih";
+    }
+
+    function cekBentrokFgModal() {
+      var box = document.getElementById('fgConflictBox');
+      if (!box || !editingKlienMeta) return;
+
+      var fgInput = document.getElementById('edFg').value.trim().toLowerCase();
+      var jamInput = document.getElementById('edJam').value.trim();
+      var startA = parseMenitJam(jamInput);
+      if (!fgInput || fgInput === "tbd" || !editingKlienMeta.tglIso || startA === null) {
+        box.classList.add('hidden');
+        return;
+      }
+
+      var endA = startA + (editingKlienMeta.durasi || 60);
+      var bentrok = [], mepet = [];
+
+      allData.forEach(function(other) {
+        if (other.tab === editingKlienMeta.tab && Number(other.row) === Number(editingKlienMeta.row)) return;
+        if (other.tglIso !== editingKlienMeta.tglIso) return;
+        if (String(other.fg || "").trim().toLowerCase() !== fgInput) return;
+
+        var startB = parseMenitJam(other.jam);
+        if (startB === null) return;
+        var endB = startB + (other.durasi || 60);
+        var info = other.nama + " (" + hitungRentangJam(other.jam, other.durasi) + " • " + other.kampus + ")";
+
+        if (startA < endB && startB < endA) {
+          bentrok.push(info);
+        } else if (Math.abs(startA - endB) < 30 || Math.abs(startB - endA) < 30) {
+          mepet.push(info);
+        }
+      });
+
+      if (bentrok.length > 0) {
+        box.className = "p-2.5 rounded-lg text-[11px] font-medium bg-red-50 border border-red-200 text-red-700";
+        box.innerHTML = "⚠️ <b>BENTROK JADWAL FG!</b> Sudah ada sesi di jam sama:<br>• " + bentrok.map(esc).join("<br>• ");
+        box.classList.remove('hidden');
+      } else if (mepet.length > 0) {
+        box.className = "p-2.5 rounded-lg text-[11px] font-medium bg-amber-50 border border-amber-200 text-amber-800";
+        box.innerHTML = "⏳ <b>Jeda &lt; 30 menit</b> dengan sesi lain (cek jarak lokasi):<br>• " + mepet.map(esc).join("<br>• ");
+        box.classList.remove('hidden');
+      } else {
+        box.className = "p-2.5 rounded-lg text-[11px] font-medium bg-emerald-50 border border-emerald-200 text-emerald-700";
+        box.innerHTML = "✅ Jadwal FG aman, tidak ada bentrok di tanggal ini.";
+        box.classList.remove('hidden');
+      }
     }
 
     function bukaModalEdit(idx) {
@@ -786,6 +882,10 @@
       document.getElementById('edDibayar').value = k.dibayar || 0;
       document.getElementById('edStatusEdit').value = normalisasiStatusEdit(k);
       if (userRole === "owner") document.getElementById('edFeeFg').value = k.isFeeCair ? "✅ Selesai" : "";
+
+      editingKlienMeta = { tab: k.tab, row: k.row, tglIso: k.tglIso, durasi: k.durasi || 60 };
+      cekBentrokFgModal();
+
       var btn = document.getElementById('btnSimpanEdit');
       btn.disabled = false;
       btn.innerText = "💾 Simpan Perubahan";
@@ -889,11 +989,13 @@
       }).join('');
     }
 
-    // ANALITIK & KEUANGAN (OWNER)
+    // ANALITIK & KEUANGAN (OWNER) + CAIRKAN FEE FG SEKALIGUS
     function renderAnalitik() {
       if (!analitikData) return;
       var ym = document.getElementById('analitikBulan').value;
       var d = analitikData.bulanan && analitikData.bulanan[ym];
+      lastAnalitikFgList = [];
+
       if (!d) {
         document.getElementById('analitikRingkas').innerHTML = '<div class="col-span-full text-xs text-slate-500 py-4 text-center">Belum ada data di bulan ini.</div>';
         document.getElementById('analitikFg').innerHTML = "-";
@@ -901,6 +1003,7 @@
         renderSumberWeb();
         return;
       }
+
       var laba = d.kasMasuk - d.biaya;
       document.getElementById('analitikRingkas').innerHTML =
         '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Total Sesi</p><p class="text-lg font-bold">' + d.klien + '</p></div>' +
@@ -909,11 +1012,16 @@
         '<div class="p-3 bg-slate-50 rounded-xl border"><p class="text-[11px] text-slate-500">Laba Bersih</p><p class="text-sm font-bold text-emerald-600">' + formatRp(laba) + '</p></div>';
 
       var fgKeys = Object.keys(d.fg || {}).sort(function(a, b) { return d.fg[b].belum - d.fg[a].belum; });
-      document.getElementById('analitikFg').innerHTML = fgKeys.length ? fgKeys.map(function(f) {
+      lastAnalitikFgList = fgKeys.map(function(f) { return { nama: f, belum: d.fg[f].belum }; });
+
+      document.getElementById('analitikFg').innerHTML = fgKeys.length ? fgKeys.map(function(f, idx) {
         var x = d.fg[f];
-        return '<div class="p-2 bg-white rounded-lg border flex justify-between">' +
+        var btnCair = x.belum > 0
+          ? '<button type="button" onclick="cairkanFeeFgBulan(' + idx + ')" class="mt-1.5 px-2.5 py-1 bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold rounded-lg">✅ Cairkan Semua</button>'
+          : '<span class="inline-block mt-1 px-2 py-0.5 bg-emerald-50 text-emerald-700 text-[10px] font-semibold rounded">Sudah Cair Semua</span>';
+        return '<div class="p-2.5 bg-white rounded-lg border flex items-center justify-between gap-2">' +
           '<div><b>' + esc(f) + '</b> (' + x.sesi + ' sesi)<br><span class="text-emerald-600">Cair: ' + formatRp(x.cair) + '</span></div>' +
-          '<div class="text-right"><span class="text-red-600 font-bold">Belum: ' + formatRp(x.belum) + '</span></div>' +
+          '<div class="text-right"><span class="text-red-600 font-bold">Belum: ' + formatRp(x.belum) + '</span><br>' + btnCair + '</div>' +
         '</div>';
       }).join('') : '<p class="text-slate-400">Belum ada data FG.</p>';
 
@@ -926,6 +1034,23 @@
         '<p class="mt-2"><b>Top Kampus:</b></p>' +
         '<ul class="list-disc pl-4">' + (topK || '<li>-</li>') + '</ul>';
       renderSumberWeb();
+    }
+
+    function cairkanFeeFgBulan(idx) {
+      var item = lastAnalitikFgList[idx];
+      if (!item) return;
+      var ym = document.getElementById('analitikBulan').value;
+      if (!confirm("Tandai seluruh fee belum cair milik " + item.nama + " di bulan " + ym + " (" + formatRp(item.belum) + ") menjadi ✅ Selesai?")) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          alert(res && res.ok ? "✅ " + res.msg : "❌ " + ((res && res.error) || "Gagal memperbarui."));
+          if (res && res.ok) muatData();
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webCairkanFeeFgBulan(activePin, ym, item.nama);
     }
 
     function renderSumberWeb() {
@@ -951,7 +1076,7 @@
       }).join('');
     }
 
-    // PRICELIST (OWNER) — STANDAR + CUSTOM
+    // PRICELIST (OWNER) — STANDAR + JATAH EDIT + CUSTOM
     function tambahBarisPaketCustom(nama, harga, durasi) {
       var row = document.createElement('div');
       row.className = 'custom-pkg-row grid grid-cols-12 gap-1.5 items-center text-xs';
@@ -983,8 +1108,11 @@
           document.getElementById('pricelistPaketGrid').innerHTML = pkts.map(function(p) {
             return '<label class="capitalize font-medium">' + p + '</label>' +
               '<input id="pl_' + p + '" type="number" value="' + esc(d[p]) + '" class="px-2 py-1.5 border rounded">' +
-              '<input id="pl_dur_' + p + '" type="number" value="' + esc(d['dur_' + p]) + '" class="px-2 py-1.5 border rounded">';
+              '<input id="pl_dur_' + p + '" type="number" value="' + esc(d['dur_' + p]) + '" class="px-2 py-1.5 border rounded">' +
+              '<input id="pl_kuota_' + p + '" type="number" value="' + esc(d['kuota_' + p]) + '" class="px-2 py-1.5 border rounded">';
           }).join('');
+
+          document.getElementById('pl_harga_extra_edit').value = d.harga_extra_edit || 10000;
 
           var ads = [['fisheye','Fisheye'],['transport','Transport'],['extra','Extra Time'],['kilat','Fast Track'],['cetak','Cetak']];
           document.getElementById('pricelistAddonGrid').innerHTML = ads.map(function(a) {
@@ -1019,7 +1147,10 @@
       ['bronze','silver','gold','platinum','diamond','epic','legend'].forEach(function(p) {
         data[p] = document.getElementById('pl_' + p).value;
         data['dur_' + p] = document.getElementById('pl_dur_' + p).value;
+        data['kuota_' + p] = document.getElementById('pl_kuota_' + p).value;
       });
+      data.harga_extra_edit = document.getElementById('pl_harga_extra_edit').value;
+
       ['fisheye','transport','extra','kilat','cetak'].forEach(function(a) {
         data[a] = document.getElementById('pl_' + a).value;
       });
@@ -1086,7 +1217,6 @@
       var raw = document.getElementById('rawChatInput').value || "";
       var lines = raw.split(/\r?\n/);
 
-      // Bersihkan field hasil ekstraksi lama agar tidak nyangkut jika ganti paste chat baru
       EXTRACT_FIELD_IDS.forEach(function(id) {
         document.getElementById(id).value = "";
       });
@@ -1172,7 +1302,7 @@
           btn.innerText = "💾 Simpan ke Sheet";
           st.className = "text-xs font-semibold " + (res && res.ok ? "text-emerald-600" : "text-red-600");
           st.innerText = (res && res.ok ? "✅ " : "❌ ") + ((res && (res.msg || res.error)) || "Gagal menyimpan.");
-          if (res && res.ok) setTimeout(function() { tutupModal('modalInput'); muatData(); }, 700);
+          if (res && res.ok) setTimeout(function() { tutupModal('modalInput'); muatData(); }, 900);
         })
         .withFailureHandler(function(err) {
           btn.disabled = false;
@@ -1331,14 +1461,9 @@
         .webUpdateStatus(activePin, tab, row, 'edit_selesai');
     }
 
-    function salinLinkPortofolio() {
-      var link = window.ETERLUCK_DOMAIN
-        ? (window.ETERLUCK_DOMAIN + "/")
-        : (webAppBaseUrl ? webAppBaseUrl + "?page=portofolio" : "");
-      if (!link) return alert("URL belum terdeteksi.");
-      salinTeksAman(link, "✅ Link Website Portofolio berhasil disalin!\n\n" + link);
-    }
-
+    // ==========================================
+    // KELOLA KUOTA FG PER TANGGAL
+    // ==========================================
     function muatKuotaWeb() {
       google.script.run
         .withSuccessHandler(function(res) {
