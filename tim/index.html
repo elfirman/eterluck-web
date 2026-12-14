@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eterluck — Portal Jadwal Tim FG</title>
+  <meta property="og:title" content="Eterluck — Portal Jadwal Tim FG">
+  <meta property="og:description" content="Cek jadwal tugas harian, konfirmasi klien via WA, dan akses folder upload Google Drive.">
+  <meta property="og:image" content="https://eterluck.web.id/og-cover.jpg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/api-bridge.js"></script>
+  <style>
+    @media (max-width: 640px) { input, select { font-size: 16px !important; } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans overflow-x-hidden">
+
+  <!-- LOGIN PIN FG -->
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-lg p-6 border border-slate-200">
+      <div class="text-center mb-6">
+        <h1 class="text-3xl font-serif tracking-wide text-slate-900">Eterluck</h1>
+        <p class="text-xs text-slate-500 mt-1">Portal Jadwal Fotografer & Tim</p>
+      </div>
+      <form onsubmit="masukPortalFg(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Masukkan PIN Tim FG</label>
+          <input id="pinFgInput" type="password" inputmode="numeric" placeholder="••••••" required
+            class="w-full text-center text-xl tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900">
+        </div>
+        <p id="errLoginFg" class="text-xs text-red-600 text-center hidden"></p>
+        <button id="btnLoginFg" type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-semibold rounded-xl transition">Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD TIM FG -->
+  <div id="portalBox" class="hidden pb-14">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-xl font-serif font-bold text-slate-900 leading-tight">Eterluck Tim</h1>
+          <p class="text-[11px] text-slate-500">Jadwal Tugas Fotografer</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="muatJadwalFg()" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">🔄</button>
+          <button type="button" onclick="keluarPortalFg()" class="px-2.5 py-1.5 text-xs font-medium bg-red-50 text-red-600 rounded-lg">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+      <!-- FILTER NAMA FG & TANGGAL -->
+      <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Nama Fotografer</label>
+            <select id="pilihFg" onchange="simpanPilihanFg()" class="w-full px-3 py-2 text-sm font-semibold border border-slate-300 rounded-xl bg-white"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1">Pilih Tanggal Spesifik</label>
+            <input id="filterTglFg" type="date" onchange="setModeFg('TANGGAL')" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-xl">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+          <button type="button" onclick="setModeFg('HARI_INI')" id="mf-HARI_INI" class="mf-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white">Hari Ini</button>
+          <button type="button" onclick="setModeFg('BESOK')" id="mf-BESOK" class="mf-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Besok</button>
+          <button type="button" onclick="setModeFg('MENDATANG')" id="mf-MENDATANG" class="mf-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Semua Mendatang</button>
+          <button type="button" onclick="setModeFg('ALL')" id="mf-ALL" class="mf-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600">Semua Riwayat</button>
+        </div>
+      </section>
+
+      <p id="fgInfoCount" class="text-xs text-slate-500 font-medium px-1"></p>
+      <section id="fgScheduleList" class="space-y-3"></section>
+    </main>
+  </div>
+
+  <script>
+    var activePinFg = sessionStorage.getItem('eterluck_fg_pin') || "";
+    var allJobs = [], isoToday = "", isoBesok = "", modeFg = "HARI_INI";
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
+      });
+    }
+
+    function hitungRentangJam(jamStr, dur) {
+      var m = String(jamStr || "").match(/(\d{1,2})[\.:](\d{2})/);
+      if (!m) return jamStr || "-";
+      var tot = parseInt(m[1], 10) * 60 + parseInt(m[2], 10) + (parseInt(dur, 10) || 60);
+      return m[1].padStart(2, '0') + "." + m[2] + " - " + String(Math.floor(tot / 60) % 24).padStart(2, '0') + "." + String(tot % 60).padStart(2, '0');
+    }
+
+    function masukPortalFg(e) {
+      e.preventDefault();
+      activePinFg = document.getElementById('pinFgInput').value.trim();
+      var btn = document.getElementById('btnLoginFg');
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      document.getElementById('errLoginFg').classList.add('hidden');
+      muatJadwalFg();
+    }
+
+    function muatJadwalFg() {
+      var btn = document.getElementById('btnLoginFg');
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "Masuk";
+          if (!res || !res.ok) {
+            sessionStorage.removeItem('eterluck_fg_pin');
+            document.getElementById('errLoginFg').innerText = (res && res.error) || "Gagal memuat jadwal.";
+            document.getElementById('errLoginFg').classList.remove('hidden');
+            return;
+          }
+          sessionStorage.setItem('eterluck_fg_pin', activePinFg);
+          allJobs = res.data || [];
+          isoToday = res.isoToday;
+          isoBesok = res.isoBesok;
+
+          document.getElementById('loginBox').classList.add('hidden');
+          document.getElementById('portalBox').classList.remove('hidden');
+
+          var savedFg = localStorage.getItem('eterluck_fg_name') || "ALL";
+          var sel = document.getElementById('pilihFg');
+          var opts = '<option value="ALL">👥 Semua Fotografer</option>' +
+            (res.fgList || []).map(function(f) { return '<option value="' + esc(f) + '">📷 ' + esc(f) + '</option>'; }).join('');
+          sel.innerHTML = opts;
+          sel.value = (res.fgList && res.fgList.indexOf(savedFg) !== -1) ? savedFg : "ALL";
+
+          renderJadwalFg();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Masuk";
+          document.getElementById('errLoginFg').innerText = "❌ Error koneksi: " + (err && err.message ? err.message : err);
+          document.getElementById('errLoginFg').classList.remove('hidden');
+        })
+        .getJadwalKhususFg(activePinFg);
+    }
+
+    function simpanPilihanFg() {
+      localStorage.setItem('eterluck_fg_name', document.getElementById('pilihFg').value);
+      renderJadwalFg();
+    }
+
+    function setModeFg(m) {
+      modeFg = m;
+      document.querySelectorAll('.mf-btn').forEach(function(b) {
+        b.className = "mf-btn px-3 py-1.5 rounded-lg bg-slate-100 text-slate-600";
+      });
+      var el = document.getElementById('mf-' + m);
+      if (el) el.className = "mf-btn px-3 py-1.5 rounded-lg bg-slate-900 text-white";
+      if (m !== 'TANGGAL') document.getElementById('filterTglFg').value = "";
+      renderJadwalFg();
+    }
+
+    function renderJadwalFg() {
+      var fgPick = document.getElementById('pilihFg').value;
+      var tglPick = document.getElementById('filterTglFg').value;
+
+      var list = allJobs.filter(function(k) {
+        if (fgPick !== "ALL" && k.fg.toLowerCase() !== fgPick.toLowerCase()) return false;
+        if (modeFg === "HARI_INI" && k.tglIso !== isoToday) return false;
+        if (modeFg === "BESOK" && k.tglIso !== isoBesok) return false;
+        if (modeFg === "MENDATANG" && (!k.tglIso || k.tglIso < isoToday)) return false;
+        if (modeFg === "TANGGAL" && tglPick && k.tglIso !== tglPick) return false;
+        return true;
+      });
+
+      document.getElementById('fgInfoCount').innerText = "Menampilkan " + list.length + " sesi tugas";
+      var cont = document.getElementById('fgScheduleList');
+
+      if (list.length === 0) {
+        cont.innerHTML = '<div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Tidak ada jadwal tugas pada filter ini 🙌</div>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(k) {
+        var rentang = hitungRentangJam(k.jam, k.durasi);
+        var teksWa = "Halo Kak " + k.nama + "! 👋\n\n" +
+          "Perkenalkan saya *" + k.fg + "*, fotografer dari *Eterluck Graduation* yang akan bertugas untuk sesi foto kakak.\n\n" +
+          "Izin mengonfirmasi jadwal sesi fotonya ya kak:\n" +
+          "• Tanggal: " + k.tglTampil + "\n" +
+          "• Jam: " + rentang + " WIB\n" +
+          "• Kampus/Lokasi: " + k.kampus + (k.lokasi && k.lokasi !== "-" ? " (" + k.lokasi + ")" : "") + "\n" +
+          "• Paket: " + k.paket + (k.addOn ? " + " + k.addOn : "") + "\n\n" +
+          "Apakah ada moodboard yang bisa saya cek terlebih dahulu? Untuk titik kumpul mau dimana kak? Terima kasih! 📸✨";
+        var waUrl = k.cleanWa ? ("https://api.whatsapp.com/send?phone=" + k.cleanWa + "&text=" + encodeURIComponent(teksWa)) : "";
+        var mapsQuery = encodeURIComponent((k.lokasi && k.lokasi !== "-" ? k.lokasi + " " : "") + (k.kampus || ""));
+        var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + mapsQuery;
+        var badgeSt = k.isLunas
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Lunas</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">Belum Lunas (Cek Admin)</span>';
+
+        return '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-900 text-white rounded mr-1">' + esc(k.tab) + '</span>' +
+              '<h3 class="inline font-bold text-slate-900 text-sm">' + esc(k.nama) + '</h3>' +
+            '</div>' +
+            badgeSt +
+          '</div>' +
+          '<div class="text-xs text-slate-600 space-y-1">' +
+            '<p>📅 <b>' + esc(k.tglTampil) + '</b> • ⏰ <b>' + esc(rentang) + ' WIB</b> (' + k.durasi + ' mnt)</p>' +
+            '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== "-" ? ' — ' + esc(k.lokasi) : '') + '</p>' +
+            '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + <b>' + esc(k.addOn) + '</b>' : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">' +
+            (waUrl ? '<a href="' + waUrl + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💬 Konfirmasi WA</a>' : '') +
+            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">📁 Upload Drive</a>' : '<span class="flex-1 text-center py-2 px-3 bg-slate-100 text-slate-400 text-xs font-semibold rounded-xl">Folder Belum Ada</span>') +
+            '<a href="' + mapsUrl + '" target="_blank" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">🗺️ Maps</a>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function keluarPortalFg() {
+      sessionStorage.removeItem('eterluck_fg_pin');
+      activePinFg = "";
+      document.getElementById('pinFgInput').value = "";
+      document.getElementById('portalBox').classList.add('hidden');
+      document.getElementById('loginBox').classList.remove('hidden');
+    }
+
+    if (activePinFg) {
+      document.getElementById('pinFgInput').value = activePinFg;
+      muatJadwalFg();
+    }
+  </script>
+</body>
+</html>
