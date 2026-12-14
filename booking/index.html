@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eterluck — Booking Sesi Foto Online</title>
+  <meta name="description" content="Cek jadwal kosong, hitung estimasi paket, dan booking sesi foto wisuda atau studio bersama Eterluck secara online.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://eterluck.web.id/booking/">
+  <meta property="og:title" content="Eterluck — Booking Sesi Foto Online">
+  <meta property="og:description" content="Pilih paket, cek jadwal kosong real-time, dan amankan slot pemotretan wisudamu dengan DP 50%.">
+  <meta property="og:image" content="https://eterluck.web.id/og-cover.jpg">
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/api-bridge.js"></script>
+  <style>
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 min-h-screen font-sans antialiased pb-28 overflow-x-hidden">
+
+  <header class="bg-white border-b border-stone-200 sticky top-0 z-20">
+    <div class="max-w-2xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div>
+        <h1 class="text-xl font-serif font-bold text-stone-900 leading-none">Eterluck</h1>
+        <p class="text-[10px] tracking-widest uppercase text-stone-400 mt-0.5">Online Booking • DP 50%</p>
+      </div>
+      <a href="https://eterluck.web.id/" class="text-xs font-semibold text-stone-500 hover:text-stone-900">← Portofolio</a>
+    </div>
+  </header>
+
+  <main class="max-w-2xl mx-auto px-4 pt-5 space-y-5">
+
+    <!-- LOADING AWAL -->
+    <div id="loadingBox" class="bg-white p-8 rounded-3xl border border-stone-200 shadow-sm text-center text-sm text-stone-500">
+      ⏳ Memuat daftar paket & pricelist terbaru...
+    </div>
+
+    <!-- FORM BOOKING UTAMA -->
+    <form id="bookingForm" onsubmit="kirimBooking(event)" class="hidden space-y-5">
+
+      <!-- LANGKAH 1: TIPE SESI & PAKET -->
+      <section class="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-stone-900">1. Pilih Tipe Sesi & Paket</h2>
+          <span class="text-[11px] font-semibold text-stone-400">Harga Resmi</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnTipeOutdoor" onclick="pilihTipeSesi('OUTDOOR')"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-900 bg-stone-900 text-white transition">
+            🌿 Outdoor / Wisuda
+          </button>
+          <button type="button" id="btnTipeStudio" onclick="pilihTipeSesi('STUDIO')"
+            class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-200 bg-white text-stone-600 transition">
+            🏛️ Studio Session
+          </button>
+        </div>
+
+        <div id="paketListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+
+        <!-- ADD-ON -->
+        <div class="pt-3 border-t border-stone-100 space-y-2">
+          <p class="text-xs font-bold text-stone-700">Tambahan Layanan / Add-on (Opsional)</p>
+          <div id="addonListGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          <p class="text-[11px] text-stone-400">*Biaya transport di luar area standar (jika ada) akan dikonfirmasi oleh admin via WA.</p>
+        </div>
+      </section>
+
+      <!-- LANGKAH 2: PILIH TANGGAL & JAM KOSONG REAL-TIME -->
+      <section class="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-bold text-stone-900">2. Pilih Tanggal & Jam Kosong</h2>
+          <span id="durasiBadge" class="px-2.5 py-0.5 text-[11px] font-bold bg-stone-100 text-stone-700 rounded-full">Durasi 60 mnt</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Tanggal Pemotretan *</label>
+            <input id="bkTanggal" type="date" required onchange="muatSlotJam()"
+              class="w-full px-3 py-2.5 text-sm border border-stone-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-stone-900">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-stone-600 mb-1">Filter Waktu</label>
+            <select id="bkFilterWaktu" onchange="renderSlotGrid()"
+              class="w-full px-3 py-2.5 text-sm border border-stone-300 rounded-xl bg-white">
+              <option value="PAGI_SORE">Jam Utama (06.00 – 18.00)</option>
+              <option value="ALL">Tampilkan 24 Jam</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="slotInfoNote" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+        <div id="slotStatus" class="text-xs text-stone-500">Pilih tanggal untuk melihat jam yang tersedia...</div>
+        <div id="slotGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+        <p id="selectedJamInfo" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl"></p>
+      </section>
+
+      <!-- LANGKAH 3: DATA DIRI & DETAIL SESI -->
+      <section class="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm space-y-3">
+        <h2 class="text-sm font-bold text-stone-900">3. Data Pemesan & Detail Lokasi</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="font-semibold text-stone-600">Nama Lengkap *</label>
+            <input id="bkNama" type="text" required placeholder="Contoh: Nabila Putri"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">Nomor WhatsApp Aktif *</label>
+            <input id="bkNoWa" type="tel" required placeholder="08xxxxxxxxxx"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">Kampus / Acara *</label>
+            <input id="bkKampus" type="text" required placeholder="Contoh: UNDIP / UNNES / Studio"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">Lokasi Foto / Titik Kumpul *</label>
+            <input id="bkLokasi" type="text" required placeholder="Contoh: Kota Lama / Gedung Prof. Sudarto"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">Username Instagram</label>
+            <input id="bkIg" type="text" placeholder="@username"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">IG MUA (Opsional)</label>
+            <input id="bkMua" type="text" placeholder="@nama_mua"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">IG Attire / Kebaya (Opsional)</label>
+            <input id="bkAttire" type="text" placeholder="@nama_attire"
+              class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl">
+          </div>
+          <div>
+            <label class="font-semibold text-stone-600">Tau Eterluck dari mana?</label>
+            <select id="bkTauDari" class="w-full mt-1 px-3 py-2.5 border border-stone-300 rounded-xl bg-white">
+              <option value="">— Pilih —</option>
+              <option value="Instagram">Instagram</option>
+              <option value="TikTok">TikTok</option>
+              <option value="Teman / Rekomendasi">Teman / Rekomendasi</option>
+              <option value="Google">Google</option>
+              <option value="Repeat Order">Repeat Order (Pernah Foto)</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-2 space-y-2.5 text-xs">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl bg-stone-50 border border-stone-200 cursor-pointer">
+            <input id="bkNoPost" type="checkbox" class="mt-0.5 rounded">
+            <span class="text-stone-700"><b>🚫 Privasi Sosmed:</b> Saya <b>tidak bersedia</b> foto/video BTS saya diposting di Instagram/TikTok/Portofolio Eterluck.</span>
+          </label>
+          <div>
+            <label class="font-semibold text-stone-600">📝 Catatan / Request Tambahan (Opsional)</label>
+            <textarea id="bkCatatan" rows="2" placeholder="Misal: bawa keluarga, request angle tertentu, atau catatan khusus lainnya..."
+              class="w-full mt-1 px-3 py-2 border border-stone-300 rounded-xl"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- LANGKAH 4: RINCIAN HARGA, DP 50% & SYARAT KETENTUAN -->
+      <section class="bg-white p-5 rounded-3xl border border-stone-200 shadow-sm space-y-4">
+        <h2 class="text-sm font-bold text-stone-900">4. Ringkasan Biaya & Persetujuan</h2>
+
+        <div class="p-4 rounded-2xl bg-stone-900 text-white space-y-2 text-xs">
+          <div class="flex justify-between text-stone-300">
+            <span id="sumPaketLbl">Paket belum dipilih</span>
+            <span id="sumPaketVal">Rp 0</span>
+          </div>
+          <div id="sumAddonRow" class="hidden flex justify-between text-stone-300">
+            <span id="sumAddonLbl">Add-on</span>
+            <span id="sumAddonVal">Rp 0</span>
+          </div>
+          <div class="flex justify-between pt-2 border-t border-white/15 text-sm font-bold">
+            <span>Total Tagihan</span>
+            <span id="sumTotalVal">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-emerald-300 font-bold text-sm">
+            <span>Minimal DP (50%)</span>
+            <span id="sumDpVal">Rp 0</span>
+          </div>
+          <div class="flex justify-between text-[11px] text-stone-400">
+            <span>Sisa Pelunasan (maks. H-1)</span>
+            <span id="sumSisaVal">Rp 0</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600 space-y-1.5 leading-relaxed">
+          <p class="font-bold text-stone-800">Syarat & Ketentuan Singkat:</p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>Slot jadwal <b>baru resmi terkunci setelah DP 50% dibayarkan</b> dan bukti transfer dikirim ke Admin WA.</li>
+            <li>DP yang sudah masuk tidak dapat dikembalikan (<i>non-refundable</i>) jika terjadi pembatalan sepihak.</li>
+            <li>Pelunasan sisa tagihan dilakukan maksimal <b>H-1 sebelum jadwal pemotretan</b>.</li>
+            <li>Masa aktif link Google Drive berlaku <b>30 hari</b> sejak tanggal foto; klien wajib segera menyimpan file ke perangkat pribadi.</li>
+          </ul>
+          <label class="flex items-start gap-2 pt-2 text-xs font-semibold text-stone-900 cursor-pointer">
+            <input id="bkSetujuSk" type="checkbox" required class="mt-0.5 rounded">
+            <span>Saya telah membaca dan menyetujui seluruh Syarat & Ketentuan di atas.</span>
+          </label>
+        </div>
+
+        <p id="formErrBox" class="hidden text-xs font-semibold text-red-600 bg-red-50 border border-red-200 p-3 rounded-xl"></p>
+
+        <button id="btnSubmitBooking" type="submit"
+          class="w-full py-3.5 bg-stone-900 hover:bg-stone-800 text-white text-sm font-bold rounded-2xl shadow-md transition">
+          Lanjut ke Pembayaran DP 50% (QRIS) →
+        </button>
+      </section>
+    </form>
+
+    <!-- LAYAR SUKSES + QRIS LANGSUNG DI HALAMAN -->
+    <section id="paymentScreen" class="hidden space-y-4">
+      <div class="bg-white p-6 rounded-3xl border border-stone-200 shadow-sm space-y-4">
+        <div class="text-center space-y-1">
+          <span class="inline-block px-3 py-1 bg-emerald-100 text-emerald-800 text-[11px] font-bold rounded-full">✅ Formulir Diterima</span>
+          <h2 class="text-lg font-serif font-bold text-stone-900 pt-1">Selesaikan Pembayaran DP 50%</h2>
+          <p class="text-xs text-stone-500">Kode Booking: <b id="payKode" class="font-mono text-stone-900 text-sm"></b></p>
+        </div>
+
+        <!-- NOMINAL DP 50% -->
+        <div class="p-4 rounded-2xl bg-stone-900 text-white text-center space-y-1.5">
+          <p class="text-[11px] uppercase tracking-wider text-stone-400">Nominal DP 50% yang Harus Ditransfer</p>
+          <p id="payDpNominal" class="text-2xl font-bold text-emerald-300">Rp 0</p>
+          <div class="pt-1 flex justify-center gap-2">
+            <button type="button" onclick="salinNominalDp()"
+              class="px-3 py-1.5 bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold rounded-lg">
+              📋 Salin Nominal DP
+            </button>
+          </div>
+          <p id="payTotalInfo" class="text-[11px] text-stone-400 pt-1"></p>
+        </div>
+
+        <!-- GAMBAR QRIS LANGSUNG DI HALAMAN -->
+        <div class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-center space-y-3">
+          <p class="text-xs font-bold text-stone-800">Scan QRIS Resmi Eterluck</p>
+          <div id="qrisImgWrap" class="flex justify-center">
+            <img id="qrisImg" src="/qris.jpg" alt="QRIS Eterluck"
+              class="max-w-[270px] w-full rounded-2xl border border-stone-200 shadow-sm bg-white">
+          </div>
+          <div id="qrisFallbackBox" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            Gambar QRIS belum tersedia di halaman ini. Silakan klik tombol <b>Kirim WA Admin</b> di bawah untuk mendapatkan QRIS langsung dari Admin.
+          </div>
+          <div id="qrisDownloadWrap" class="flex flex-wrap justify-center gap-2">
+            <a id="btnDownloadQris" href="/qris.jpg" download="QRIS-Eterluck.jpg"
+              class="px-4 py-2 bg-white hover:bg-stone-100 border border-stone-300 text-stone-800 text-xs font-bold rounded-xl">
+              ⬇️ Simpan Gambar QRIS
+            </a>
+          </div>
+          <p class="text-[11px] text-stone-500">Bisa dibayar lewat GoPay, OVO, DANA, ShopeePay, SeaBank, BCA, Mandiri, BRI, BNI, & seluruh m-Banking.</p>
+        </div>
+
+        <!-- RINGKASAN JADWAL -->
+        <div id="payDetailBox" class="p-4 rounded-2xl bg-stone-50 border border-stone-200 text-xs text-stone-600 space-y-1"></div>
+
+        <!-- TOMBOL KIRIM BUKTI KE WA ADMIN -->
+        <div class="space-y-2 pt-1">
+          <a id="btnKonfirmasiWa" href="#" target="_blank"
+            class="block w-full text-center py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-2xl shadow-md transition">
+            💬 Kirim Bukti Transfer DP ke WA Admin
+          </a>
+          <p class="text-[11px] text-center text-stone-400">
+            Penting: Slot jadwal baru resmi terkunci setelah bukti transfer DP 50% diterima oleh Admin Eterluck.
+          </p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- STICKY SUMMARY BAR BAWAH -->
+  <div id="stickySummary" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-stone-200 px-4 py-3 shadow-lg z-30">
+    <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+      <div class="text-xs">
+        <p class="text-stone-500">Total: <b id="barTotal" class="text-stone-900">Rp 0</b></p>
+        <p class="font-bold text-emerald-700">DP 50%: <span id="barDp">Rp 0</span></p>
+      </div>
+      <button type="button" onclick="scrollKeSubmit()" class="px-4 py-2.5 bg-stone-900 text-white text-xs font-bold rounded-xl shrink-0">
+        Lanjut Booking ↓
+      </button>
+    </div>
+  </div>
+
+  <script>
+    var ADMIN_WA = "6288226745440";
+    var urlParams = new URLSearchParams(window.location.search);
+    var preTgl = urlParams.get("tgl") || "";
+    var preJam = (urlParams.get("jam") || "").replace(":", ".");
+    var preTipe = (urlParams.get("tipe") || "").toUpperCase();
+
+    var configData = null;
+    var tipeSesi = preTipe === "STUDIO" ? "STUDIO" : "OUTDOOR";
+    var selectedPaketIdx = 0;
+    var selectedAddonIdxMap = {};
+    var latestSlots = [];
+    var selectedJam = "";
+    var lastBookingResult = null;
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+      });
+    }
+
+    function formatRp(n) {
+      return "Rp " + Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function scrollKeSubmit() {
+      var btn = document.getElementById("btnSubmitBooking");
+      if (btn) btn.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function hitungTotalDanDurasi() {
+      if (!configData || !configData.packages || !configData.packages.length) {
+        return { paket: null, total: 0, dp: 0, sisa: 0, durasi: 60, addonNames: [], addonHarga: 0 };
+      }
+      var pkg = configData.packages[selectedPaketIdx] || configData.packages[0];
+      var durasi = parseInt(pkg.durasi, 10) || 60;
+      var addonHarga = 0;
+      var addonNames = [];
+
+      Object.keys(selectedAddonIdxMap).forEach(function(k) {
+        if (!selectedAddonIdxMap[k]) return;
+        var a = configData.addons[parseInt(k, 10)];
+        if (a) {
+          addonHarga += parseInt(a.harga, 10) || 0;
+          durasi += parseInt(a.extraMenit, 10) || 0;
+          addonNames.push(a.nama);
+        }
+      });
+
+      var total = (parseInt(pkg.harga, 10) || 0) + addonHarga;
+      var dpPct = configData.dpPercent || 50;
+      var dp = Math.round((total * dpPct) / 100);
+      var sisa = Math.max(0, total - dp);
+
+      return { paket: pkg, total: total, dp: dp, sisa: sisa, durasi: durasi, addonNames: addonNames, addonHarga: addonHarga };
+    }
+
+    function updateRingkasanHarga() {
+      var h = hitungTotalDanDurasi();
+      if (!h.paket) return;
+
+      document.getElementById("durasiBadge").innerText = "Durasi " + h.durasi + " mnt";
+      document.getElementById("sumPaketLbl").innerText = "Paket " + h.paket.nama + " (" + h.paket.durasi + " mnt)";
+      document.getElementById("sumPaketVal").innerText = formatRp(h.paket.harga);
+
+      var addonRow = document.getElementById("sumAddonRow");
+      if (h.addonNames.length > 0) {
+        document.getElementById("sumAddonLbl").innerText = "Add-on: " + h.addonNames.join(", ");
+        document.getElementById("sumAddonVal").innerText = formatRp(h.addonHarga);
+        addonRow.classList.remove("hidden");
+      } else {
+        addonRow.classList.add("hidden");
+      }
+
+      document.getElementById("sumTotalVal").innerText = formatRp(h.total);
+      document.getElementById("sumDpVal").innerText = formatRp(h.dp);
+      document.getElementById("sumSisaVal").innerText = formatRp(h.sisa);
+      document.getElementById("barTotal").innerText = formatRp(h.total);
+      document.getElementById("barDp").innerText = formatRp(h.dp);
+    }
+
+    function pilihTipeSesi(tipe) {
+      tipeSesi = tipe === "STUDIO" ? "STUDIO" : "OUTDOOR";
+      var bOut = document.getElementById("btnTipeOutdoor");
+      var bStd = document.getElementById("btnTipeStudio");
+      if (tipeSesi === "OUTDOOR") {
+        bOut.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-900 bg-stone-900 text-white transition";
+        bStd.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-200 bg-white text-stone-600 transition";
+      } else {
+        bStd.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-900 bg-stone-900 text-white transition";
+        bOut.className = "py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-stone-200 bg-white text-stone-600 transition";
+      }
+      if (document.getElementById("bkTanggal").value) muatSlotJam();
+    }
+
+    function renderPaketList() {
+      var grid = document.getElementById("paketListGrid");
+      grid.innerHTML = (configData.packages || []).map(function(p, idx) {
+        var active = idx === selectedPaketIdx;
+        return '<button type="button" onclick="pilihPaket(' + idx + ')" class="text-left p-3.5 rounded-2xl border-2 transition ' +
+          (active ? 'border-stone-900 bg-stone-900 text-white shadow-sm' : 'border-stone-200 bg-white hover:border-stone-400 text-stone-800') + '">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<span class="font-bold text-sm">' + esc(p.nama) + '</span>' +
+            '<span class="text-xs font-bold ' + (active ? 'text-emerald-300' : 'text-stone-900') + '">' + formatRp(p.harga) + '</span>' +
+          '</div>' +
+          '<p class="text-[11px] mt-1 ' + (active ? 'text-stone-300' : 'text-stone-500') + '">' +
+            p.durasi + ' menit' + (p.kuota > 0 ? ' • ' + p.kuota + ' foto edit' : '') + (p.desc ? ' • ' + esc(p.desc) : '') +
+          '</p>' +
+        '</button>';
+      }).join("");
+    }
+
+    function pilihPaket(idx) {
+      var prevDur = hitungTotalDanDurasi().durasi;
+      selectedPaketIdx = idx;
+      renderPaketList();
+      updateRingkasanHarga();
+      var newDur = hitungTotalDanDurasi().durasi;
+      if (prevDur !== newDur && document.getElementById("bkTanggal").value) {
+        muatSlotJam();
+      }
+    }
+
+    function renderAddonList() {
+      var grid = document.getElementById("addonListGrid");
+      grid.innerHTML = (configData.addons || []).map(function(a, idx) {
+        var checked = !!selectedAddonIdxMap[idx];
+        return '<label class="flex items-center justify-between gap-2 p-3 rounded-xl border cursor-pointer text-xs transition ' +
+          (checked ? 'border-stone-900 bg-stone-100' : 'border-stone-200 bg-white hover:border-stone-300') + '">' +
+          '<span class="flex items-center gap-2">' +
+            '<input type="checkbox" ' + (checked ? 'checked' : '') + ' onchange="toggleAddon(' + idx + ')" class="rounded">' +
+            '<span class="font-semibold text-stone-800">' + esc(a.nama) + (a.extraMenit ? ' (+' + a.extraMenit + ' mnt)' : '') + (a.isFastTrack ? ' ⚡' : '') + '</span>' +
+          '</span>' +
+          '<span class="font-bold text-stone-600 shrink-0">+' + formatRp(a.harga) + '</span>' +
+        '</label>';
+      }).join("");
+    }
+
+    function toggleAddon(idx) {
+      var prevDur = hitungTotalDanDurasi().durasi;
+      selectedAddonIdxMap[idx] = !selectedAddonIdxMap[idx];
+      renderAddonList();
+      updateRingkasanHarga();
+      var newDur = hitungTotalDanDurasi().durasi;
+      if (prevDur !== newDur && document.getElementById("bkTanggal").value) {
+        muatSlotJam();
+      }
+    }
+
+    function muatSlotJam() {
+      var tgl = document.getElementById("bkTanggal").value;
+      if (!tgl) return;
+
+      var h = hitungTotalDanDurasi();
+      selectedJam = "";
+      document.getElementById("selectedJamInfo").classList.add("hidden");
+      document.getElementById("slotInfoNote").classList.add("hidden");
+      document.getElementById("slotGrid").innerHTML = "";
+      document.getElementById("slotStatus").innerHTML = "⏳ Mengecek slot kosong untuk sesi " + h.durasi + " menit...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            document.getElementById("slotStatus").innerHTML = '<span class="text-red-600 font-semibold">❌ ' + esc((res && res.error) || "Gagal memuat slot.") + '</span>';
+            return;
+          }
+          latestSlots = res.slots || [];
+          if (res.catatan) {
+            var note = document.getElementById("slotInfoNote");
+            note.innerHTML = "📌 <b>Info Tanggal Ini:</b> " + esc(res.catatan);
+            note.classList.remove("hidden");
+          }
+          if (res.kuotaMax <= 0) {
+            document.getElementById("slotStatus").innerHTML = '<span class="text-red-600 font-bold">Maaf, kuota sesi pada tanggal ini sedang penuh / libur. Silakan pilih tanggal lain.</span>';
+            return;
+          }
+          document.getElementById("slotStatus").innerText = "Klik salah satu jam yang tersedia di bawah:";
+          if (preJam) {
+            var matchPre = latestSlots.find(function(s) { return s.jamMulai === preJam && s.tersedia; });
+            if (matchPre) selectedJam = preJam;
+            preJam = "";
+          }
+          renderSlotGrid();
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById("slotStatus").innerHTML = '<span class="text-red-600 font-semibold">❌ Error koneksi: ' + esc(err && err.message ? err.message : err) + '</span>';
+        })
+        .cekSlotKosongPublik(tgl, tipeSesi, h.durasi);
+    }
+
+    function renderSlotGrid() {
+      var filterMode = document.getElementById("bkFilterWaktu").value;
+      var grid = document.getElementById("slotGrid");
+      var list = latestSlots.filter(function(s) {
+        if (filterMode === "PAGI_SORE") return s.hour >= 6 && s.hour <= 18;
+        return true;
+      });
+
+      grid.innerHTML = list.map(function(s) {
+        var isPicked = selectedJam === s.jamMulai;
+        if (!s.tersedia) {
+          return '<button type="button" disabled class="py-2 px-1.5 rounded-xl border border-stone-200 bg-stone-100 text-stone-400 text-[11px] line-through cursor-not-allowed">' +
+            esc(s.jamMulai) + '<br><span class="text-[9px]">Penuh</span></button>';
+        }
+        return '<button type="button" onclick="pilihSlotJam(\'' + esc(s.jamMulai) + '\', \'' + esc(s.rentang) + '\')" class="py-2 px-1.5 rounded-xl border-2 text-xs font-bold transition ' +
+          (isPicked ? 'border-emerald-600 bg-emerald-600 text-white shadow-sm' : 'border-stone-200 bg-white hover:border-stone-900 text-stone-800') + '">' +
+          esc(s.jamMulai) + '<br><span class="text-[9px] font-medium ' + (isPicked ? 'text-emerald-100' : 'text-emerald-600') + '">Sisa ' + s.sisa + '</span></button>';
+      }).join("");
+
+      if (selectedJam) {
+        var found = latestSlots.find(function(s) { return s.jamMulai === selectedJam; });
+        if (found) {
+          var infoEl = document.getElementById("selectedJamInfo");
+          infoEl.innerText = "✅ Jam dipilih: " + found.rentang + " WIB (" + tipeSesi + ")";
+          infoEl.classList.remove("hidden");
+        }
+      }
+    }
+
+    function pilihSlotJam(jamMulai, rentang) {
+      selectedJam = jamMulai;
+      var infoEl = document.getElementById("selectedJamInfo");
+      infoEl.innerText = "✅ Jam dipilih: " + rentang + " WIB (" + tipeSesi + ")";
+      infoEl.classList.remove("hidden");
+      renderSlotGrid();
+    }
+
+    function kirimBooking(e) {
+      e.preventDefault();
+      var errBox = document.getElementById("formErrBox");
+      errBox.classList.add("hidden");
+
+      var h = hitungTotalDanDurasi();
+      if (!h.paket) {
+        errBox.innerText = "Silakan pilih paket terlebih dahulu.";
+        errBox.classList.remove("hidden");
+        return;
+      }
+      if (!selectedJam) {
+        errBox.innerText = "Silakan klik salah satu slot jam yang tersedia terlebih dahulu.";
+        errBox.classList.remove("hidden");
+        document.getElementById("slotGrid").scrollIntoView({ behavior: "smooth", block: "center" });
+        return;
+      }
+
+      var payload = {
+        tipeSesi: tipeSesi,
+        paket: h.paket.nama,
+        addOnList: h.addonNames,
+        tglIso: document.getElementById("bkTanggal").value,
+        jam: selectedJam,
+        nama: document.getElementById("bkNama").value.trim(),
+        noWa: document.getElementById("bkNoWa").value.trim(),
+        kampus: document.getElementById("bkKampus").value.trim(),
+        lokasi: document.getElementById("bkLokasi").value.trim(),
+        ig: document.getElementById("bkIg").value.trim(),
+        mua: document.getElementById("bkMua").value.trim(),
+        attire: document.getElementById("bkAttire").value.trim(),
+        tauDari: document.getElementById("bkTauDari").value,
+        noPostSosmed: document.getElementById("bkNoPost").checked,
+        catatan: document.getElementById("bkCatatan").value.trim(),
+        setujuSk: document.getElementById("bkSetujuSk").checked
+      };
+
+      var btn = document.getElementById("btnSubmitBooking");
+      btn.disabled = true;
+      btn.innerText = "⏳ Memproses booking...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "Lanjut ke Pembayaran DP 50% (QRIS) →";
+          if (!res || !res.ok) {
+            errBox.innerText = "❌ " + ((res && res.error) || "Gagal mengirim booking.");
+            errBox.classList.remove("hidden");
+            return;
+          }
+          tampilkanHalamanQris(res);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Lanjut ke Pembayaran DP 50% (QRIS) →";
+          errBox.innerText = "❌ Error koneksi: " + (err && err.message ? err.message : err);
+          errBox.classList.remove("hidden");
+        })
+        .submitBookingPublik(payload);
+    }
+
+    function tampilkanHalamanQris(res) {
+      lastBookingResult = res;
+      document.getElementById("bookingForm").classList.add("hidden");
+      document.getElementById("stickySummary").classList.add("hidden");
+      document.getElementById("paymentScreen").classList.remove("hidden");
+
+      document.getElementById("payKode").innerText = res.kodeBooking;
+      document.getElementById("payDpNominal").innerText = formatRp(res.nominalDp);
+      document.getElementById("payTotalInfo").innerText =
+        "Total Tagihan: " + formatRp(res.totalHarga) + " • Sisa H-1: " + formatRp(res.sisaPelunasan) + " (boleh langsung transfer lunas)";
+
+      document.getElementById("payDetailBox").innerHTML =
+        "<p class='font-bold text-stone-800 mb-1'>Ringkasan Pesanan:</p>" +
+        "<p>• Nama: <b>" + esc(res.nama) + "</b></p>" +
+        "<p>• Jadwal: <b>" + esc(res.tglTampil) + " • " + esc(res.jam) + " WIB</b> (" + res.durasi + " mnt • " + esc(res.tipeSesi) + ")</p>" +
+        "<p>• Paket: <b>" + esc(res.paket) + "</b>" + (res.addOn ? " + " + esc(res.addOn) : "") + "</p>";
+
+      var teksWa = "Halo Admin Eterluck! 👋\n" +
+        "Saya sudah mengisi form booking online dan melakukan pembayaran DP 50% via QRIS.\n\n" +
+        "• Kode Booking: *" + res.kodeBooking + "*\n" +
+        "• Nama: " + res.nama + "\n" +
+        "• Jadwal: " + res.tglTampil + " (" + res.jam + " WIB)\n" +
+        "• Paket: " + res.paket + (res.addOn ? " + " + res.addOn : "") + "\n" +
+        "• Total: " + formatRp(res.totalHarga) + "\n" +
+        "• Nominal DP 50%: *" + formatRp(res.nominalDp) + "*\n\n" +
+        "Berikut saya lampirkan bukti transfernya ya kak 🙏";
+
+      document.getElementById("btnKonfirmasiWa").href =
+        "https://api.whatsapp.com/send?phone=" + ADMIN_WA + "&text=" + encodeURIComponent(teksWa);
+
+      // Setup fallback gambar QRIS (/qris.jpg -> /qris.png -> pesan cadangan)
+      var qImg = document.getElementById("qrisImg");
+      var qBtn = document.getElementById("btnDownloadQris");
+      var qStage = 0;
+      qImg.onerror = function() {
+        qStage++;
+        if (qStage === 1) {
+          qImg.src = "/qris.png";
+          qBtn.href = "/qris.png";
+          qBtn.setAttribute("download", "QRIS-Eterluck.png");
+        } else {
+          document.getElementById("qrisImgWrap").classList.add("hidden");
+          document.getElementById("qrisDownloadWrap").classList.add("hidden");
+          document.getElementById("qrisFallbackBox").classList.remove("hidden");
+        }
+      };
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function salinNominalDp() {
+      if (!lastBookingResult) return;
+      var angka = String(Math.round(lastBookingResult.nominalDp || 0));
+      var done = function() { alert("✅ Nominal DP " + formatRp(angka) + " (" + angka + ") berhasil disalin!"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(angka).then(done).catch(function() {
+          var ta = document.createElement("textarea");
+          ta.value = angka;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          done();
+        });
+      }
+    }
+
+    // Muat Pricelist saat halaman dibuka
+    google.script.run
+      .withSuccessHandler(function(res) {
+        if (!res || !res.ok) {
+          document.getElementById("loadingBox").innerHTML =
+            '<span class="text-red-600 font-semibold">❌ ' + esc((res && res.error) || "Gagal memuat konfigurasi booking.") + '</span>';
+          return;
+        }
+        configData = res;
+        document.getElementById("loadingBox").classList.add("hidden");
+        document.getElementById("bookingForm").classList.remove("hidden");
+        document.getElementById("stickySummary").classList.remove("hidden");
+
+        var tglInput = document.getElementById("bkTanggal");
+        tglInput.min = res.todayIso;
+        pilihTipeSesi(tipeSesi);
+        renderPaketList();
+        renderAddonList();
+        updateRingkasanHarga();
+
+        if (preTgl) {
+          tglInput.value = preTgl;
+          muatSlotJam();
+        }
+      })
+      .withFailureHandler(function(err) {
+        document.getElementById("loadingBox").innerHTML =
+          '<span class="text-red-600 font-semibold">❌ Error koneksi: ' + esc(err && err.message ? err.message : err) + '</span>';
+      })
+      .getPublicBookingConfig();
+  </script>
+</body>
+</html>
