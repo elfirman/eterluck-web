@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Eterluck — Portal Jadwal Tim FG</title>
   <meta property="og:title" content="Eterluck — Portal Jadwal Tim FG">
   <meta property="og:description" content="Cek jadwal tugas harian, konfirmasi klien via WA, dan akses folder upload Google Drive.">
@@ -192,8 +193,15 @@
         var mapsQuery = encodeURIComponent((k.lokasi && k.lokasi !== "-" ? k.lokasi + " " : "") + (k.kampus || ""));
         var mapsUrl = "https://www.google.com/maps/search/?api=1&query=" + mapsQuery;
         var badgeSt = k.isLunas
-          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Lunas</span>'
-          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">Belum Lunas (Cek Admin)</span>';
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full shrink-0">Lunas</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full shrink-0">Belum Lunas (Cek Admin)</span>';
+
+        var privasiBanner = k.noPostSosmed
+          ? '<div class="p-2 rounded-xl bg-red-600 text-white text-[11px] font-bold">🚫 PRIVASI KLIEN: Jangan post foto / video BTS ke sosmed!</div>'
+          : '';
+        var catatanBox = k.catatan
+          ? '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>📝 Catatan Klien:</b> ' + esc(k.catatan) + '</div>'
+          : '';
 
         return '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">' +
           '<div class="flex items-start justify-between gap-2">' +
@@ -203,11 +211,13 @@
             '</div>' +
             badgeSt +
           '</div>' +
+          privasiBanner +
           '<div class="text-xs text-slate-600 space-y-1">' +
             '<p>📅 <b>' + esc(k.tglTampil) + '</b> • ⏰ <b>' + esc(rentang) + ' WIB</b> (' + k.durasi + ' mnt)</p>' +
             '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== "-" ? ' — ' + esc(k.lokasi) : '') + '</p>' +
             '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + <b>' + esc(k.addOn) + '</b>' : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
           '</div>' +
+          catatanBox +
           '<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">' +
             (waUrl ? '<a href="' + waUrl + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💬 Konfirmasi WA</a>' : '') +
             (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">📁 Upload Drive</a>' : '<span class="flex-1 text-center py-2 px-3 bg-slate-100 text-slate-400 text-xs font-semibold rounded-xl">Folder Belum Ada</span>') +
