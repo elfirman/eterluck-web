@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex, nofollow">
   <title>Eterluck — Portal Jadwal Tim FG</title>
   <meta property="og:title" content="Eterluck — Portal Jadwal Tim FG">
-  <meta property="og:description" content="Cek jadwal tugas harian, konfirmasi klien via WA, dan akses folder upload Google Drive.">
+  <meta property="og:description" content="Cek jadwal tugas harian, konfirmasi klien via WA, dan konfirmasi upload Google Drive.">
   <meta property="og:image" content="https://eterluck.web.id/og-cover.jpg">
   <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -52,7 +52,6 @@
     </header>
 
     <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
-      <!-- FILTER NAMA FG & TANGGAL -->
       <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
@@ -158,6 +157,30 @@
       renderJadwalFg();
     }
 
+    function konfirmasiUploadFg(jobIdx, btnEl) {
+      var k = allJobs[jobIdx];
+      if (!k) return;
+      if (!confirm("Pastikan semua file foto " + k.nama + " sudah selesai 100% di-upload ke Google Drive.\n\nSistem akan memeriksa isi folder, mencentang Sheet, dan langsung mengabari Admin via Telegram. Lanjutkan?")) return;
+
+      var oldTxt = btnEl.innerText;
+      btnEl.disabled = true;
+      btnEl.innerText = "⏳ Memeriksa folder Drive...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btnEl.disabled = false;
+          btnEl.innerText = oldTxt;
+          alert(res && res.ok ? "✅ " + res.msg : "❌ " + ((res && res.error) || "Gagal verifikasi upload."));
+          if (res && res.ok) muatJadwalFg();
+        })
+        .withFailureHandler(function(err) {
+          btnEl.disabled = false;
+          btnEl.innerText = oldTxt;
+          alert("❌ Error koneksi: " + (err && err.message ? err.message : err));
+        })
+        .webFgKonfirmasiUpload(activePinFg, k.tab, k.row);
+    }
+
     function renderJadwalFg() {
       var fgPick = document.getElementById('pilihFg').value;
       var tglPick = document.getElementById('filterTglFg').value;
@@ -180,6 +203,7 @@
       }
 
       cont.innerHTML = list.map(function(k) {
+        var jobIdx = allJobs.indexOf(k);
         var rentang = hitungRentangJam(k.jam, k.durasi);
         var teksWa = "Halo Kak " + k.nama + "! 👋\n\n" +
           "Perkenalkan saya *" + k.fg + "*, fotografer dari *Eterluck Graduation* yang akan bertugas untuk sesi foto kakak.\n\n" +
@@ -196,11 +220,23 @@
           ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full shrink-0">Lunas</span>'
           : '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full shrink-0">Belum Lunas (Cek Admin)</span>';
 
+        var uploadBadges =
+          '<div class="flex flex-wrap gap-1.5">' +
+            (k.isJpgDone ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-50 text-emerald-700 rounded-full">✅ JPG Uploaded</span>' : '<span class="px-2 py-0.5 text-[10px] font-semibold bg-slate-100 text-slate-500 rounded-full">⏳ JPG Belum</span>') +
+            (k.isRawDone ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-blue-50 text-blue-700 rounded-full">✅ RAW Uploaded</span>' : '') +
+          '</div>';
+
         var privasiBanner = k.noPostSosmed
           ? '<div class="p-2 rounded-xl bg-red-600 text-white text-[11px] font-bold">🚫 PRIVASI KLIEN: Jangan post foto / video BTS ke sosmed!</div>'
           : '';
         var catatanBox = k.catatan
           ? '<div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900"><b>📝 Catatan Klien:</b> ' + esc(k.catatan) + '</div>'
+          : '';
+
+        var btnKonfirmasiUpload = k.linkFolder
+          ? (k.isJpgDone
+              ? '<button type="button" onclick="konfirmasiUploadFg(' + jobIdx + ', this)" class="w-full py-2 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold rounded-xl">✅ Upload Terkonfirmasi (Cek Ulang / Update RAW)</button>'
+              : '<button type="button" onclick="konfirmasiUploadFg(' + jobIdx + ', this)" class="w-full py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold rounded-xl">📤 Konfirmasi Selesai Upload ke Admin</button>')
           : '';
 
         return '<div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">' +
@@ -217,11 +253,15 @@
             '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== "-" ? ' — ' + esc(k.lokasi) : '') + '</p>' +
             '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + <b>' + esc(k.addOn) + '</b>' : '') + ' • 📷 FG: <b>' + esc(k.fg) + '</b></p>' +
           '</div>' +
+          uploadBadges +
           catatanBox +
-          '<div class="flex flex-wrap gap-2 pt-2 border-t border-slate-100">' +
-            (waUrl ? '<a href="' + waUrl + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💬 Konfirmasi WA</a>' : '') +
-            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">📁 Upload Drive</a>' : '<span class="flex-1 text-center py-2 px-3 bg-slate-100 text-slate-400 text-xs font-semibold rounded-xl">Folder Belum Ada</span>') +
-            '<a href="' + mapsUrl + '" target="_blank" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">🗺️ Maps</a>' +
+          '<div class="space-y-2 pt-2 border-t border-slate-100">' +
+            '<div class="flex flex-wrap gap-2">' +
+              (waUrl ? '<a href="' + waUrl + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl">💬 Konfirmasi WA</a>' : '') +
+              (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="flex-1 text-center py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-xl">📁 Upload Drive</a>' : '<span class="flex-1 text-center py-2 px-3 bg-slate-100 text-slate-400 text-xs font-semibold rounded-xl">Folder Belum Ada</span>') +
+              '<a href="' + mapsUrl + '" target="_blank" class="py-2 px-3 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl">🗺️ Maps</a>' +
+            '</div>' +
+            btnKonfirmasiUpload +
           '</div>' +
         '</div>';
       }).join('');
