@@ -3,27 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
   <title>Eterluck — Pilih Foto Edit</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Pilih foto terbaikmu untuk diedit langsung dari galeri online Eterluck.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://eterluck.web.id/galeri/">
+  <meta property="og:title" content="Eterluck — Pilih Foto Edit">
+  <meta property="og:description" content="Pilih foto terbaikmu untuk diedit langsung dari galeri online Eterluck.">
+  <meta property="og:image" content="https://eterluck.web.id/og-cover.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Eterluck — Pilih Foto Edit">
+  <meta name="twitter:description" content="Pilih foto terbaikmu untuk diedit langsung dari galeri online Eterluck.">
+  <meta name="twitter:image" content="https://eterluck.web.id/og-cover.jpg">
   <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
   <script src="/api-bridge.js"></script>
   <style>
-  @media (max-width: 640px) {
-    input, select, textarea { font-size: 16px !important; }
-  }
-</style>
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-28">
-  <body class="bg-stone-50 text-stone-800 font-sans antialiased overflow-x-hidden">
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans pb-32 overflow-x-hidden">
 
   <!-- HEADER -->
   <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div>
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="min-w-0">
         <h1 class="text-xl font-serif font-bold text-slate-900 leading-tight">Eterluck</h1>
-        <p id="headerSub" class="text-[11px] text-slate-500">Galeri Pemilihan Foto Edit</p>
+        <p id="headerSub" class="text-[11px] text-slate-500 truncate">Galeri Pemilihan Foto Edit</p>
       </div>
-      <div class="text-right">
+      <div class="text-right shrink-0">
         <span id="badgeCount" class="px-3 py-1 text-xs font-bold bg-slate-900 text-white rounded-full">0 Dipilih</span>
       </div>
     </div>
@@ -73,12 +83,15 @@
     </div>
 
     <!-- GRID FOTO -->
-    <section id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-24"></section>
+    <section id="galleryGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 pb-28"></section>
 
   </main>
 
   <!-- STICKY BOTTOM BAR -->
   <div id="bottomBar" class="fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 p-3 shadow-lg z-30 hidden">
+    <!-- INFO TAMBAHAN EXTRA EDIT -->
+    <div id="extraEditBanner" class="hidden max-w-5xl mx-auto mb-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[11px] font-semibold flex items-center justify-between gap-2"></div>
+
     <div class="max-w-5xl mx-auto flex items-center justify-between gap-2">
       <div class="text-xs">
         <p class="font-bold text-slate-900"><span id="bottomCount">0</span> Foto Dipilih</p>
@@ -133,12 +146,18 @@
     var filterGaleriMode = "ALL";
     var namaKlienAktif = "";
     var paketAktif = "";
+    var kuotaEditAktif = 0;
+    var hargaExtraEditAktif = 10000;
     var currentZoomIdx = -1;
 
     function esc(s) {
       return String(s || "").replace(/[&<>"']/g, function(m) {
         return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m];
       });
+    }
+
+    function formatRpGaleri(n) {
+      return "Rp " + Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
     }
 
     function muatGaleriManual() {
@@ -156,6 +175,7 @@
       document.getElementById('galleryGrid').innerHTML = "";
 
       selectedMap = {};
+      kuotaEditAktif = 0;
       filterGaleriMode = "ALL";
       perbaruiTombolFilter();
       updateCounter();
@@ -176,9 +196,14 @@
           allFiles = res.files || [];
           if (res.namaKlien) namaKlienAktif = res.namaKlien;
           if (res.paket) paketAktif = res.paket;
+          kuotaEditAktif = parseInt(res.kuotaEdit, 10) || 0;
+          hargaExtraEditAktif = parseInt(res.hargaExtraEdit, 10) || 10000;
 
           if (namaKlienAktif) {
-            document.getElementById('headerSub').innerText = namaKlienAktif + (paketAktif ? " • Paket " + paketAktif : "");
+            document.getElementById('headerSub').innerText =
+              namaKlienAktif +
+              (paketAktif ? " • Paket " + paketAktif : "") +
+              (kuotaEditAktif > 0 ? " (Jatah " + kuotaEditAktif + " foto)" : "");
           }
 
           // Pulihkan centang dari pilihan terakhir klien jika ada
@@ -186,8 +211,6 @@
             for (var i = 0; i < res.preselected.length; i++) {
               selectedMap[res.preselected[i]] = true;
             }
-            updateCounter();
-
             var waktuInfo = res.lastSavedTime ? " (" + esc(res.lastSavedTime) + " WIB)" : "";
             document.getElementById('restoreBannerText').innerHTML =
               "<b>✅ Pilihan sebelumnya dimuat (" + res.preselected.length + " foto" + waktuInfo + ").</b> " +
@@ -195,6 +218,7 @@
             document.getElementById('restoreBanner').classList.remove('hidden');
           }
 
+          updateCounter();
           document.getElementById('galleryInfo').innerText = "Total " + res.total + " foto. Ketuk foto untuk memilih, ketuk ikon 🔍 untuk memperbesar.";
           document.getElementById('galleryToolbar').classList.remove('hidden');
           document.getElementById('bottomBar').classList.remove('hidden');
@@ -294,9 +318,31 @@
 
     function updateCounter() {
       var jml = Object.keys(selectedMap).length;
-      document.getElementById('badgeCount').innerText = jml + " Dipilih";
-      document.getElementById('bottomCount').innerText = jml;
+      var badge = document.getElementById('badgeCount');
+      var bottomCount = document.getElementById('bottomCount');
       var badgeFilter = document.getElementById('filterSelectedCount');
+      var extraBar = document.getElementById('extraEditBanner');
+
+      if (kuotaEditAktif > 0) {
+        badge.innerText = jml + " / " + kuotaEditAktif + " Foto";
+        bottomCount.innerText = jml + " / " + kuotaEditAktif;
+        if (jml > kuotaEditAktif) {
+          var extra = jml - kuotaEditAktif;
+          var biayaExtra = extra * hargaExtraEditAktif;
+          badge.className = "px-3 py-1 text-xs font-bold bg-amber-500 text-white rounded-full";
+          extraBar.innerHTML = '<span>✨ Melebihi jatah paket (+' + extra + ' tambahan edit)</span><span class="shrink-0">Est. +' + formatRpGaleri(biayaExtra) + '</span>';
+          extraBar.classList.remove('hidden');
+        } else {
+          badge.className = "px-3 py-1 text-xs font-bold bg-slate-900 text-white rounded-full";
+          extraBar.classList.add('hidden');
+        }
+      } else {
+        badge.innerText = jml + " Dipilih";
+        bottomCount.innerText = jml;
+        badge.className = "px-3 py-1 text-xs font-bold bg-slate-900 text-white rounded-full";
+        extraBar.classList.add('hidden');
+      }
+
       if (badgeFilter) badgeFilter.innerText = jml;
     }
 
@@ -350,7 +396,13 @@
       var teks = "Halo Admin Eterluck! 👋\nBerikut daftar pilihan foto untuk diedit:\n\n";
       if (namaKlienAktif) teks += "Nama: " + namaKlienAktif + "\n";
       if (paketAktif) teks += "Paket: " + paketAktif + "\n";
-      teks += "Total Dipilih: " + names.length + " foto\n\n";
+      teks += "Total Dipilih: " + names.length + " foto\n";
+      if (kuotaEditAktif > 0 && names.length > kuotaEditAktif) {
+        var extraJml = names.length - kuotaEditAktif;
+        teks += "Jatah Paket: " + kuotaEditAktif + " foto\n";
+        teks += "Tambahan Edit: +" + extraJml + " foto (Estimasi " + formatRpGaleri(extraJml * hargaExtraEditAktif) + ")\n";
+      }
+      teks += "\n";
       for (var i = 0; i < names.length; i++) {
         teks += (i + 1) + ". " + names[i] + "\n";
       }
