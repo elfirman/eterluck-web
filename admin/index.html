@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Eterluck App — Dashboard Operasional</title>
+  <title>Eterluck — Dashboard Operasional</title>
   <link rel="icon" type="image/png" href="/favicon.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="/api-bridge.js"></script>
@@ -506,9 +506,9 @@
     </div>
   </div>
 
-  <!-- MODAL BACKUP LIST PILIHAN FOTO KLIEN -->
+  <!-- MODAL BACKUP LIST PILIHAN FOTO KLIEN (+ FILTER LIGHTROOM & SCRIPT COPY RAW) -->
   <div id="modalBackupFoto" onclick="if(event.target === this) tutupModal('modalBackupFoto')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 text-xs">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5 space-y-3 max-h-[90vh] overflow-y-auto text-xs">
       <div class="flex items-center justify-between">
         <div>
           <h2 id="bfTitle" class="text-sm font-bold text-slate-900">📋 List Pilihan Foto</h2>
@@ -516,8 +516,30 @@
         </div>
         <button type="button" onclick="tutupModal('modalBackupFoto')" class="text-slate-400 hover:text-slate-700 text-lg font-bold">&times;</button>
       </div>
-      <textarea id="bfText" rows="11" readonly class="w-full p-3 font-mono bg-slate-50 border border-slate-200 rounded-xl"></textarea>
-      <button type="button" onclick="copyText('bfText')" class="w-full py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl">📋 Salin Daftar Nama File</button>
+      <textarea id="bfText" rows="9" readonly class="w-full p-3 font-mono bg-slate-50 border border-slate-200 rounded-xl"></textarea>
+
+      <!-- Percepat Editing: Lightroom Filter & Copy RAW -->
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+        <p class="text-[11px] font-bold text-slate-700">⚡ Percepat Editing (Auto-Hapus Ekstensi .JPG)</p>
+        <button type="button" onclick="salinFilterLightroom()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl">
+          📋 Salin Filter Lightroom (Filename Contains)
+        </button>
+        <div class="flex gap-1.5 items-center pt-1">
+          <select id="bfCopyMode" class="px-2.5 py-2 border border-slate-300 rounded-xl bg-white text-[11px] font-semibold text-slate-700">
+            <option value="RAW">RAW Saja</option>
+            <option value="ALL">RAW + JPG</option>
+          </select>
+          <button type="button" onclick="salinScriptCopyRaw()" class="flex-1 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl">
+            ⚡ Salin Script Copy File (Terminal)
+          </button>
+        </div>
+        <p class="text-[10px] text-slate-500 leading-relaxed">
+          • <b>Lightroom:</b> Tekan <code>\</code> → Text → Filename → Contains → <b>Cmd+V</b>.<br>
+          • <b>Terminal:</b> Klik kanan folder mentahan di Finder → <i>New Terminal at Folder</i> → <b>Cmd+V</b> → Enter (otomatis copy ke subfolder <code>PILIHAN_EDIT</code>).
+        </p>
+      </div>
+
+      <button type="button" onclick="copyText('bfText')" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">📄 Salin Daftar Nama File Asli</button>
     </div>
   </div>
 
@@ -537,7 +559,7 @@
 
   <script>
     // Ganti dengan link ulasan Google Maps Eterluck kamu (dari Google Business Profile -> Ask for reviews)
-    var GOOGLE_REVIEW_LINK = "https://g.page/r/CT4P7FW5mST6EBE/review";
+    var GOOGLE_REVIEW_LINK = "https://www.google.com/maps/search/?api=1&query=Eterluck+Graduation";
 
     var activePin = sessionStorage.getItem('eterluck_pin') || "";
     var userRole = "", allData = [], analitikData = null;
@@ -933,6 +955,7 @@
             '<button type="button" onclick="salinLinkStatus(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg">🔎 Link Status</button>' +
             (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1.5 text-xs font-semibold bg-blue-50 text-blue-700 rounded-lg">📁 Drive</a>' : '') +
             (k.linkFolder ? '<button type="button" onclick="salinLinkGaleri(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-lg">🖼️ Link Galeri</button>' : '') +
+            (k.listFotoBackup ? '<button type="button" onclick="bukaBackupListFoto(' + idx + ')" class="px-2.5 py-1.5 text-xs font-semibold bg-purple-50 hover:bg-purple-100 text-purple-700 rounded-lg">📋 List (' + k.jmlFotoBackup + ')</button>' : '') +
             btnTagihExtra +
             btnSosmed +
             btnDriveLock +
@@ -1588,7 +1611,7 @@
         .webSavePricelist(activePin, data);
     }
 
-    // AKSI CEPAT, INPUT RAW CHAT & INVOICE
+    // AKSI CEPAT, INPUT RAW CHAT, LIST BACKUP & PERCEPAT EDITING
     function aksiCepat(tab, row, aksi) {
       if (!confirm(aksi === 'lunas' ? 'Tandai klien ini LUNAS?' : 'Tandai edit klien ini SELESAI?')) return;
       google.script.run
@@ -1737,6 +1760,66 @@
       document.getElementById('bfSub').innerText = k.jmlFotoBackup + " foto tersimpan" + (k.waktuBackupFoto ? " • " + k.waktuBackupFoto + " WIB" : "");
       document.getElementById('bfText').value = k.listFotoBackup;
       bukaModal('modalBackupFoto');
+    }
+
+    function ambilDaftarNamaDasarBackup() {
+      var raw = (document.getElementById('bfText').value || "").trim();
+      if (!raw) return [];
+      var lines = raw.split(/\r?\n/);
+      var seen = {}, hasil = [];
+      for (var i = 0; i < lines.length; i++) {
+        var clean = lines[i].replace(/^\s*\d+\.\s*/, "").trim();
+        if (!clean) continue;
+        var base = clean.replace(/\.[^./\\]+$/, "").trim();
+        if (base && !seen[base]) {
+          seen[base] = true;
+          hasil.push(base);
+        }
+      }
+      return hasil;
+    }
+
+    function salinFilterLightroom() {
+      var bases = ambilDaftarNamaDasarBackup();
+      if (bases.length === 0) return alert("Daftar foto kosong.");
+      var teks = bases.join(", ");
+      salinTeksAman(
+        teks,
+        "✅ Filter Lightroom (" + bases.length + " foto) berhasil disalin!\n\n" +
+        "Cara pakai di Lightroom Classic:\n" +
+        "Tekan \\ (Filter Bar) → Text → Filename → Contains → Cmd + V"
+      );
+    }
+
+    function salinScriptCopyRaw() {
+      var bases = ambilDaftarNamaDasarBackup();
+      if (bases.length === 0) return alert("Daftar foto kosong.");
+      var mode = (document.getElementById('bfCopyMode') && document.getElementById('bfCopyMode').value) || "RAW";
+
+      var quotedArgs = bases.map(function(b) {
+        return "'" + b.replace(/'/g, "'\\''") + "'";
+      }).join(" ");
+
+      var extFilter = mode === "ALL"
+        ? '\\( -iname "$b.arw" -o -iname "$b.cr2" -o -iname "$b.cr3" -o -iname "$b.nef" -o -iname "$b.dng" -o -iname "$b.raf" -o -iname "$b.jpg" -o -iname "$b.jpeg" -o -iname "$b.png" \\)'
+        : '\\( -iname "$b.arw" -o -iname "$b.cr2" -o -iname "$b.cr3" -o -iname "$b.nef" -o -iname "$b.dng" -o -iname "$b.raf" \\)';
+
+      var script =
+        'mkdir -p "PILIHAN_EDIT"; miss=""; for b in ' + quotedArgs + '; do ' +
+        'found=$(find . -maxdepth 3 -not -path "./PILIHAN_EDIT/*" -type f ' + extFilter + ' -exec cp -n {} "PILIHAN_EDIT/" \\; -print); ' +
+        '[ -z "$found" ] && miss="$miss | $b"; done; ' +
+        'echo "✅ Selesai! Total file di PILIHAN_EDIT: $(ls -1 PILIHAN_EDIT | wc -l | tr -d \' \')"; ' +
+        '[ -n "$miss" ] && echo "⚠️ Tidak ketemu:$miss" || echo "🎉 Semua file lengkap ketemu!"; ' +
+        'open "PILIHAN_EDIT" 2>/dev/null || true';
+
+      salinTeksAman(
+        script,
+        "✅ Script Copy " + (mode === "ALL" ? "RAW + JPG" : "RAW") + " (" + bases.length + " foto) berhasil disalin!\n\n" +
+        "Cara pakai:\n" +
+        "1. Buka folder mentahan klien di Finder → klik kanan → Services → New Terminal at Folder\n" +
+        "2. Tekan Cmd + V lalu Enter\n" +
+        "3. Subfolder PILIHAN_EDIT otomatis dibuat & terbuka."
+      );
     }
 
     function buatInvoiceWeb(tab, row) {
