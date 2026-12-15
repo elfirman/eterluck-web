@@ -1,0 +1,1274 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eterluck App</title>
+
+  <!-- PWA Meta Tags (iOS Safari & Android Chrome) -->
+  <meta name="application-name" content="Eterluck App">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Eterluck">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0f172a">
+
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="apple-touch-icon" href="/favicon.png">
+  <link id="pwaManifestLink" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Eterluck%20Command%20Center%22%2C%22short_name%22%3A%22Eterluck%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f172a%22%2C%22theme_color%22%3A%22%230f172a%22%7D">
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/api-bridge.js"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    html, body { overscroll-behavior-y: none; }
+    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+    .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @media (max-width: 640px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased overflow-x-hidden select-none">
+
+  <!-- LAYAR LOGIN PIN -->
+  <div id="loginScreen" class="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-5 safe-top safe-bottom">
+    <div class="w-full max-w-sm bg-white text-slate-800 rounded-3xl shadow-2xl p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center font-serif text-2xl font-bold shadow">E</div>
+        <h1 class="text-2xl font-serif font-bold text-slate-900 pt-1">Eterluck App</h1>
+        <p class="text-xs text-slate-500">Command Center PWA • Owner &amp; Admin</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Masukkan PIN Akses</label>
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="••••••" required
+            class="w-full text-center text-2xl tracking-widest px-4 py-3 rounded-2xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900">
+        </div>
+        <label class="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+          <input id="rememberPinChk" type="checkbox" checked class="rounded">
+          <span>Ingat login di perangkat ini (biar langsung buka)</span>
+        </label>
+        <p id="loginError" class="text-xs text-red-600 text-center hidden font-semibold"></p>
+        <button id="btnLogin" type="submit" class="w-full py-3.5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-bold rounded-2xl transition shadow">
+          Masuk Aplikasi
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-slate-100 text-center">
+        <button type="button" onclick="bukaPanduanInstall()" class="text-[11px] font-semibold text-blue-600 hover:underline">
+          📲 Cara Pasang Jadi Aplikasi Fullscreen di HP
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (PWA) -->
+  <div id="appScreen" class="hidden min-h-screen flex flex-col">
+
+    <!-- HEADER APP -->
+    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md safe-top">
+      <div class="max-w-3xl mx-auto px-4 pb-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-serif font-bold tracking-wide leading-none">Eterluck</h1>
+            <span id="roleBadge" class="px-2 py-0.5 text-[9px] font-bold uppercase rounded-full bg-white/15 text-emerald-300"></span>
+          </div>
+          <p id="headerSub" class="text-[11px] text-slate-400 mt-0.5 truncate">Command Center PWA</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="muatSemuaData()" id="btnRefreshTop"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm active:scale-95 transition" title="Refresh">🔄</button>
+          <button type="button" onclick="bukaPanduanInstall()"
+            class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-sm active:scale-95 transition" title="Install PWA">📲</button>
+          <button type="button" onclick="logout()"
+            class="px-2.5 h-9 rounded-xl bg-red-500/20 hover:bg-red-500/30 text-red-200 text-[11px] font-bold active:scale-95 transition">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- KONTEN UTAMA -->
+    <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 pt-4 pb-28">
+
+      <!-- TAB 1: BERANDA -->
+      <section id="tab-home" class="app-tab space-y-4">
+        <!-- Ringkasan Angka -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+          <div onclick="loncatKeKlien('HARI_INI')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition cursor-pointer">
+            <p class="text-[11px] text-slate-500">Hari Ini / Besok</p>
+            <p class="text-xl font-bold text-slate-900 mt-0.5"><span id="stHariIni">0</span> <span class="text-slate-300">/</span> <span id="stBesok" class="text-blue-600">0</span></p>
+          </div>
+          <div onclick="pindahTab('booking')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition cursor-pointer">
+            <p class="text-[11px] text-slate-500">Booking Pending</p>
+            <p id="stPending" class="text-xl font-bold text-emerald-600 mt-0.5">0</p>
+            <p class="text-[10px] text-slate-400">menunggu DP 50%</p>
+          </div>
+          <div onclick="pindahTab('edit')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition cursor-pointer">
+            <p class="text-[11px] text-slate-500">Antrean Edit</p>
+            <p class="text-xl font-bold text-amber-600 mt-0.5"><span id="stAntrean">0</span> <span id="stFastCount" class="text-xs font-bold text-rose-600"></span></p>
+            <p class="text-[10px] text-slate-400">belum selesai</p>
+          </div>
+          <div onclick="loncatKeKlien('PIUTANG')" class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm active:scale-[0.98] transition cursor-pointer">
+            <p class="text-[11px] text-slate-500">Piutang Klien</p>
+            <p id="stPiutang" class="text-base font-bold text-red-600 mt-0.5">Rp 0</p>
+            <p id="stJmlPiutang" class="text-[10px] text-slate-400">0 klien</p>
+          </div>
+          <div class="owner-only hidden bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+            <p class="text-[11px] text-slate-500">Fee FG Belum Cair</p>
+            <p id="stFeeFg" class="text-base font-bold text-purple-600 mt-0.5">Rp 0</p>
+            <p class="text-[10px] text-slate-400">semua tab</p>
+          </div>
+          <div onclick="pindahTab('links')" class="bg-slate-900 text-white p-3.5 rounded-2xl shadow-sm active:scale-[0.98] transition cursor-pointer flex flex-col justify-between">
+            <p class="text-[11px] text-slate-300">Portal Link</p>
+            <p class="text-sm font-bold mt-1">🔗 Semua Link Eterluck →</p>
+          </div>
+        </div>
+
+        <!-- Pintasan Cepat -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <p class="text-xs font-bold text-slate-700">⚡ Aksi &amp; Pintasan Cepat</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-bold">
+            <button type="button" onclick="bukaInAppUrl('https://eterluck.web.id/admin/', 'Dashboard Admin Lengkap')" class="py-2.5 px-3 bg-slate-900 text-white rounded-xl active:scale-95 transition">🖥️ Admin Penuh</button>
+            <button type="button" onclick="bukaInAppUrl('https://eterluck.web.id/finance', 'Eterluck Finance')" class="py-2.5 px-3 bg-emerald-600 text-white rounded-xl active:scale-95 transition">💰 Finance</button>
+            <button type="button" onclick="bukaInAppUrl('https://eterluck.web.id/tim/', 'Portal Tim FG')" class="py-2.5 px-3 bg-blue-600 text-white rounded-xl active:scale-95 transition">📷 Portal FG</button>
+            <button type="button" id="btnBriefingHome" onclick="kirimBriefingSekarang()" class="py-2.5 px-3 bg-sky-50 text-sky-700 border border-sky-200 rounded-xl active:scale-95 transition">☀️ Briefing TG</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pt-1 text-[11px] font-semibold">
+            <button type="button" onclick="salinTeks('https://eterluck.web.id/booking/', 'Link Form Booking')" class="px-3 py-1.5 bg-slate-100 rounded-full shrink-0">📋 Salin Booking</button>
+            <button type="button" onclick="salinTeks('https://eterluck.web.id/', 'Link Portofolio')" class="px-3 py-1.5 bg-slate-100 rounded-full shrink-0">📋 Salin Portofolio</button>
+            <button type="button" onclick="salinTeks('https://eterluck.web.id/tim/', 'Link Portal FG')" class="px-3 py-1.5 bg-slate-100 rounded-full shrink-0">📋 Salin Link Tim</button>
+            <button type="button" onclick="salinTeks('https://eterluck.web.id/qris.jpg', 'Link Gambar QRIS')" class="px-3 py-1.5 bg-slate-100 rounded-full shrink-0">📋 Salin QRIS</button>
+          </div>
+        </div>
+
+        <!-- Agenda Hari Ini & Besok -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">📅 Agenda Hari Ini &amp; Besok</h2>
+            <button type="button" onclick="pindahTab('klien')" class="text-xs font-semibold text-blue-600">Lihat Semua →</button>
+          </div>
+          <div id="homeAgendaList" class="space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- TAB 2: KLIEN & JADWAL -->
+      <section id="tab-klien" class="app-tab hidden space-y-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex gap-2">
+            <input id="searchKlien" type="text" oninput="renderKlien()" placeholder="Cari nama, kampus, FG, catatan..."
+              class="flex-1 px-3 py-2 text-xs border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-slate-900">
+            <input id="dateKlien" type="date" onchange="renderKlien()"
+              class="w-36 px-2.5 py-2 text-xs border border-slate-300 rounded-xl bg-white">
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+            <button type="button" onclick="setKlienTab('ALL')" id="kt-ALL" class="kt-btn px-3 py-1 rounded-full bg-slate-900 text-white shrink-0">Semua Tab</button>
+            <button type="button" onclick="setKlienTab('2026')" id="kt-2026" class="kt-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">2026</button>
+            <button type="button" onclick="setKlienTab('2027')" id="kt-2027" class="kt-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">2027</button>
+            <button type="button" onclick="setKlienTab('STUDIO')" id="kt-STUDIO" class="kt-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">STUDIO</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+            <button type="button" onclick="setKlienMode('ALL')" id="km-ALL" class="km-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white shrink-0">Semua</button>
+            <button type="button" onclick="setKlienMode('HARI_INI')" id="km-HARI_INI" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">Hari Ini</button>
+            <button type="button" onclick="setKlienMode('BESOK')" id="km-BESOK" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">Besok</button>
+            <button type="button" onclick="setKlienMode('PIUTANG')" id="km-PIUTANG" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">Belum Lunas</button>
+            <button type="button" onclick="setKlienMode('EDIT')" id="km-EDIT" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">Belum Edit</button>
+            <button type="button" onclick="setKlienMode('FAST')" id="km-FAST" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">⚡ Fast Track</button>
+            <button type="button" onclick="setKlienMode('NO_POST')" id="km-NO_POST" class="km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0">🚫 No Post</button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between px-1 text-[11px] text-slate-500">
+          <span id="klienCountInfo">Memuat...</span>
+          <button type="button" onclick="resetKlienFilter()" class="text-blue-600 font-semibold">Reset</button>
+        </div>
+        <div id="klienList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 3: ANTREAN EDIT (+ FAST TRACK & LIGHTROOM/RAW) -->
+      <section id="tab-edit" class="app-tab hidden space-y-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-900">🎨 Antrean Edit</h2>
+            <span class="text-[10px] text-slate-400">Fast Track 24J • Reguler 12H</span>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+            <button type="button" onclick="setEditFilter('FAST_TRACK')" id="ef-FAST_TRACK" class="ef-btn px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 shrink-0">⚡ Fast Track <span id="cntFast"></span></button>
+            <button type="button" onclick="setEditFilter('AKTIF')" id="ef-AKTIF" class="ef-btn px-3 py-1.5 rounded-full bg-slate-900 text-white shrink-0">Siap Edit <span id="cntSiap"></span></button>
+            <button type="button" onclick="setEditFilter('MEPET')" id="ef-MEPET" class="ef-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 shrink-0">🔥 Mepet/Telat</button>
+            <button type="button" onclick="setEditFilter('BELUM_PILIH')" id="ef-BELUM_PILIH" class="ef-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 shrink-0">Belum Pilih</button>
+            <button type="button" onclick="setEditFilter('SELESAI')" id="ef-SELESAI" class="ef-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 shrink-0">✅ Selesai</button>
+          </div>
+        </div>
+        <div id="editList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 4: BOOKING ONLINE MASUK -->
+      <section id="tab-booking" class="app-tab hidden space-y-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">📥 Booking Online Masuk</h2>
+              <p class="text-[11px] text-slate-500">Verifikasi bukti DP 50% sebelum masuk Sheet utama.</p>
+            </div>
+            <button type="button" onclick="muatPending()" class="px-3 py-1.5 bg-slate-100 text-slate-700 text-xs font-bold rounded-xl shrink-0">🔄</button>
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+            <button type="button" onclick="setPendingFilter('PENDING')" id="pf-PENDING" class="pf-btn px-3 py-1 rounded-full bg-slate-900 text-white shrink-0">⏳ Menunggu DP <span id="cntPf"></span></button>
+            <button type="button" onclick="setPendingFilter('DITERIMA')" id="pf-DITERIMA" class="pf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">✅ Diterima</button>
+            <button type="button" onclick="setPendingFilter('DITOLAK')" id="pf-DITOLAK" class="pf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">❌ Ditolak</button>
+            <button type="button" onclick="setPendingFilter('ALL')" id="pf-ALL" class="pf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0">Semua</button>
+          </div>
+        </div>
+        <div id="pendingList" class="space-y-2.5"></div>
+      </section>
+
+      <!-- TAB 5: SEMUA LINK ETERLUCK -->
+      <section id="tab-links" class="app-tab hidden space-y-4">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">🔗 Seluruh Link Eterluck</h2>
+            <p class="text-[11px] text-slate-500">Buka langsung di dalam aplikasi, di tab baru, atau salin link untuk dikirim.</p>
+          </div>
+          <button type="button" onclick="bukaModalTambahLink()" class="px-3 py-2 bg-slate-900 text-white text-xs font-bold rounded-xl shrink-0">+ Link</button>
+        </div>
+
+        <div id="linksContainer" class="space-y-4"></div>
+      </section>
+
+    </main>
+
+    <!-- BOTTOM NAVIGATION BAR (NATIVE PWA STYLE) -->
+    <nav class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-slate-200 z-30 safe-bottom shadow-[0_-4px_16px_rgba(15,23,42,0.06)]">
+      <div class="max-w-3xl mx-auto grid grid-cols-5 px-1 pt-1.5">
+        <button type="button" onclick="pindahTab('home')" id="bnav-home" class="bnav-btn flex flex-col items-center py-1 text-slate-900 font-bold">
+          <span class="text-lg leading-none">🏠</span>
+          <span class="text-[10px] mt-1">Beranda</span>
+        </button>
+        <button type="button" onclick="pindahTab('klien')" id="bnav-klien" class="bnav-btn flex flex-col items-center py-1 text-slate-400 font-medium">
+          <span class="text-lg leading-none">📅</span>
+          <span class="text-[10px] mt-1">Klien</span>
+        </button>
+        <button type="button" onclick="pindahTab('edit')" id="bnav-edit" class="bnav-btn flex flex-col items-center py-1 text-slate-400 font-medium">
+          <span class="text-lg leading-none">🎨</span>
+          <span class="text-[10px] mt-1">Edit</span>
+        </button>
+        <button type="button" onclick="pindahTab('booking')" id="bnav-booking" class="bnav-btn relative flex flex-col items-center py-1 text-slate-400 font-medium">
+          <span class="text-lg leading-none">📥</span>
+          <span class="text-[10px] mt-1">Booking</span>
+          <span id="bnavBookingBadge" class="hidden absolute top-0.5 right-3 min-w-[16px] h-4 px-1 bg-emerald-600 text-white text-[9px] font-bold rounded-full flex items-center justify-center">0</span>
+        </button>
+        <button type="button" onclick="pindahTab('links')" id="bnav-links" class="bnav-btn flex flex-col items-center py-1 text-slate-400 font-medium">
+          <span class="text-lg leading-none">🔗</span>
+          <span class="text-[10px] mt-1">Link</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- OVERLAY IN-APP VIEWER (BUKA /admin, /finance, /tim, DLL TANPA KELUAR PWA) -->
+  <div id="inAppModal" class="fixed inset-0 bg-slate-900 z-50 hidden flex-col">
+    <div class="bg-slate-900 text-white px-3 pb-2.5 safe-top flex items-center justify-between gap-2 border-b border-white/10">
+      <button type="button" onclick="tutupInApp()" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-bold shrink-0">← Kembali</button>
+      <span id="inAppTitle" class="text-xs font-bold truncate"></span>
+      <div class="flex gap-1.5 shrink-0">
+        <button type="button" onclick="reloadInApp()" class="px-2.5 py-1.5 bg-white/10 rounded-xl text-xs" title="Reload">🔄</button>
+        <a id="inAppExtBtn" href="#" target="_blank" class="px-2.5 py-1.5 bg-white/10 rounded-xl text-xs" title="Buka di Browser">↗</a>
+      </div>
+    </div>
+    <iframe id="inAppFrame" src="about:blank" class="flex-1 w-full bg-white border-0"></iframe>
+  </div>
+
+  <!-- MODAL TEMPLATE WA KLIEN -->
+  <div id="modalWa" onclick="if(event.target === this) tutupModal('modalWa')" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-5 space-y-3 max-h-[88vh] overflow-y-auto safe-bottom">
+      <div class="flex items-center justify-between">
+        <h2 id="waTitle" class="text-sm font-bold text-slate-900">💬 Kirim WA</h2>
+        <button type="button" onclick="tutupModal('modalWa')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+      </div>
+      <div id="waBody" class="space-y-2.5 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL LIST PILIHAN FOTO (+ FILTER LIGHTROOM & COPY RAW) -->
+  <div id="modalBackup" onclick="if(event.target === this) tutupModal('modalBackup')" class="fixed inset-0 bg-black/50 z-40 hidden items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl shadow-xl p-5 space-y-3 max-h-[88vh] overflow-y-auto safe-bottom text-xs">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 id="bfTitle" class="text-sm font-bold text-slate-900">📋 Pilihan Foto</h2>
+          <p id="bfSub" class="text-[11px] text-slate-500"></p>
+        </div>
+        <button type="button" onclick="tutupModal('modalBackup')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold">&times;</button>
+      </div>
+      <textarea id="bfText" rows="8" readonly class="w-full p-3 font-mono bg-slate-50 border border-slate-200 rounded-xl select-text"></textarea>
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-2">
+        <button type="button" onclick="salinFilterLightroom()" class="w-full py-2.5 bg-blue-600 text-white font-bold rounded-xl">📋 Salin Filter Lightroom</button>
+        <div class="flex gap-1.5">
+          <select id="bfCopyMode" class="px-2.5 py-2 border border-slate-300 rounded-xl bg-white text-[11px] font-semibold">
+            <option value="RAW">RAW Saja</option>
+            <option value="ALL">RAW + JPG</option>
+          </select>
+          <button type="button" onclick="salinScriptCopyRaw()" class="flex-1 py-2 bg-emerald-600 text-white font-bold rounded-xl">⚡ Salin Script Copy RAW</button>
+        </div>
+      </div>
+      <button type="button" onclick="salinTeks(document.getElementById('bfText').value, 'Daftar Nama File')" class="w-full py-2 bg-slate-100 text-slate-700 font-bold rounded-xl">📄 Salin List Asli</button>
+    </div>
+  </div>
+
+  <!-- MODAL INVOICE PDF -->
+  <div id="modalInvoice" onclick="if(event.target === this) tutupModal('modalInvoice')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 text-center space-y-4">
+      <h2 class="text-base font-bold text-slate-900">🧾 Invoice PDF</h2>
+      <div id="invBody" class="text-xs text-slate-600">Memproses...</div>
+      <div id="invActions" class="space-y-2 hidden">
+        <a id="invWa" href="#" target="_blank" class="block w-full py-2.5 bg-emerald-500 text-white text-xs font-bold rounded-xl">💬 Kirim WA (+ Link Invoice)</a>
+        <a id="invDl" href="#" target="_blank" class="block w-full py-2.5 bg-blue-600 text-white text-xs font-bold rounded-xl">⬇️ Unduh PDF</a>
+        <a id="invView" href="#" target="_blank" class="block w-full py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-xl">👁️ Lihat Dokumen</a>
+      </div>
+      <button type="button" onclick="tutupModal('modalInvoice')" class="w-full py-2 text-xs text-slate-500">Tutup</button>
+    </div>
+  </div>
+
+  <!-- MODAL TAMBAH LINK CUSTOM -->
+  <div id="modalTambahLink" onclick="if(event.target === this) tutupModal('modalTambahLink')" class="fixed inset-0 bg-black/50 z-40 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">➕ Tambah Link Custom</h2>
+        <button type="button" onclick="tutupModal('modalTambahLink')" class="text-slate-400 text-lg font-bold">&times;</button>
+      </div>
+      <p class="text-[11px] text-slate-500">Simpan tautan tambahan (misal Spreadsheet Eterluck, Folder Google Drive, atau Bot Telegram) agar bisa dibuka dari satu tempat.</p>
+      <div>
+        <label class="font-semibold text-slate-600">Nama / Label</label>
+        <input id="clTitle" type="text" placeholder="Contoh: Spreadsheet Eterluck" class="w-full mt-1 px-3 py-2 border rounded-xl">
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">URL Lengkap</label>
+        <input id="clUrl" type="url" placeholder="https://..." class="w-full mt-1 px-3 py-2 border rounded-xl">
+      </div>
+      <div>
+        <label class="font-semibold text-slate-600">Keterangan Singkat (Opsional)</label>
+        <input id="clDesc" type="text" placeholder="Database utama klien" class="w-full mt-1 px-3 py-2 border rounded-xl">
+      </div>
+      <button type="button" onclick="simpanLinkCustom()" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl">💾 Simpan Link</button>
+    </div>
+  </div>
+
+  <!-- MODAL PANDUAN INSTALL PWA -->
+  <div id="modalInstall" onclick="if(event.target === this) tutupModal('modalInstall')" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-xl p-5 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">📲 Pasang Eterluck App di HP</h2>
+        <button type="button" onclick="tutupModal('modalInstall')" class="text-slate-400 text-lg font-bold">&times;</button>
+      </div>
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+        <p class="font-bold text-slate-900">🍎 iPhone (Safari)</p>
+        <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+          <li>Buka <b>eterluck.web.id/app/</b> di <b>Safari</b>.</li>
+          <li>Ketuk tombol <b>Share (ikon kotak panah atas)</b> di bawah.</li>
+          <li>Pilih <b>Add to Home Screen</b> → ketuk <b>Add</b>.</li>
+        </ol>
+      </div>
+      <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+        <p class="font-bold text-slate-900">🤖 Android (Chrome)</p>
+        <ol class="list-decimal pl-4 space-y-1 text-slate-600">
+          <li>Buka <b>eterluck.web.id/app/</b> di <b>Chrome</b>.</li>
+          <li>Ketuk <b>titik tiga (⋮)</b> di kanan atas.</li>
+          <li>Pilih <b>Add to Home screen / Install app</b>.</li>
+        </ol>
+      </div>
+      <button type="button" onclick="tutupModal('modalInstall')" class="w-full py-2.5 bg-slate-900 text-white font-bold rounded-xl">Siap, Mengerti</button>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastBox" class="fixed top-16 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900 text-white text-xs font-semibold shadow-lg"></div>
+
+  <script>
+    // Injeksi Web App Manifest dinamis dengan URL absolut agar ikon & start_url valid di Android/Chrome
+    (function setupDynamicManifest() {
+      try {
+        var origin = window.location.origin || "https://eterluck.web.id";
+        var manifestObj = {
+          name: "Eterluck Command Center",
+          short_name: "Eterluck",
+          description: "Dashboard PWA Operasional & Pusat Link Eterluck",
+          start_url: origin + "/app/",
+          scope: origin + "/",
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: origin + "/favicon.png", sizes: "192x192", type: "image/png", purpose: "any" },
+            { src: origin + "/favicon.png", sizes: "512x512", type: "image/png", purpose: "any" }
+          ]
+        };
+        var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        var el = document.getElementById("pwaManifestLink");
+        if (el) el.setAttribute("href", URL.createObjectURL(blob));
+      } catch (e) {}
+    })();
+
+    // ==========================================
+    // KONFIGURASI DAFTAR SELURUH LINK ETERLUCK
+    // ==========================================
+    var ETERLUCK_LINKS = [
+      {
+        group: "⚙️ Operasional & Internal",
+        items: [
+          { icon: "🖥️", title: "Dashboard Admin Lengkap", desc: "Input/Edit klien, Analitik, Pricelist, Kuota FG, Akses Drive & Follow-up", url: "https://eterluck.web.id/admin/", badge: "Admin", inApp: true },
+          { icon: "💰", title: "Eterluck Finance", desc: "Pembukuan pemasukan, pengeluaran, rekap omzet kotor & bersih", url: "https://eterluck.web.id/finance", badge: "Keuangan", inApp: true },
+          { icon: "📷", title: "Portal Jadwal Tim FG", desc: "Jadwal harian fotografer, konfirmasi WA klien & tombol selesai upload", url: "https://eterluck.web.id/tim/", badge: "Tim FG", inApp: true },
+          { icon: "📱", title: "Eterluck PWA Command Center", desc: "Tampilan aplikasi mobile fullscreen ini (tambahkan ke Home Screen)", url: "https://eterluck.web.id/app/", badge: "PWA", inApp: false }
+        ]
+      },
+      {
+        group: "🌐 Halaman Publik & Klien",
+        items: [
+          { icon: "✨", title: "Website Utama & Portofolio", desc: "Portofolio album wisuda/studio & cek slot kosong real-time", url: "https://eterluck.web.id/", badge: "Publik", inApp: true },
+          { icon: "📝", title: "Form Booking Online (DP 50%)", desc: "Klien pilih paket, cek slot kosong & scan QRIS DP 50% mandiri", url: "https://eterluck.web.id/booking/", badge: "Booking", inApp: true },
+          { icon: "🖼️", title: "Galeri Pilih Foto Edit", desc: "Pemilihan foto edit online oleh klien (bisa buka manual dengan link Drive)", url: "https://eterluck.web.id/galeri/", badge: "Klien", inApp: true },
+          { icon: "🔎", title: "Halaman Tracking Status Klien", desc: "Timeline progres 6 langkah, sisa masa aktif link & tombol galeri/Drive", url: "https://eterluck.web.id/status/", badge: "Tracking", inApp: true },
+          { icon: "💳", title: "Gambar QRIS Pembayaran", desc: "File gambar QRIS resmi Eterluck (siap kirim atau unduh)", url: "https://eterluck.web.id/qris.jpg", badge: "QRIS", inApp: true }
+        ]
+      },
+      {
+        group: "📣 Sosial Media & Kontak",
+        items: [
+          { icon: "🎓", title: "Instagram @eterluck.graduation", desc: "Akun resmi dokumentasi wisuda Eterluck", url: "https://instagram.com/eterluck.graduation", badge: "IG", inApp: false },
+          { icon: "🏛️", title: "Instagram @eterluck.studio", desc: "Akun resmi sesi studio Eterluck", url: "https://instagram.com/eterluck.studio", badge: "IG", inApp: false },
+          { icon: "💬", title: "WhatsApp Admin Eterluck", desc: "Tautan langsung chat WA 0882-2674-5440", url: "https://api.whatsapp.com/send?phone=6288226745440", badge: "WA", inApp: false }
+        ]
+      }
+    ];
+
+    var CUSTOM_LINKS_KEY = "eterluck_pwa_custom_links_v1";
+    var PIN_STORAGE_KEY = "eterluck_pwa_pin";
+    var GOOGLE_REVIEW_LINK = "https://www.google.com/maps/search/?api=1&query=Eterluck+Graduation";
+
+    var activePin = localStorage.getItem(PIN_STORAGE_KEY) || sessionStorage.getItem("eterluck_pin") || "";
+    var userRole = "", allData = [], pendingBookings = [];
+    var isoToday = "", isoBesok = "";
+    var klienTab = "ALL", klienMode = "ALL";
+    var editFilter = "AKTIF", pendingFilter = "PENDING";
+    var namaBulanFull = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+      });
+    }
+
+    function formatRp(n) {
+      var num = parseInt(n, 10) || 0;
+      return (num < 0 ? "-Rp " : "Rp ") + Math.abs(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function showToast(msg) {
+      var el = document.getElementById("toastBox");
+      el.innerText = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(function() { el.classList.add("hidden"); }, 2300);
+    }
+
+    function bukaModal(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove("hidden");
+      el.classList.add("flex");
+    }
+
+    function tutupModal(id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("hidden");
+      el.classList.remove("flex");
+    }
+
+    function bukaPanduanInstall() { bukaModal("modalInstall"); }
+
+    function salinTeks(teks, label) {
+      var done = function() { showToast("✅ " + (label || "Teks") + " disalin!"); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(teks).then(done).catch(function() { fallbackCopy(teks, done); });
+      } else {
+        fallbackCopy(teks, done);
+      }
+    }
+
+    function fallbackCopy(teks, cb) {
+      var ta = document.createElement("textarea");
+      ta.value = teks;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      if (cb) cb();
+    }
+
+    function hitungBatas30Hari(tglIso) {
+      if (!tglIso) return "-";
+      var p = tglIso.split("-"), d = new Date(p[0], p[1] - 1, p[2]);
+      d.setDate(d.getDate() + 30);
+      return d.getDate() + " " + namaBulanFull[d.getMonth()] + " " + d.getFullYear();
+    }
+
+    // ==========================================
+    // IN-APP VIEWER (BUKA HALAMAN LAIN DALAM PWA)
+    // ==========================================
+    function bukaInAppUrl(url, title) {
+      document.getElementById("inAppTitle").innerText = title || url;
+      document.getElementById("inAppExtBtn").href = url;
+      document.getElementById("inAppFrame").src = url;
+      var m = document.getElementById("inAppModal");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function reloadInApp() {
+      var f = document.getElementById("inAppFrame");
+      if (f && f.src) f.src = f.src;
+    }
+
+    function tutupInApp() {
+      var m = document.getElementById("inAppModal");
+      m.classList.add("hidden");
+      m.classList.remove("flex");
+      document.getElementById("inAppFrame").src = "about:blank";
+    }
+
+    // ==========================================
+    // LOGIN & MUAT DATA
+    // ==========================================
+    function handleLogin(e) {
+      e.preventDefault();
+      activePin = document.getElementById("pinInput").value.trim();
+      var btn = document.getElementById("btnLogin");
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      document.getElementById("loginError").classList.add("hidden");
+      muatSemuaData();
+    }
+
+    function muatSemuaData() {
+      var btn = document.getElementById("btnLogin");
+      var topBtn = document.getElementById("btnRefreshTop");
+      if (topBtn) topBtn.innerText = "⏳";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "Masuk Aplikasi";
+          if (topBtn) topBtn.innerText = "🔄";
+
+          if (!res || !res.ok) {
+            localStorage.removeItem(PIN_STORAGE_KEY);
+            sessionStorage.removeItem("eterluck_pin");
+            document.getElementById("loginError").innerText = (res && res.error) || "PIN salah.";
+            document.getElementById("loginError").classList.remove("hidden");
+            return;
+          }
+
+          sessionStorage.setItem("eterluck_pin", activePin);
+          if (document.getElementById("rememberPinChk").checked) {
+            localStorage.setItem(PIN_STORAGE_KEY, activePin);
+          }
+
+          userRole = res.role;
+          allData = res.data || [];
+          isoToday = res.isoToday;
+          isoBesok = res.isoBesok;
+
+          document.getElementById("loginScreen").classList.add("hidden");
+          document.getElementById("appScreen").classList.remove("hidden");
+          document.getElementById("roleBadge").innerText = userRole;
+          document.getElementById("headerSub").innerText = "Sync " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) + " WIB • " + allData.length + " klien";
+
+          document.querySelectorAll(".owner-only").forEach(function(el) {
+            if (userRole === "owner") el.classList.remove("hidden");
+            else el.classList.add("hidden");
+          });
+
+          var fastCnt = allData.filter(function(k) { return !k.isEditSelesai && k.isFastTrack; }).length;
+          document.getElementById("stHariIni").innerText = res.stats.hariIni;
+          document.getElementById("stBesok").innerText = res.stats.besok;
+          document.getElementById("stPending").innerText = parseInt(res.pendingCount, 10) || 0;
+          document.getElementById("stAntrean").innerText = res.stats.antreanEdit;
+          document.getElementById("stFastCount").innerText = fastCnt > 0 ? "(⚡" + fastCnt + ")" : "";
+          document.getElementById("stPiutang").innerText = formatRp(res.stats.totalPiutang);
+          document.getElementById("stJmlPiutang").innerText = res.stats.jmlPiutang + " klien";
+          document.getElementById("stFeeFg").innerText = formatRp(res.stats.totalFeeBelum);
+
+          updateBookingBadge(parseInt(res.pendingCount, 10) || 0);
+          renderHomeAgenda();
+          renderKlien();
+          renderEdit();
+          renderLinks();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "Masuk Aplikasi";
+          if (topBtn) topBtn.innerText = "🔄";
+          document.getElementById("loginError").innerText = "❌ Error koneksi: " + (err && err.message ? err.message : err);
+          document.getElementById("loginError").classList.remove("hidden");
+        })
+        .getWebAppData(activePin);
+    }
+
+    function updateBookingBadge(cnt) {
+      var b = document.getElementById("bnavBookingBadge");
+      if (!b) return;
+      b.innerText = cnt;
+      if (cnt > 0) b.classList.remove("hidden");
+      else b.classList.add("hidden");
+    }
+
+    function pindahTab(tabId) {
+      document.querySelectorAll(".app-tab").forEach(function(s) { s.classList.add("hidden"); });
+      var target = document.getElementById("tab-" + tabId);
+      if (target) target.classList.remove("hidden");
+
+      document.querySelectorAll(".bnav-btn").forEach(function(b) {
+        b.className = "bnav-btn relative flex flex-col items-center py-1 text-slate-400 font-medium";
+      });
+      var act = document.getElementById("bnav-" + tabId);
+      if (act) act.className = "bnav-btn relative flex flex-col items-center py-1 text-slate-900 font-bold";
+
+      if (tabId === "booking") muatPending();
+      if (tabId === "links") renderLinks();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function loncatKeKlien(mode) {
+      pindahTab("klien");
+      setKlienTab("ALL");
+      setKlienMode(mode);
+    }
+
+    function logout() {
+      if (!confirm("Keluar dari Eterluck App?")) return;
+      localStorage.removeItem(PIN_STORAGE_KEY);
+      sessionStorage.removeItem("eterluck_pin");
+      activePin = "";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("appScreen").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+    }
+
+    // ==========================================
+    // BERANDA: AGENDA HARI INI & BESOK
+    // ==========================================
+    function renderHomeAgenda() {
+      var list = allData.filter(function(k) { return k.tglIso === isoToday || k.tglIso === isoBesok; });
+      list.sort(function(a, b) {
+        if (a.tglIso !== b.tglIso) return a.tglIso.localeCompare(b.tglIso);
+        return String(a.jam || "").localeCompare(String(b.jam || ""));
+      });
+
+      var cont = document.getElementById("homeAgendaList");
+      if (list.length === 0) {
+        cont.innerHTML = '<p class="text-slate-400 text-center py-6">Tidak ada sesi pemotretan hari ini &amp; besok 🙌</p>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(k) {
+        var idx = allData.indexOf(k);
+        var isToday = k.tglIso === isoToday;
+        var dayBadge = isToday
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-slate-900 text-white rounded-full">HARI INI</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-blue-100 text-blue-700 rounded-full">BESOK</span>';
+        var bayarBadge = k.isLunas
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">Lunas</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">Sisa ' + formatRp(k.sisa) + '</span>';
+
+        return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div class="flex items-center gap-1.5 min-w-0">' + dayBadge + '<b class="text-slate-900 truncate">' + esc(k.nama) + '</b></div>' +
+            bayarBadge +
+          '</div>' +
+          '<p class="text-slate-600">⏰ <b>' + esc(k.jam) + '</b> • 📍 ' + esc(k.kampus) + ' • 📷 <b>' + esc(k.fg) + '</b></p>' +
+          (k.noPostSosmed ? '<p class="text-[10px] font-bold text-red-600">🚫 Jangan Post Sosmed</p>' : '') +
+          (k.catatan ? '<p class="text-[10px] text-amber-800 bg-amber-50 px-2 py-1 rounded">📝 ' + esc(k.catatan) + '</p>' : '') +
+          '<div class="flex flex-wrap gap-1.5 pt-1">' +
+            '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1 bg-emerald-600 text-white rounded-lg font-bold text-[11px]">💬 WA</button>' +
+            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1 bg-blue-50 text-blue-700 rounded-lg font-bold text-[11px]">📁 Drive</a>' : '') +
+            (!k.isLunas ? '<button type="button" onclick="aksiCepat(' + idx + ', \'lunas\')" class="px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-lg font-bold text-[11px]">✅ Lunas</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function kirimBriefingSekarang() {
+      if (!confirm("Kirim Morning Briefing hari ini ke Telegram sekarang?")) return;
+      var btn = document.getElementById("btnBriefingHome");
+      btn.disabled = true;
+      btn.innerText = "⏳ Mengirim...";
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.innerText = "☀️ Briefing TG";
+          showToast(res && res.ok ? "✅ Briefing terkirim ke Telegram!" : "❌ " + ((res && res.error) || "Gagal"));
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.innerText = "☀️ Briefing TG";
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webKirimBriefingSekarang(activePin);
+    }
+
+    // ==========================================
+    // TAB KLIEN
+    // ==========================================
+    function setKlienTab(t) {
+      klienTab = t;
+      document.querySelectorAll(".kt-btn").forEach(function(b) {
+        b.className = "kt-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0";
+      });
+      var act = document.getElementById("kt-" + t);
+      if (act) act.className = "kt-btn px-3 py-1 rounded-full bg-slate-900 text-white shrink-0";
+      renderKlien();
+    }
+
+    function setKlienMode(m) {
+      klienMode = m;
+      document.querySelectorAll(".km-btn").forEach(function(b) {
+        b.className = "km-btn px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 shrink-0";
+      });
+      var act = document.getElementById("km-" + m);
+      if (act) act.className = "km-btn px-2.5 py-1 rounded-lg bg-blue-600 text-white shrink-0";
+      renderKlien();
+    }
+
+    function resetKlienFilter() {
+      document.getElementById("searchKlien").value = "";
+      document.getElementById("dateKlien").value = "";
+      setKlienTab("ALL");
+      setKlienMode("ALL");
+    }
+
+    function renderKlien() {
+      var q = document.getElementById("searchKlien").value.toLowerCase().trim();
+      var tglPick = document.getElementById("dateKlien").value;
+
+      var list = allData.filter(function(k) {
+        if (klienTab !== "ALL" && k.tab !== klienTab) return false;
+        if (klienMode === "HARI_INI" && k.tglIso !== isoToday) return false;
+        if (klienMode === "BESOK" && k.tglIso !== isoBesok) return false;
+        if (klienMode === "PIUTANG" && (k.isLunas || k.sisa <= 0)) return false;
+        if (klienMode === "EDIT" && k.isEditSelesai) return false;
+        if (klienMode === "FAST" && !k.isFastTrack) return false;
+        if (klienMode === "NO_POST" && !k.noPostSosmed) return false;
+        if (tglPick && k.tglIso !== tglPick) return false;
+        var hay = ((k.nama || "") + " " + (k.kampus || "") + " " + (k.fg || "") + " " + (k.paket || "") + " " + (k.catatan || "")).toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("klienCountInfo").innerText = "Menampilkan " + Math.min(list.length, 50) + " dari " + list.length + " klien cocok";
+      var cont = document.getElementById("klienList");
+      if (list.length === 0) {
+        cont.innerHTML = '<div class="bg-white p-8 rounded-2xl border text-center text-xs text-slate-400">Tidak ada klien cocok.</div>';
+        return;
+      }
+
+      cont.innerHTML = list.slice(0, 50).map(function(k) {
+        var idx = allData.indexOf(k);
+        var linkGaleri = "https://eterluck.web.id/galeri/?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+        var linkStatus = "https://eterluck.web.id/status/?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+        var badgeBayar = k.isLunas
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full shrink-0">Lunas</span>'
+          : '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full shrink-0">Sisa ' + formatRp(k.sisa) + '</span>';
+
+        return '<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-900 text-white rounded mr-1">' + esc(k.tab) + '</span>' +
+              '<b class="text-sm text-slate-900">' + esc(k.nama) + '</b>' +
+            '</div>' +
+            badgeBayar +
+          '</div>' +
+          '<div class="text-slate-600 space-y-0.5">' +
+            '<p>📅 <b>' + esc(k.tglTampil) + '</b> • ⏰ ' + esc(k.jam) + ' • 📷 <b>' + esc(k.fg) + '</b></p>' +
+            '<p>📍 ' + esc(k.kampus) + (k.lokasi && k.lokasi !== '-' ? ' (' + esc(k.lokasi) + ')' : '') + '</p>' +
+            '<p>📦 ' + esc(k.paket) + (k.addOn ? ' + ' + esc(k.addOn) : '') + '</p>' +
+          '</div>' +
+          '<div class="flex flex-wrap gap-1">' +
+            (k.isFastTrack ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-rose-600 text-white rounded-full">⚡ Fast Track</span>' : '') +
+            (k.noPostSosmed ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">🚫 Jangan Post</span>' : '') +
+            '<span class="px-2 py-0.5 text-[10px] rounded-full ' + (k.isEditSelesai ? 'bg-slate-100 text-slate-600' : 'bg-amber-100 text-amber-800') + '">' + esc(k.statusEdit) + '</span>' +
+          '</div>' +
+          (k.catatan ? '<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5"><b>📝 Catatan:</b> ' + esc(k.catatan) + '</p>' : '') +
+          '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">' +
+            '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">💬 WA</button>' +
+            '<button type="button" onclick="buatInvoice(' + idx + ')" class="px-2.5 py-1.5 bg-indigo-50 text-indigo-700 font-bold rounded-lg text-[11px]">🧾 Invoice</button>' +
+            '<button type="button" onclick="salinTeks(\'' + esc(linkStatus) + '\', \'Link Status\')" class="px-2.5 py-1.5 bg-sky-50 text-sky-700 font-bold rounded-lg text-[11px]">🔎 Status</button>' +
+            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg text-[11px]">📁 Drive</a>' : '') +
+            (k.linkFolder ? '<button type="button" onclick="salinTeks(\'' + esc(linkGaleri) + '\', \'Link Galeri\')" class="px-2.5 py-1.5 bg-teal-50 text-teal-700 font-bold rounded-lg text-[11px]">🖼️ Galeri</button>' : '') +
+            (k.listFotoBackup ? '<button type="button" onclick="bukaBackup(' + idx + ')" class="px-2.5 py-1.5 bg-purple-50 text-purple-700 font-bold rounded-lg text-[11px]">📋 List (' + k.jmlFotoBackup + ')</button>' : '') +
+            (!k.isLunas ? '<button type="button" onclick="aksiCepat(' + idx + ', \'lunas\')" class="px-2.5 py-1.5 bg-emerald-50 text-emerald-700 font-bold rounded-lg text-[11px]">✅ Lunas</button>' : '') +
+            (!k.isEditSelesai ? '<button type="button" onclick="aksiCepat(' + idx + ', \'edit_selesai\')" class="px-2.5 py-1.5 bg-amber-50 text-amber-800 font-bold rounded-lg text-[11px]">🎨 Selesai</button>' : '') +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function aksiCepat(idx, aksi) {
+      var k = allData[idx];
+      if (!k) return;
+      if (!confirm(aksi === "lunas" ? ("Tandai " + k.nama + " LUNAS?") : ("Tandai edit " + k.nama + " SELESAI?"))) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (res && res.ok) {
+            showToast("✅ " + res.msg);
+            muatSemuaData();
+          } else {
+            alert("❌ " + ((res && res.error) || "Gagal memperbarui."));
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webUpdateStatus(activePin, k.tab, k.row, aksi);
+    }
+
+    // ==========================================
+    // TAB ANTREAN EDIT (+ FAST TRACK & LIGHTROOM/RAW)
+    // ==========================================
+    function setEditFilter(f) {
+      editFilter = f;
+      document.querySelectorAll(".ef-btn").forEach(function(b) {
+        b.className = (b.id === "ef-FAST_TRACK")
+          ? "ef-btn px-3 py-1.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 shrink-0"
+          : "ef-btn px-3 py-1.5 rounded-full bg-slate-100 text-slate-600 shrink-0";
+      });
+      var act = document.getElementById("ef-" + f);
+      if (act) {
+        act.className = (f === "FAST_TRACK")
+          ? "ef-btn px-3 py-1.5 rounded-full bg-rose-600 text-white border border-rose-600 shrink-0"
+          : "ef-btn px-3 py-1.5 rounded-full bg-slate-900 text-white shrink-0";
+      }
+      renderEdit();
+    }
+
+    function renderEdit() {
+      var cFast = allData.filter(function(k) { return !k.isEditSelesai && k.isFastTrack; }).length;
+      var cSiap = allData.filter(function(k) { return !k.isEditSelesai && !k.isFastTrack && !!k.tglListIso; }).length;
+      document.getElementById("cntFast").innerText = cFast > 0 ? "(" + cFast + ")" : "";
+      document.getElementById("cntSiap").innerText = cSiap > 0 ? "(" + cSiap + ")" : "";
+
+      var list = allData.filter(function(k) {
+        if (editFilter === "SELESAI") return k.isEditSelesai;
+        if (k.isEditSelesai) return false;
+        if (editFilter === "FAST_TRACK") return !!k.isFastTrack;
+        if (editFilter === "AKTIF") return !k.isFastTrack && !!k.tglListIso;
+        if (editFilter === "MEPET") {
+          if (!k.tglListIso) return false;
+          if (k.isFastTrack) return k.sisaJamEdit !== null ? k.sisaJamEdit <= 24 : (k.sisaHariEdit !== null && k.sisaHariEdit <= 1);
+          return k.sisaHariEdit !== null && k.sisaHariEdit <= 3;
+        }
+        if (editFilter === "BELUM_PILIH") return !k.tglListIso;
+        return true;
+      });
+
+      list.sort(function(a, b) {
+        if (a.deadlineIso && b.deadlineIso && a.deadlineIso !== b.deadlineIso) return a.deadlineIso.localeCompare(b.deadlineIso);
+        if (a.deadlineIso) return -1;
+        if (b.deadlineIso) return 1;
+        return (a.tglIso || "").localeCompare(b.tglIso || "");
+      });
+
+      var cont = document.getElementById("editList");
+      if (list.length === 0) {
+        cont.innerHTML = '<div class="bg-white p-8 rounded-2xl border text-center text-xs text-slate-400">Tidak ada antrean edit di kategori ini 🎉</div>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(k) {
+        var idx = allData.indexOf(k);
+        var dlTxt = "Belum Pilih Foto", dlCls = "bg-slate-100 text-slate-500";
+        if (k.isEditSelesai) { dlTxt = "✅ Selesai"; dlCls = "bg-emerald-100 text-emerald-700"; }
+        else if (k.isFastTrack && k.sisaJamEdit !== null) {
+          dlTxt = k.sisaJamEdit < 0 ? ("⚠️ Telat " + Math.abs(k.sisaJamEdit) + " jam") : ("⚡ Sisa " + k.sisaJamEdit + " jam");
+          dlCls = k.sisaJamEdit <= 6 ? "bg-rose-600 text-white" : "bg-rose-100 text-rose-800";
+        } else if (k.sisaHariEdit !== null) {
+          if (k.sisaHariEdit < 0) { dlTxt = "⚠️ Telat " + Math.abs(k.sisaHariEdit) + " hr"; dlCls = "bg-red-100 text-red-700"; }
+          else if (k.sisaHariEdit === 0) { dlTxt = "🔥 Hari Ini"; dlCls = "bg-red-600 text-white"; }
+          else if (k.sisaHariEdit <= 3) { dlTxt = "⏳ H-" + k.sisaHariEdit + " (" + k.deadlineTampil + ")"; dlCls = "bg-amber-100 text-amber-800"; }
+          else { dlTxt = "📅 H-" + k.sisaHariEdit + " (" + k.deadlineTampil + ")"; dlCls = "bg-blue-50 text-blue-700"; }
+        }
+
+        return '<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div>' +
+              '<b class="text-sm text-slate-900">' + esc(k.nama) + '</b> ' +
+              '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-800 text-white rounded">' + esc(k.tab) + '</span> ' +
+              (k.isFastTrack ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-rose-600 text-white rounded">⚡ 24J</span> ' : '') +
+              (k.noPostSosmed ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-red-600 text-white rounded">🚫 NO POST</span>' : '') +
+            '</div>' +
+            '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full shrink-0 ' + dlCls + '">' + esc(dlTxt) + '</span>' +
+          '</div>' +
+          '<p class="text-[11px] text-slate-500">' + (k.tglListTampil ? 'Pilih: <b>' + esc(k.tglListTampil) + '</b> • ' : '') + 'Foto: ' + esc(k.tglTampil) + ' • ' + esc(k.paket) + '</p>' +
+          (k.catatan ? '<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">📝 ' + esc(k.catatan) + '</p>' : '') +
+          '<div class="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-100">' +
+            (!k.isEditSelesai ? '<button type="button" onclick="aksiCepat(' + idx + ', \'edit_selesai\')" class="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">✓ Tandai Selesai</button>' : '') +
+            (k.listFotoBackup ? '<button type="button" onclick="bukaBackup(' + idx + ')" class="px-2.5 py-1.5 bg-purple-50 text-purple-700 font-bold rounded-lg text-[11px]">📋 List &amp; LR (' + k.jmlFotoBackup + ')</button>' : '') +
+            (k.linkFolder ? '<a href="' + esc(k.linkFolder) + '" target="_blank" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg text-[11px]">📁 Drive</a>' : '') +
+            '<button type="button" onclick="bukaModalWa(' + idx + ')" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 font-bold rounded-lg text-[11px]">💬 WA</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    // ==========================================
+    // TAB BOOKING ONLINE PENDING
+    // ==========================================
+    function muatPending() {
+      var cont = document.getElementById("pendingList");
+      cont.innerHTML = '<div class="bg-white p-6 rounded-2xl border text-center text-xs text-slate-400">⏳ Memuat booking masuk...</div>';
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            cont.innerHTML = '<div class="bg-white p-6 rounded-2xl border text-center text-xs text-red-600">❌ ' + esc((res && res.error) || "Gagal memuat.") + '</div>';
+            return;
+          }
+          pendingBookings = res.data || [];
+          renderPending();
+        })
+        .withFailureHandler(function(err) {
+          cont.innerHTML = '<div class="bg-white p-6 rounded-2xl border text-center text-xs text-red-600">❌ Error: ' + esc(err && err.message ? err.message : err) + '</div>';
+        })
+        .webGetPendingBookings(activePin);
+    }
+
+    function setPendingFilter(f) {
+      pendingFilter = f;
+      document.querySelectorAll(".pf-btn").forEach(function(b) {
+        b.className = "pf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0";
+      });
+      var act = document.getElementById("pf-" + f);
+      if (act) act.className = "pf-btn px-3 py-1 rounded-full bg-slate-900 text-white shrink-0";
+      renderPending();
+    }
+
+    function renderPending() {
+      var cPending = pendingBookings.filter(function(b) { return b.status === "PENDING"; }).length;
+      document.getElementById("cntPf").innerText = cPending > 0 ? "(" + cPending + ")" : "";
+      document.getElementById("stPending").innerText = cPending;
+      updateBookingBadge(cPending);
+
+      var list = pendingBookings.filter(function(b) {
+        return pendingFilter === "ALL" ? true : b.status === pendingFilter;
+      });
+
+      var cont = document.getElementById("pendingList");
+      if (list.length === 0) {
+        cont.innerHTML = '<div class="bg-white p-8 rounded-2xl border text-center text-xs text-slate-400">Tidak ada booking di kategori ini 🎉</div>';
+        return;
+      }
+
+      cont.innerHTML = list.map(function(b) {
+        var idx = pendingBookings.indexOf(b);
+        var stBadge = b.status === "PENDING"
+          ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-800 rounded-full">⏳ Pending</span>'
+          : (b.status === "DITERIMA"
+              ? '<span class="px-2 py-0.5 text-[10px] font-bold bg-emerald-100 text-emerald-700 rounded-full">✅ Diterima</span>'
+              : '<span class="px-2 py-0.5 text-[10px] font-bold bg-red-100 text-red-700 rounded-full">❌ Ditolak</span>');
+
+        var waUrl = b.cleanWa
+          ? ("https://api.whatsapp.com/send?phone=" + b.cleanWa + "&text=" + encodeURIComponent(
+              "Halo Kak " + b.nama + "! 👋 Kami sudah menerima form booking *" + b.kode + "* (" + b.tglTampil + " • " + b.jam + " WIB). Silakan kirim bukti DP 50% (*" + formatRp(b.nominalDp) + "*) untuk mengunci jadwal ya kak 🙏"
+            ))
+          : "";
+
+        return '<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2 text-xs">' +
+          '<div class="flex items-start justify-between gap-2">' +
+            '<div><span class="px-1.5 py-0.5 text-[10px] font-mono font-bold bg-slate-900 text-white rounded mr-1">' + esc(b.kode) + '</span>' +
+            '<b class="text-sm text-slate-900">' + esc(b.nama) + '</b></div>' +
+            stBadge +
+          '</div>' +
+          '<div class="text-slate-600 space-y-0.5">' +
+            '<p>📅 <b>' + esc(b.tglTampil) + '</b> • ⏰ <b>' + esc(b.jam) + '</b> (' + esc(b.tipeSesi) + ')</p>' +
+            '<p>📍 ' + esc(b.kampus) + (b.lokasi && b.lokasi !== '-' ? ' (' + esc(b.lokasi) + ')' : '') + '</p>' +
+            '<p>📦 <b>' + esc(b.paket) + '</b>' + (b.addOn ? ' + ' + esc(b.addOn) : '') + '</p>' +
+            '<p>💰 Total: <b>' + formatRp(b.totalHarga) + '</b> • DP 50%: <b class="text-emerald-700">' + formatRp(b.nominalDp) + '</b></p>' +
+          '</div>' +
+          (b.noPostSosmed ? '<span class="inline-block px-2 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">🚫 Jangan Post</span>' : '') +
+          (b.catatan ? '<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1">📝 ' + esc(b.catatan) + '</p>' : '') +
+          (b.status === "PENDING"
+            ? '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">' +
+                '<button type="button" onclick="terimaPendingCepat(' + idx + ', false)" class="px-3 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-[11px]">✅ Terima (DP 50%)</button>' +
+                '<button type="button" onclick="terimaPendingCepat(' + idx + ', true)" class="px-3 py-1.5 bg-slate-900 text-white font-bold rounded-lg text-[11px]">✅ Terima (Lunas)</button>' +
+                (waUrl ? '<a href="' + waUrl + '" target="_blank" class="px-2.5 py-1.5 bg-blue-50 text-blue-700 font-bold rounded-lg text-[11px]">💬 WA</a>' : '') +
+                '<button type="button" onclick="tolakPendingCepat(' + idx + ')" class="px-2.5 py-1.5 bg-red-50 text-red-700 font-bold rounded-lg text-[11px]">❌ Tolak</button>' +
+              '</div>'
+            : (b.infoProses ? '<p class="text-[10px] text-slate-400 pt-1 border-t border-slate-100">ℹ️ ' + esc(b.infoProses) + '</p>' : '')
+          ) +
+        '</div>';
+      }).join("");
+    }
+
+    function terimaPendingCepat(idx, isLunas, forceOverride) {
+      var b = pendingBookings[idx];
+      if (!b) return;
+      var nominal = isLunas ? b.totalHarga : b.nominalDp;
+      if (!forceOverride && !confirm("Terima booking " + b.kode + " (" + b.nama + ") dengan pembayaran " + (isLunas ? "LUNAS " : "DP 50% ") + formatRp(nominal) + "?\n\nData akan otomatis masuk Sheet utama, Google Calendar & Google Drive.")) return;
+
+      showToast("⏳ Memproses booking...");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            if (res && res.slotPenuh) {
+              if (confirm("⚠️ " + res.error)) terimaPendingCepat(idx, isLunas, true);
+              return;
+            }
+            alert("❌ " + ((res && res.error) || "Gagal menerima booking."));
+            return;
+          }
+          muatPending();
+          muatSemuaData();
+          if (res.linkWa && confirm("✅ " + res.msg + "\n\nKirim WA konfirmasi + Link Status ke " + b.nama + " sekarang?")) {
+            window.open(res.linkWa, "_blank");
+          } else {
+            showToast("✅ Booking berhasil diterima!");
+          }
+        })
+        .withFailureHandler(function(err) {
+          alert("❌ Error: " + (err && err.message ? err.message : err));
+        })
+        .webProsesPendingBooking(activePin, b.row, "terima", { dibayar: nominal, force: !!forceOverride });
+    }
+
+    function tolakPendingCepat(idx) {
+      var b = pendingBookings[idx];
+      if (!b) return;
+      if (!confirm("Tolak / arsipkan booking " + b.kode + " (" + b.nama + ")?")) return;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          showToast(res && res.ok ? "✅ Booking ditolak" : "❌ Gagal");
+          if (res && res.ok) muatPending();
+        })
+        .webProsesPendingBooking(activePin, b.row, "tolak", {});
+    }
+
+    // ==========================================
+    // TAB SEMUA LINK ETERLUCK (+ LINK CUSTOM LOKAL)
+    // ==========================================
+    function getCustomLinks() {
+      try {
+        var raw = localStorage.getItem(CUSTOM_LINKS_KEY);
+        var arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function renderLinks() {
+      var cont = document.getElementById("linksContainer");
+      var customList = getCustomLinks();
+      var groups = ETERLUCK_LINKS.slice();
+
+      groups.push({
+        group: "⭐ Link Tambahan Saya (Tersimpan di Perangkat)",
+        isCustomGroup: true,
+        items: customList
+      });
+
+      var html = "";
+      groups.forEach(function(g) {
+        html += '<div class="space-y-2">' +
+          '<h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 px-1">' + esc(g.group) + '</h3>';
+
+        if (!g.items.length) {
+          html += '<div class="bg-white p-4 rounded-2xl border border-dashed border-slate-300 text-center text-xs text-slate-400">' +
+            'Belum ada link tambahan. Ketuk <b>+ Link</b> di atas untuk menyimpan link Spreadsheet, Folder Drive, atau Bot Telegram.' +
+          '</div>';
+        } else {
+          html += '<div class="space-y-2">';
+          g.items.forEach(function(it, cIdx) {
+            var safeUrl = esc(it.url);
+            var safeTitle = esc(it.title);
+            var canInApp = it.inApp || (it.url && it.url.indexOf("eterluck.web.id") !== -1);
+
+            html += '<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">' +
+              '<div class="flex items-start gap-3">' +
+                '<div class="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center text-lg shrink-0">' + esc(it.icon || "🔗") + '</div>' +
+                '<div class="flex-1 min-w-0">' +
+                  '<div class="flex items-center gap-1.5">' +
+                    '<b class="text-sm text-slate-900 truncate">' + safeTitle + '</b>' +
+                    (it.badge ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-slate-100 text-slate-600 rounded shrink-0">' + esc(it.badge) + '</span>' : '') +
+                  '</div>' +
+                  '<p class="text-[11px] text-slate-500 leading-snug mt-0.5">' + esc(it.desc || "") + '</p>' +
+                  '<p class="text-[10px] font-mono text-blue-600 truncate mt-0.5">' + safeUrl + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100 text-[11px] font-bold">' +
+                (canInApp
+                  ? '<button type="button" onclick="bukaInAppUrl(\'' + safeUrl + '\', \'' + safeTitle.replace(/'/g, "\\'") + '\')" class="flex-1 py-2 px-3 bg-slate-900 text-white rounded-xl">📱 Buka di App</button>'
+                  : '') +
+                '<a href="' + safeUrl + '" target="_blank" class="' + (canInApp ? 'py-2 px-3 bg-slate-100 text-slate-700' : 'flex-1 text-center py-2 px-3 bg-slate-900 text-white') + ' rounded-xl">↗ Tab Baru</a>' +
+                '<button type="button" onclick="salinTeks(\'' + safeUrl + '\', \'' + safeTitle.replace(/'/g, "\\'") + '\')" class="py-2 px-3 bg-emerald-50 text-emerald-700 rounded-xl">📋 Salin</button>' +
+                (g.isCustomGroup ? '<button type="button" onclick="hapusLinkCustom(' + cIdx + ')" class="py-2 px-2.5 bg-red-50 text-red-600 rounded-xl">🗑️</button>' : '') +
+              '</div>' +
+            '</div>';
+          });
+          html += '</div>';
+        }
+        html += '</div>';
+      });
+
+      cont.innerHTML = html;
+    }
+
+    function bukaModalTambahLink() {
+      document.getElementById("clTitle").value = "";
+      document.getElementById("clUrl").value = "";
+      document.getElementById("clDesc").value = "";
+      bukaModal("modalTambahLink");
+    }
+
+    function simpanLinkCustom() {
+      var title = document.getElementById("clTitle").value.trim();
+      var url = document.getElementById("clUrl").value.trim();
+      var desc = document.getElementById("clDesc").value.trim();
+      if (!title || !url) return alert("Nama dan URL wajib diisi.");
+      if (!/^https?:\/\//i.test(url)) url = "https://" + url;
+
+      var arr = getCustomLinks();
+      arr.push({ icon: "⭐", title: title, url: url, desc: desc || "Link tersimpan", badge: "Custom", inApp: false });
+      localStorage.setItem(CUSTOM_LINKS_KEY, JSON.stringify(arr));
+      tutupModal("modalTambahLink");
+      renderLinks();
+      showToast("✅ Link berhasil disimpan!");
+    }
+
+    function hapusLinkCustom(idx) {
+      if (!confirm("Hapus link tambahan ini?")) return;
+      var arr = getCustomLinks();
+      arr.splice(idx, 1);
+      localStorage.setItem(CUSTOM_LINKS_KEY, JSON.stringify(arr));
+      renderLinks();
+      showToast("🗑️ Link dihapus");
+    }
+
+    // ==========================================
+    // MODAL WA, BACKUP LIST (LR/RAW) & INVOICE
+    // ==========================================
+    function bukaModalWa(idx) {
+      var k = allData[idx];
+      if (!k) return;
+      document.getElementById("waTitle").innerText = "💬 WA — " + k.nama;
+      var batas = hitungBatas30Hari(k.tglIso);
+      var link = k.linkFolder || "(Link belum tersedia)";
+      var linkGaleri = "https://eterluck.web.id/galeri/?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+      var linkStatus = "https://eterluck.web.id/status/?tab=" + encodeURIComponent(k.tab) + "&row=" + k.row;
+
+      var templates = [
+        {
+          lbl: "1. Reminder Pelunasan H-1",
+          txt: "Halo Kak " + k.nama + "!\n\nMengingatkan kembali untuk jadwal sesi foto wisudanya bersama Eterluck Graduation besok ya kak! 😍\n\nTerdapat sisa pelunasan sebesar *" + formatRp(k.sisa) + "* (Total: " + formatRp(k.total) + ", Sudah DP: " + formatRp(k.dibayar) + "). Pelunasan maksimal hari ini melalui QRIS kemarin ya kak. Terima kasih! ✨"
+        },
+        {
+          lbl: "2. Link Mentahan (+ Galeri & Status)",
+          txt: "Halo Kak " + k.nama + ", terima kasih banyak sudah mempercayakan momen bahagianya bersama kami.\n\nBerikut tautan Google Drive hasil fotonya:\n" + link + "\n\nPilih foto edit lewat galeri online:\n🖼️ " + linkGaleri + "\n\nPantau progres foto kapan saja:\n🔎 " + linkStatus + "\n\nMasa aktif tautan hingga " + batas + ". Pastikan segera disimpan ke perangkat pribadi ya kak! ✨"
+        },
+        {
+          lbl: "3. Link Hasil Editan Selesai",
+          txt: "Halo Kak " + k.nama + "!\n\nSeluruh proses edit foto kakak sudah selesai dan sudah diupload ke link Google Drive yang sama:\n🔗 " + link + "\n\nMasa aktif tautan berlaku hingga " + batas + ". Terima kasih banyak, sehat dan sukses selalu kak! ✨"
+        },
+        {
+          lbl: "4. ⭐ Minta Review Google Maps",
+          txt: "Halo Kak " + k.nama + "! ✨ Semoga suka dengan hasil foto bersama *Eterluck Graduation* kemarin ya! Kalau berkenan, boleh bantu ulasan bintang 5 di Google Maps? 🙏\n⭐ " + GOOGLE_REVIEW_LINK
+        }
+      ];
+
+      document.getElementById("waBody").innerHTML = templates.map(function(t) {
+        var url = k.cleanWa ? ("https://api.whatsapp.com/send?phone=" + k.cleanWa + "&text=" + encodeURIComponent(t.txt)) : "";
+        return '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">' +
+          '<div class="flex items-center justify-between gap-2"><b>' + esc(t.lbl) + '</b>' +
+          (url ? '<a href="' + url + '" target="_blank" class="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg">Kirim WA</a>' : '<span class="text-slate-400">No WA Kosong</span>') +
+          '</div>' +
+          '<textarea rows="3" readonly class="w-full p-2 text-[11px] font-mono bg-white border rounded select-text">' + esc(t.txt) + '</textarea>' +
+        '</div>';
+      }).join("");
+      bukaModal("modalWa");
+    }
+
+    function bukaBackup(idx) {
+      var k = allData[idx];
+      if (!k || !k.listFotoBackup) return;
+      document.getElementById("bfTitle").innerText = "📋 Pilihan Foto — " + k.nama;
+      document.getElementById("bfSub").innerText = k.jmlFotoBackup + " foto" + (k.waktuBackupFoto ? " • " + k.waktuBackupFoto + " WIB" : "");
+      document.getElementById("bfText").value = k.listFotoBackup;
+      bukaModal("modalBackup");
+    }
+
+    function getNamaDasarBackup() {
+      var raw = (document.getElementById("bfText").value || "").trim();
+      if (!raw) return [];
+      var lines = raw.split(/\r?\n/), seen = {}, out = [];
+      for (var i = 0; i < lines.length; i++) {
+        var clean = lines[i].replace(/^\s*\d+\.\s*/, "").trim();
+        var base = clean.replace(/\.[^./\\]+$/, "").trim();
+        if (base && !seen[base]) { seen[base] = true; out.push(base); }
+      }
+      return out;
+    }
+
+    function salinFilterLightroom() {
+      var bases = getNamaDasarBackup();
+      if (!bases.length) return;
+      salinTeks(bases.join(", "), "Filter Lightroom (" + bases.length + " foto)");
+    }
+
+    function salinScriptCopyRaw() {
+      var bases = getNamaDasarBackup();
+      if (!bases.length) return;
+      var mode = document.getElementById("bfCopyMode").value || "RAW";
+      var args = bases.map(function(b) { return "'" + b.replace(/'/g, "'\\''") + "'"; }).join(" ");
+      var ext = mode === "ALL"
+        ? '\\( -iname "$b.arw" -o -iname "$b.cr2" -o -iname "$b.cr3" -o -iname "$b.nef" -o -iname "$b.dng" -o -iname "$b.raf" -o -iname "$b.jpg" -o -iname "$b.jpeg" -o -iname "$b.png" \\)'
+        : '\\( -iname "$b.arw" -o -iname "$b.cr2" -o -iname "$b.cr3" -o -iname "$b.nef" -o -iname "$b.dng" -o -iname "$b.raf" \\)';
+      var cmd = 'mkdir -p "PILIHAN_EDIT"; miss=""; for b in ' + args + '; do found=$(find . -maxdepth 3 -not -path "./PILIHAN_EDIT/*" -type f ' + ext + ' -exec cp -n {} "PILIHAN_EDIT/" \\; -print); [ -z "$found" ] && miss="$miss | $b"; done; echo "✅ Total: $(ls -1 PILIHAN_EDIT | wc -l | tr -d \' \')"; [ -n "$miss" ] && echo "⚠️ Tidak ketemu:$miss" || echo "🎉 Lengkap!"; open "PILIHAN_EDIT" 2>/dev/null || true';
+      salinTeks(cmd, "Script Copy " + mode + " (" + bases.length + " foto)");
+    }
+
+    function buatInvoice(idx) {
+      var k = allData[idx];
+      if (!k) return;
+      document.getElementById("invBody").innerText = "⏳ Membuat PDF Invoice " + k.nama + "...";
+      document.getElementById("invActions").classList.add("hidden");
+      bukaModal("modalInvoice");
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            document.getElementById("invBody").innerText = "❌ " + ((res && res.error) || "Gagal membuat invoice.");
+            return;
+          }
+          document.getElementById("invBody").innerHTML = "Klien: <b>" + esc(res.nama) + "</b><br>Status: <b>" + esc(res.status) + "</b>";
+          document.getElementById("invWa").href = res.linkWa;
+          document.getElementById("invDl").href = res.linkDownload;
+          document.getElementById("invView").href = res.linkView;
+          document.getElementById("invActions").classList.remove("hidden");
+        })
+        .withFailureHandler(function(err) {
+          document.getElementById("invBody").innerText = "❌ Error: " + (err && err.message ? err.message : err);
+        })
+        .webBuatInvoicePDF(activePin, k.tab, k.row);
+    }
+
+    // Auto-login jika PIN tersimpan
+    if (activePin) {
+      document.getElementById("pinInput").value = activePin;
+      muatSemuaData();
+    }
+  </script>
+</body>
+</html>
