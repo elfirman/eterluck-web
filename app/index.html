@@ -9,7 +9,7 @@
   <!-- PWA Meta Tags (iOS Safari & Android Chrome) -->
   <meta name="application-name" content="Eterluck App">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Eterluck">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#0f172a">
@@ -22,8 +22,9 @@
   <script src="/api-bridge.js"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
-    html, body { overscroll-behavior-y: none; }
-    .safe-top { padding-top: max(env(safe-area-inset-top), 0.75rem); }
+    html { background-color: #0f172a; overscroll-behavior-y: none; }
+    body { overscroll-behavior-y: none; }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
     .safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0.5rem); }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -35,10 +36,10 @@
 <body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased overflow-x-hidden select-none">
 
   <!-- LAYAR LOGIN PIN -->
-  <div id="loginScreen" class="min-h-screen bg-slate-900 text-white flex flex-col items-center justify-center p-5 safe-top safe-bottom">
+  <div id="loginScreen" class="min-h-screen bg-[#0f172a] text-white flex flex-col items-center justify-center p-5 safe-top safe-bottom">
     <div class="w-full max-w-sm bg-white text-slate-800 rounded-3xl shadow-2xl p-6 space-y-5">
       <div class="text-center space-y-1">
-        <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center font-serif text-2xl font-bold shadow">E</div>
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-[#0f172a] text-white flex items-center justify-center font-serif text-2xl font-bold shadow">E</div>
         <h1 class="text-2xl font-serif font-bold text-slate-900 pt-1">Eterluck App</h1>
         <p class="text-xs text-slate-500">Command Center PWA • Owner &amp; Admin</p>
       </div>
@@ -71,8 +72,8 @@
   <div id="appScreen" class="hidden min-h-screen flex flex-col">
 
     <!-- HEADER APP -->
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md safe-top">
-      <div class="max-w-3xl mx-auto px-4 pb-3 flex items-center justify-between gap-2">
+    <header class="bg-[#0f172a] text-white sticky top-0 z-30 shadow-md safe-top">
+      <div class="max-w-3xl mx-auto px-4 pt-3 pb-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-lg font-serif font-bold tracking-wide leading-none">Eterluck</h1>
@@ -270,8 +271,8 @@
   </div>
 
   <!-- OVERLAY IN-APP VIEWER (BUKA /admin, /finance, /tim, DLL TANPA KELUAR PWA) -->
-  <div id="inAppModal" class="fixed inset-0 bg-slate-900 z-50 hidden flex-col">
-    <div class="bg-slate-900 text-white px-3 pb-2.5 safe-top flex items-center justify-between gap-2 border-b border-white/10">
+  <div id="inAppModal" class="fixed inset-0 bg-[#0f172a] z-50 hidden flex-col">
+    <div class="bg-[#0f172a] text-white px-3 pt-2.5 pb-2.5 safe-top flex items-center justify-between gap-2 border-b border-white/10">
       <button type="button" onclick="tutupInApp()" class="px-3 py-1.5 bg-white/15 hover:bg-white/25 rounded-xl text-xs font-bold shrink-0">← Kembali</button>
       <span id="inAppTitle" class="text-xs font-bold truncate"></span>
       <div class="flex gap-1.5 shrink-0">
