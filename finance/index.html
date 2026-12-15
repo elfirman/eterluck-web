@@ -7,455 +7,674 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Eterluck Finance" />
   <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/png" href="/logo.png" />
+  <link rel="apple-touch-icon" href="/logo.png" />
   <title>Eterluck Finance — Dashboard Keuangan</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f1f5f9; -webkit-tap-highlight-color: transparent; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+    .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet { animation: slideUp 0.2s ease-out; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- ==================== LAYAR LOGIN PIN ==================== -->
-  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-slate-900">
-    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-7 text-center">
-      <div class="w-14 h-14 bg-indigo-600 text-white rounded-2xl flex items-center justify-center mx-auto mb-4 text-2xl font-extrabold shadow-lg shadow-indigo-200">
-        EF
+  <div id="loginScreen" class="min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
+    <div class="bg-white/95 backdrop-blur w-full max-w-sm rounded-3xl shadow-2xl p-7 sm:p-8 text-center border border-white/20">
+      <!-- Logo Eterluck -->
+      <div class="w-20 h-20 rounded-2xl bg-slate-900 flex items-center justify-center mx-auto mb-4 p-2.5 shadow-lg shadow-indigo-950/30 ring-4 ring-indigo-50 overflow-hidden">
+        <img src="/logo.png" alt="Logo Eterluck" onerror="handleLogoFallback(this)" class="w-full h-full object-contain" />
+        <div class="logo-fallback hidden w-full h-full flex items-center justify-center text-white">
+          <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
+            <rect x="6" y="6" width="52" height="52" rx="14" stroke="currentColor" stroke-width="3.5" class="text-indigo-400"/>
+            <path d="M22 20H44M22 32H40M22 44H44M22 20V44" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>
+          </svg>
+        </div>
       </div>
-      <h1 class="text-xl font-extrabold text-slate-900">Eterluck Finance</h1>
-      <p class="text-xs text-slate-500 mt-1 mb-6">Masukkan PIN untuk membuka dashboard</p>
+
+      <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Eterluck Finance</h1>
+      <p class="text-[11px] font-medium text-indigo-600 mt-0.5">Timeless Shoots, Eternal Memories</p>
+      <p class="text-xs text-slate-500 mt-3 mb-5">Masukkan PIN untuk membuka dashboard</p>
 
       <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••"
         onkeydown="if(event.key==='Enter') handleLogin()"
-        class="w-full text-center text-2xl tracking-[0.4em] font-bold py-3.5 px-4 border-2 border-slate-200 rounded-2xl focus:outline-none focus:border-indigo-600 transition mb-3" />
+        class="w-full text-center text-2xl tracking-[0.45em] font-bold py-3.5 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:bg-white focus:border-indigo-600 transition mb-3" />
 
       <label class="flex items-center justify-center gap-2 text-xs text-slate-500 mb-4 cursor-pointer select-none">
-        <input id="rememberPin" type="checkbox" checked class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+        <input id="rememberPin" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
         <span>Tetap masuk di perangkat ini</span>
       </label>
 
-      <p id="loginError" class="text-xs text-rose-600 font-medium mb-3 hidden"></p>
+      <p id="loginError" class="text-xs text-rose-600 font-semibold mb-3 hidden bg-rose-50 py-2 px-3 rounded-xl"></p>
 
       <button id="loginBtn" onclick="handleLogin()"
-        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-2xl shadow-md transition">
+        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-indigo-600/25 transition">
         Masuk Dashboard
       </button>
     </div>
   </div>
 
   <!-- ==================== APLIKASI UTAMA ==================== -->
-  <div id="appScreen" class="hidden min-h-screen pb-24">
-    <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
-      <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 bg-indigo-600 rounded-xl flex items-center justify-center font-extrabold text-sm">EF</div>
-          <div>
-            <div class="flex items-center gap-2">
-              <span class="font-bold text-sm sm:text-base tracking-tight">Eterluck Finance</span>
-              <span id="roleBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">OWNER</span>
-            </div>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Sistem Keuangan Otomatis Vendor & Pribadi</p>
+  <div id="appScreen" class="hidden min-h-[100dvh] lg:flex bg-slate-100">
+
+    <!-- ========== SIDEBAR DESKTOP (lg ke atas) ========== -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-white border-r border-slate-800 z-40">
+      <!-- Brand Logo -->
+      <div class="px-5 py-5 border-b border-slate-800/80 flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 border border-white/10 overflow-hidden">
+          <img src="/logo.png" alt="Eterluck" onerror="handleLogoFallback(this)" class="w-full h-full object-contain" />
+          <div class="logo-fallback hidden text-indigo-300 font-extrabold text-base">EL</div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-sm tracking-tight truncate">Eterluck Finance</span>
+          </div>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="roleBadgeDesktop" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/25 text-indigo-200 border border-indigo-400/30">OWNER</span>
+            <span class="text-[10px] text-slate-400 truncate">Graduation Studio</span>
           </div>
         </div>
+      </div>
 
-        <div class="flex items-center gap-2">
-          <button onclick="triggerWebSync()" id="syncBtn"
-            class="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
-            <span>🔄</span><span class="hidden sm:inline">Sync Booking</span>
+      <!-- Menu Navigasi Desktop -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Keuangan Vendor</p>
+        <button onclick="navigateTo('vendor', 'secOverview')" id="navVendor"
+          class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+          <span>📊</span><span>Ringkasan & Saldo</span>
+        </button>
+        <button onclick="navigateTo('vendor', 'secFee')" id="navFee"
+          class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span>👥</span><span>Fee Fotografer</span>
+        </button>
+        <button onclick="navigateTo('vendor', 'secPiutang')" id="navPiutang"
+          class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span>🧾</span><span>Piutang Klien</span>
+        </button>
+        <button onclick="navigateTo('vendor', 'secKas')" id="navKas"
+          class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span>📒</span><span>Kas Masuk & Keluar</span>
+        </button>
+        <button onclick="navigateTo('vendor', 'secMutasi')" id="navMutasi"
+          class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+          <span>⇄</span><span>Mutasi & Prive</span>
+        </button>
+
+        <div id="navPribadiSection" class="hidden pt-4">
+          <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">Khusus Owner</p>
+          <button onclick="navigateTo('pribadi')" id="navPribadi"
+            class="side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition">
+            <span>👤</span><span>Keuangan Pribadi</span>
           </button>
-          <button onclick="refreshData()" id="refreshBtn"
-            class="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold px-3 py-2 rounded-xl transition" title="Muat ulang data">
-            ↻
+        </div>
+
+        <div class="pt-4 space-y-2 px-1">
+          <p class="px-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Aksi Cepat</p>
+          <button onclick="toggleModal('modalVendor')"
+            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold py-2.5 px-3 rounded-xl shadow-sm transition text-left flex items-center gap-2">
+            <span>＋</span><span>Catat Transaksi Vendor</span>
+          </button>
+          <button onclick="openMutasiModal('Transfer')"
+            class="w-full bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold py-2.5 px-3 rounded-xl transition text-left flex items-center gap-2">
+            <span>⇄</span><span>Mutasi / Tarik Prive</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Footer Sidebar Desktop -->
+      <div class="p-3 border-t border-slate-800 space-y-2">
+        <button onclick="triggerWebSync()" id="syncBtnDesktop"
+          class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+          <span>🔄</span><span>Sync Sheet Booking</span>
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="refreshData()" id="refreshBtnDesktop"
+            class="bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 text-xs font-semibold py-2 rounded-xl transition">
+            ↻ Refresh
           </button>
           <button onclick="logout()"
-            class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold px-3 py-2 rounded-xl transition">
+            class="bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white text-xs font-semibold py-2 rounded-xl transition">
             Keluar
           </button>
         </div>
       </div>
+    </aside>
 
-      <div id="tabBar" class="max-w-6xl mx-auto px-4 pb-3 flex gap-2">
-        <button onclick="switchTab('vendor')" id="tabBtnVendor"
-          class="flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
-          🏢 Keuangan Vendor
-        </button>
-        <button onclick="switchTab('pribadi')" id="tabBtnPribadi"
-          class="hidden flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">
-          👤 Keuangan Pribadi
-        </button>
-      </div>
-    </header>
+    <!-- ========== KONTEN UTAMA (HP + TABLET + DESKTOP) ========== -->
+    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
 
-    <div id="toast" class="fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-xl hidden"></div>
+      <!-- TOP HEADER (HP & TABLET — tersembunyi di Desktop) -->
+      <header class="lg:hidden bg-slate-900 text-white sticky top-0 z-30 shadow-md pt-safe">
+        <div class="px-4 pb-3 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/10 overflow-hidden">
+              <img src="/logo.png" alt="Eterluck" onerror="handleLogoFallback(this)" class="w-full h-full object-contain" />
+              <div class="logo-fallback hidden text-indigo-300 font-extrabold text-xs">EL</div>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-extrabold text-sm tracking-tight truncate">Eterluck Finance</span>
+                <span id="roleBadgeMobile" class="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-indigo-500/30 text-indigo-200 border border-indigo-400/30">OWNER</span>
+              </div>
+              <p class="text-[10px] text-slate-400 truncate">Dashboard Vendor & Pribadi</p>
+            </div>
+          </div>
 
-    <!-- ==================== TAB 1: KEUANGAN VENDOR ==================== -->
-    <main id="viewVendor" class="max-w-6xl mx-auto px-4 pt-5 space-y-5">
-
-      <!-- Filter Periode & Tombol Aksi -->
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="vFilterYear" onchange="renderVendor()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
-            <option value="ALL">Semua Tahun</option>
-            <option value="2026" selected>2026</option>
-            <option value="2027">2027</option>
-          </select>
-          <select id="vFilterMonth" onchange="renderVendor()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2">
-            <option value="ALL">Semua Bulan</option>
-            <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
-            <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
-            <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
-            <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
-          </select>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="triggerWebSync()" id="syncBtnMobile"
+              class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 text-white text-xs font-bold px-2.5 py-2 rounded-xl flex items-center gap-1 transition" title="Sync Booking">
+              <span>🔄</span><span class="hidden sm:inline">Sync</span>
+            </button>
+            <button onclick="refreshData()" id="refreshBtnMobile"
+              class="bg-slate-800 hover:bg-slate-700 active:scale-95 disabled:opacity-50 text-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Refresh">
+              ↻
+            </button>
+            <button onclick="logout()"
+              class="bg-rose-600/20 hover:bg-rose-600 active:scale-95 text-rose-300 hover:text-white text-xs font-bold px-2.5 py-2 rounded-xl transition">
+              Keluar
+            </button>
+          </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <button onclick="openMutasiModal('Transfer')"
-            class="flex-1 sm:flex-none bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition">
-            ⇄ Mutasi / Prive
+        <!-- Tab Switcher khusus Tablet (md:flex, hidden di HP karena HP pakai Bottom Nav) -->
+        <div class="hidden md:flex lg:hidden px-4 pb-3 gap-2">
+          <button onclick="switchTab('vendor')" id="tabBtnVendorTablet"
+            class="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
+            🏢 Keuangan Vendor
           </button>
-          <button onclick="toggleModal('modalVendor')"
-            class="flex-1 sm:flex-none bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-            + Catat Transaksi
+          <button onclick="switchTab('pribadi')" id="tabBtnPribadiTablet"
+            class="hidden px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition">
+            👤 Keuangan Pribadi
           </button>
         </div>
-      </div>
+      </header>
 
-      <!-- 4 KPI Cards Vendor (sesuai filter periode) -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Omset Kotor</p>
-          <p id="vKpiKotor" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp0</p>
-          <p id="vKpiKotorCount" class="text-[11px] text-emerald-600 font-medium mt-1">0 transaksi masuk</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Kas Keluar (Ops)</p>
-          <p id="vKpiKeluar" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp0</p>
-          <p id="vKpiKeluarCount" class="text-[11px] text-slate-400 mt-1">Biaya operasional</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Fee Tim (Paid)</p>
-          <p id="vKpiFeePaid" class="text-lg sm:text-xl font-extrabold text-amber-600 mt-1">Rp0</p>
-          <p id="vKpiFeeUnpaid" class="text-[11px] text-rose-600 font-semibold mt-1">Unpaid: Rp0</p>
-        </div>
-        <div class="bg-gradient-to-br from-indigo-600 to-slate-900 text-white p-4 rounded-2xl shadow-md">
-          <p class="text-[11px] font-semibold text-indigo-200 uppercase">Omset Bersih</p>
-          <p id="vKpiBersih" class="text-lg sm:text-xl font-extrabold mt-1">Rp0</p>
-          <p class="text-[11px] text-indigo-200 mt-1">Kotor - Ops - Fee Paid</p>
-        </div>
-      </div>
+      <!-- Toast Notifikasi -->
+      <div id="toast" class="fixed bottom-24 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 bg-slate-900/95 backdrop-blur text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-2xl border border-slate-700/60 hidden text-center sm:text-left"></div>
 
-      <!-- Saldo Rekening Riil (Kumulatif Real-Time, sudah potong Fee, Mutasi & Prive) -->
-      <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-slate-800">🏦 Saldo Rekening Riil Vendor (Real-Time)</h2>
-            <p class="text-[11px] text-slate-400">Akumulasi total Masuk − Ops − Fee Paid ± Mutasi − Prive (cocok dengan m-banking)</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="badgeTotalPrive" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full">Prive: Rp0</span>
-            <span id="badgeTotalKasRiil" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">Total Kas: Rp0</span>
-          </div>
-        </div>
-        <div id="vendorAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-      </div>
+      <!-- ==================== TAB 1: KEUANGAN VENDOR ==================== -->
+      <main id="viewVendor" class="w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-28 md:pb-12 space-y-4 sm:space-y-5">
 
-      <!-- Grafik & Fee Unpaid -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
-          <h2 id="vendorChartTitle" class="text-sm font-bold text-slate-800 mb-3">Grafik Omset Kotor vs Bersih per Bulan</h2>
-          <div class="h-60">
-            <canvas id="vendorChart"></canvas>
-          </div>
-        </div>
-
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <h2 class="text-sm font-bold text-slate-800">Fee Tim Belum Dibayar</h2>
-            <span id="badgeTotalUnpaid" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">Rp0</span>
-          </div>
-          <div id="unpaidSummaryList" class="space-y-2 overflow-y-auto max-h-60 pr-1 text-xs"></div>
-        </div>
-      </div>
-
-      <!-- Monitoring Piutang Klien (DP / Belum Lunas) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <h2 class="text-sm font-bold text-slate-800">🧾 Piutang Klien (DP / Belum Lunas)</h2>
-            <span id="badgeTotalPiutang" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">0 klien • Rp0</span>
-          </div>
-          <input id="piutangSearchInput" oninput="renderPiutang()" type="text" placeholder="Cari klien / paket..."
-            class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
-        </div>
-        <div class="overflow-x-auto max-h-80">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
-              <tr>
-                <th class="py-2.5 px-4">Tgl Foto</th>
-                <th class="py-2.5 px-4">Klien & Paket</th>
-                <th class="py-2.5 px-4 text-right">Total</th>
-                <th class="py-2.5 px-4 text-right">Sudah DP</th>
-                <th class="py-2.5 px-4 text-right">Sisa Tagihan</th>
-                <th class="py-2.5 px-4 text-center">Follow-up</th>
-              </tr>
-            </thead>
-            <tbody id="piutangTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tabel Detail Fee Tim + Bulk Pay + Salin WA -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-800">Detail Fee Fotografer</h2>
-          <div class="flex flex-wrap items-center gap-2">
-            <input id="feeSearchInput" oninput="renderVendor()" type="text" placeholder="Cari nama tim (cth: mael)..."
-              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-52" />
-            <select id="feeStatusFilter" onchange="renderVendor()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5 font-semibold">
-              <option value="ALL">Semua</option>
-              <option value="Unpaid" selected>Unpaid</option>
-              <option value="Paid">Paid</option>
+        <!-- Filter Periode & Tombol Aksi -->
+        <section id="secOverview" class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <select id="vFilterYear" onchange="renderVendor()" class="flex-1 sm:flex-none text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
+              <option value="ALL">Semua Tahun</option>
+              <option value="2026" selected>2026</option>
+              <option value="2027">2027</option>
             </select>
-          </div>
-        </div>
-
-        <!-- Ringkasan Fee + Pilih Akun Bayar + Bulk Pay + Salin WA -->
-        <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="font-bold text-indigo-900" id="feeSumLabel">Ringkasan: Semua Tim</div>
-            <div class="flex flex-wrap items-center gap-4">
-              <div><span class="text-slate-500">Sesi:</span> <strong id="feeSumSesi" class="text-slate-900">0</strong></div>
-              <div><span class="text-slate-500">Paid:</span> <strong id="feeSumPaid" class="text-emerald-700">Rp0</strong></div>
-              <div><span class="text-slate-500">Unpaid:</span> <strong id="feeSumUnpaid" class="text-rose-600">Rp0</strong></div>
-              <div><span class="text-slate-500">Total:</span> <strong id="feeSumTotal" class="text-indigo-700">Rp0</strong></div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-indigo-100">
-            <div class="flex items-center gap-2">
-              <span class="text-[11px] font-semibold text-slate-600">Bayar dari:</span>
-              <select id="feePayAccount" class="text-[11px] font-bold bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5">
-                <option value="Rekening Operasional">Rekening Operasional</option>
-                <option value="BRI Merchant">BRI Merchant</option>
-                <option value="Tunai">Tunai</option>
-                <option value="Rekening Profit & Dana Alat">Rekening Profit & Dana Alat</option>
-              </select>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button onclick="copyFeeWaRecap()"
-                class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold px-3 py-1.5 rounded-lg transition">
-                📋 Salin Rekap WA
-              </button>
-              <button id="bulkPayBtn" onclick="bulkPayVisibleFees()"
-                class="hidden bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold px-3 py-1.5 rounded-lg shadow-sm transition">
-                ✅ Bayar Semua Unpaid
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
-              <tr>
-                <th class="py-3 px-4">Tanggal</th>
-                <th class="py-3 px-4">Tim</th>
-                <th class="py-3 px-4">Klien & Paket</th>
-                <th class="py-3 px-4 text-right">Nominal Fee</th>
-                <th class="py-3 px-4 text-center">Status</th>
-                <th class="py-3 px-4 text-center">Aksi</th>
-              </tr>
-            </thead>
-            <tbody id="feeTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Tabel Kas Masuk & Kas Keluar (dengan Pencarian, Lihat Semua & Hapus) -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-800">Kas Masuk</h2>
-            <input id="masukSearchInput" oninput="renderVendor()" type="text" placeholder="Cari klien / paket..."
-              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-40" />
-          </div>
-          <div class="overflow-x-auto max-h-96">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
-                <tr>
-                  <th class="py-2.5 px-3">Tanggal</th>
-                  <th class="py-2.5 px-3">Klien</th>
-                  <th class="py-2.5 px-3 text-right">Nominal</th>
-                  <th class="py-2.5 px-2 text-center"></th>
-                </tr>
-              </thead>
-              <tbody id="masukTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div id="masukShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
-            <button onclick="toggleShowAll('masuk')" id="masukShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
-          </div>
-        </div>
-
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
-          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-sm font-bold text-slate-800">Kas Keluar</h2>
-            <input id="keluarSearchInput" oninput="renderVendor()" type="text" placeholder="Cari deskripsi / kat..."
-              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-40" />
-          </div>
-          <div class="overflow-x-auto max-h-96">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
-                <tr>
-                  <th class="py-2.5 px-3">Tanggal</th>
-                  <th class="py-2.5 px-3">Deskripsi</th>
-                  <th class="py-2.5 px-3 text-right">Nominal</th>
-                  <th class="py-2.5 px-2 text-center"></th>
-                </tr>
-              </thead>
-              <tbody id="keluarTableBody" class="divide-y divide-slate-100"></tbody>
-            </table>
-          </div>
-          <div id="keluarShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
-            <button onclick="toggleShowAll('keluar')" id="keluarShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Riwayat Mutasi Rekening & Prive -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex items-center justify-between">
-          <h2 class="text-sm font-bold text-slate-800">⇄ Riwayat Mutasi Rekening & Prive</h2>
-          <button onclick="openMutasiModal('Transfer')" class="text-xs font-bold text-indigo-600 hover:underline">+ Tambah Mutasi</button>
-        </div>
-        <div class="overflow-x-auto max-h-72">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
-              <tr>
-                <th class="py-2.5 px-4">Tanggal</th>
-                <th class="py-2.5 px-4">Jenis</th>
-                <th class="py-2.5 px-4">Alur Dana</th>
-                <th class="py-2.5 px-4">Keterangan</th>
-                <th class="py-2.5 px-4 text-right">Nominal</th>
-                <th class="py-2.5 px-3 text-center"></th>
-              </tr>
-            </thead>
-            <tbody id="mutasiTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
-        </div>
-      </div>
-    </main>
-
-    <!-- ==================== TAB 2: KEUANGAN PRIBADI (OWNER) ==================== -->
-    <main id="viewPribadi" class="hidden max-w-6xl mx-auto px-4 pt-5 space-y-5">
-      <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-1.5">
-          <button onclick="setPribadiMode('harian')" id="pModeHarian" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Hari Ini</button>
-          <button onclick="setPribadiMode('mingguan')" id="pModeMingguan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
-          <button onclick="setPribadiMode('bulanan')" id="pModeBulanan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white">Bulan Ini</button>
-          <button onclick="setPribadiMode('tahunan')" id="pModeTahunan" class="p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Tahun Ini</button>
-
-          <div class="flex items-center gap-1.5 pl-1 border-l border-slate-200 ml-1">
-            <select id="pCustomMonth" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
-              <option value="">Pilih Bulan...</option>
+            <select id="vFilterMonth" onchange="renderVendor()" class="flex-1 sm:flex-none text-xs font-bold bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:border-indigo-500">
               <option value="ALL">Semua Bulan</option>
               <option value="01">Januari</option><option value="02">Februari</option><option value="03">Maret</option>
               <option value="04">April</option><option value="05">Mei</option><option value="06">Juni</option>
               <option value="07">Juli</option><option value="08">Agustus</option><option value="09">September</option>
               <option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
             </select>
-            <select id="pCustomYear" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5">
+          </div>
+
+          <div class="hidden sm:flex items-center gap-2">
+            <button onclick="openMutasiModal('Transfer')"
+              class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-sm transition">
+              ⇄ Mutasi / Prive
+            </button>
+            <button onclick="toggleModal('modalVendor')"
+              class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              + Catat Transaksi
+            </button>
+          </div>
+        </section>
+
+        <!-- 4 KPI Cards Vendor -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wide">Omset Kotor</p>
+            <p id="vKpiKotor" class="text-base sm:text-xl font-extrabold text-slate-900 mt-1 tabular-nums truncate">Rp0</p>
+            <p id="vKpiKotorCount" class="text-[11px] text-emerald-600 font-semibold mt-1">0 transaksi masuk</p>
+          </div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wide">Kas Keluar (Ops)</p>
+            <p id="vKpiKeluar" class="text-base sm:text-xl font-extrabold text-rose-600 mt-1 tabular-nums truncate">Rp0</p>
+            <p id="vKpiKeluarCount" class="text-[11px] text-slate-400 mt-1">Biaya operasional</p>
+          </div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase tracking-wide">Fee Tim (Paid)</p>
+            <p id="vKpiFeePaid" class="text-base sm:text-xl font-extrabold text-amber-600 mt-1 tabular-nums truncate">Rp0</p>
+            <p id="vKpiFeeUnpaid" class="text-[11px] text-rose-600 font-semibold mt-1 truncate">Unpaid: Rp0</p>
+          </div>
+          <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-md">
+            <p class="text-[10px] sm:text-[11px] font-bold text-indigo-200 uppercase tracking-wide">Omset Bersih</p>
+            <p id="vKpiBersih" class="text-base sm:text-xl font-extrabold mt-1 tabular-nums truncate">Rp0</p>
+            <p class="text-[11px] text-indigo-200/90 mt-1">Kotor - Ops - Fee Paid</p>
+          </div>
+        </div>
+
+        <!-- Saldo Rekening Riil (Kumulatif Real-Time) -->
+        <section class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+            <div>
+              <h2 class="text-sm font-bold text-slate-800">🏦 Saldo Rekening Riil Vendor</h2>
+              <p class="text-[11px] text-slate-400">Masuk − Ops − Fee Paid ± Mutasi − Prive (real-time m-banking)</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="badgeTotalPrive" class="hidden text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full tabular-nums">Prive: Rp0</span>
+              <span id="badgeTotalKasRiil" class="text-xs font-extrabold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full tabular-nums">Total Kas: Rp0</span>
+            </div>
+          </div>
+          <div id="vendorAccountsGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+        </section>
+
+        <!-- Grafik & Ringkasan Fee Unpaid -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <h2 id="vendorChartTitle" class="text-sm font-bold text-slate-800 mb-3">Grafik Omset Kotor vs Bersih</h2>
+            <div class="h-56 sm:h-64">
+              <canvas id="vendorChart"></canvas>
+            </div>
+          </div>
+
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-bold text-slate-800">Fee Tim Unpaid</h2>
+              <span id="badgeTotalUnpaid" class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full tabular-nums">Rp0</span>
+            </div>
+            <div id="unpaidSummaryList" class="space-y-2 overflow-y-auto max-h-60 pr-0.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Monitoring Piutang Klien (DP / Belum Lunas) -->
+        <section id="secPiutang" class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden scroll-mt-20">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-sm font-bold text-slate-800">🧾 Piutang Klien (DP / Belum Lunas)</h2>
+              <span id="badgeTotalPiutang" class="text-[11px] font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full tabular-nums">0 klien • Rp0</span>
+            </div>
+            <input id="piutangSearchInput" oninput="renderPiutang()" type="text" placeholder="Cari klien / paket..."
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 w-full sm:w-56 focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <!-- Mobile Card List Piutang -->
+          <div id="piutangCardsBody" class="md:hidden divide-y divide-slate-100 max-h-[26rem] overflow-y-auto"></div>
+
+          <!-- Tablet/Desktop Table Piutang -->
+          <div class="hidden md:block overflow-x-auto max-h-80">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200 sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-4">Tgl Foto</th>
+                  <th class="py-2.5 px-4">Klien & Paket</th>
+                  <th class="py-2.5 px-4 text-right">Total</th>
+                  <th class="py-2.5 px-4 text-right">Sudah DP</th>
+                  <th class="py-2.5 px-4 text-right">Sisa Tagihan</th>
+                  <th class="py-2.5 px-4 text-center">Follow-up</th>
+                </tr>
+              </thead>
+              <tbody id="piutangTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Detail Fee Fotografer + Bulk Pay + Salin WA -->
+        <section id="secFee" class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden scroll-mt-20">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2.5">
+            <h2 class="text-sm font-bold text-slate-800">👥 Detail Fee Fotografer</h2>
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+              <input id="feeSearchInput" oninput="renderVendor()" type="text" placeholder="Cari nama tim (cth: mael)..."
+                class="flex-1 sm:w-52 text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:border-indigo-500" />
+              <select id="feeStatusFilter" onchange="renderVendor()" class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2 font-bold">
+                <option value="ALL">Semua</option>
+                <option value="Unpaid" selected>Unpaid</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ringkasan Fee + Akun Bayar + Bulk Pay + Salin WA -->
+          <div class="px-4 py-3 bg-indigo-50/70 border-b border-indigo-100 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="font-bold text-indigo-900" id="feeSumLabel">Ringkasan: Semua Tim</div>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-4 gap-y-1 w-full sm:w-auto tabular-nums">
+                <div><span class="text-slate-500">Sesi:</span> <strong id="feeSumSesi" class="text-slate-900">0</strong></div>
+                <div><span class="text-slate-500">Paid:</span> <strong id="feeSumPaid" class="text-emerald-700">Rp0</strong></div>
+                <div><span class="text-slate-500">Unpaid:</span> <strong id="feeSumUnpaid" class="text-rose-600">Rp0</strong></div>
+                <div><span class="text-slate-500">Total:</span> <strong id="feeSumTotal" class="text-indigo-700">Rp0</strong></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-indigo-100">
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-semibold text-slate-600 shrink-0">Bayar dari:</span>
+                <select id="feePayAccount" class="flex-1 sm:flex-none text-[11px] font-bold bg-white border border-indigo-200 rounded-xl px-2.5 py-1.5">
+                  <option value="Rekening Operasional">Rekening Operasional</option>
+                  <option value="BRI Merchant">BRI Merchant</option>
+                  <option value="Tunai">Tunai</option>
+                  <option value="Rekening Profit & Dana Alat">Rekening Profit & Dana Alat</option>
+                </select>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyFeeWaRecap()"
+                  class="flex-1 sm:flex-none bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-[11px] font-bold px-3 py-2 sm:py-1.5 rounded-xl transition">
+                  📋 Salin Rekap WA
+                </button>
+                <button id="bulkPayBtn" onclick="bulkPayVisibleFees()"
+                  class="hidden flex-1 sm:flex-none bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-[11px] font-bold px-3 py-2 sm:py-1.5 rounded-xl shadow-sm transition">
+                  ✅ Bayar Semua Unpaid
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mobile Card List Fee -->
+          <div id="feeCardsBody" class="md:hidden divide-y divide-slate-100"></div>
+
+          <!-- Tablet/Desktop Table Fee -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Tim</th>
+                  <th class="py-3 px-4">Klien & Paket</th>
+                  <th class="py-3 px-4 text-right">Nominal Fee</th>
+                  <th class="py-3 px-4 text-center">Status</th>
+                  <th class="py-3 px-4 text-center">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="feeTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Kas Masuk & Kas Keluar -->
+        <section id="secKas" class="grid grid-cols-1 lg:grid-cols-2 gap-4 scroll-mt-20">
+          <!-- Kas Masuk -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800">💰 Kas Masuk</h2>
+              <input id="masukSearchInput" oninput="renderVendor()" type="text" placeholder="Cari klien / paket..."
+                class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-full sm:w-44 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div id="masukCardsBody" class="md:hidden divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+            <div class="hidden md:block overflow-x-auto max-h-96">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-semibold border-b sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Klien</th>
+                    <th class="py-2.5 px-3 text-right">Nominal</th>
+                    <th class="py-2.5 px-2 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody id="masukTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="masukShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
+              <button onclick="toggleShowAll('masuk')" id="masukShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
+            </div>
+          </div>
+
+          <!-- Kas Keluar -->
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden flex flex-col">
+            <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="text-sm font-bold text-slate-800">💸 Kas Keluar</h2>
+              <input id="keluarSearchInput" oninput="renderVendor()" type="text" placeholder="Cari deskripsi / kat..."
+                class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-full sm:w-44 focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div id="keluarCardsBody" class="md:hidden divide-y divide-slate-100 max-h-96 overflow-y-auto"></div>
+            <div class="hidden md:block overflow-x-auto max-h-96">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-500 font-semibold border-b sticky top-0">
+                  <tr>
+                    <th class="py-2.5 px-3">Tanggal</th>
+                    <th class="py-2.5 px-3">Deskripsi</th>
+                    <th class="py-2.5 px-3 text-right">Nominal</th>
+                    <th class="py-2.5 px-2 text-center"></th>
+                  </tr>
+                </thead>
+                <tbody id="keluarTableBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+            <div id="keluarShowAllWrap" class="hidden p-2.5 border-t border-slate-100 text-center">
+              <button onclick="toggleShowAll('keluar')" id="keluarShowAllBtn" class="text-xs font-bold text-indigo-600 hover:underline"></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Riwayat Mutasi Rekening & Prive -->
+        <section id="secMutasi" class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden scroll-mt-20">
+          <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">⇄ Riwayat Mutasi & Prive</h2>
+            <button onclick="openMutasiModal('Transfer')" class="text-xs font-bold text-indigo-600 hover:underline">+ Tambah Mutasi</button>
+          </div>
+          <div id="mutasiCardsBody" class="md:hidden divide-y divide-slate-100 max-h-80 overflow-y-auto"></div>
+          <div class="hidden md:block overflow-x-auto max-h-72">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b sticky top-0">
+                <tr>
+                  <th class="py-2.5 px-4">Tanggal</th>
+                  <th class="py-2.5 px-4">Jenis</th>
+                  <th class="py-2.5 px-4">Alur Dana</th>
+                  <th class="py-2.5 px-4">Keterangan</th>
+                  <th class="py-2.5 px-4 text-right">Nominal</th>
+                  <th class="py-2.5 px-3 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="mutasiTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+
+      <!-- ==================== TAB 2: KEUANGAN PRIBADI (OWNER) ==================== -->
+      <main id="viewPribadi" class="hidden w-full max-w-6xl mx-auto px-3.5 sm:px-6 pt-4 sm:pt-6 pb-28 md:pb-12 space-y-4 sm:space-y-5">
+
+        <!-- Filter Periode Pribadi -->
+        <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 w-full sm:w-auto">
+              <button onclick="setPribadiMode('harian')" id="pModeHarian" class="p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Hari Ini</button>
+              <button onclick="setPribadiMode('mingguan')" id="pModeMingguan" class="p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Minggu Ini</button>
+              <button onclick="setPribadiMode('bulanan')" id="pModeBulanan" class="p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white">Bulan Ini</button>
+              <button onclick="setPribadiMode('tahunan')" id="pModeTahunan" class="p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600">Tahun Ini</button>
+            </div>
+
+            <button onclick="toggleModal('modalPribadi')"
+              class="hidden sm:inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              + Catat Keuangan Pribadi
+            </button>
+          </div>
+
+          <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <select id="pCustomMonth" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2">
+              <option value="">Bulan...</option>
+              <option value="ALL">Semua Bulan</option>
+              <option value="01">Jan</option><option value="02">Feb</option><option value="03">Mar</option>
+              <option value="04">Apr</option><option value="05">Mei</option><option value="06">Jun</option>
+              <option value="07">Jul</option><option value="08">Agu</option><option value="09">Sep</option>
+              <option value="10">Okt</option><option value="11">Nov</option><option value="12">Des</option>
+            </select>
+            <select id="pCustomYear" onchange="setPribadiCustomMonth()" class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2">
               <option value="2025">2025</option>
               <option value="2026" selected>2026</option>
               <option value="2027">2027</option>
             </select>
+            <input type="date" id="pCustomDate" onchange="setPribadiCustomDate(this.value)"
+              class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-2" title="Cek tanggal spesifik" />
           </div>
-
-          <input type="date" id="pCustomDate" onchange="setPribadiCustomDate(this.value)"
-            class="text-xs font-semibold bg-slate-100 border border-slate-200 rounded-xl px-2.5 py-1.5" title="Cek tanggal spesifik" />
         </div>
 
-        <button onclick="toggleModal('modalPribadi')"
-          class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
-          + Catat Keuangan Pribadi
+        <!-- KPI Pribadi -->
+        <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase truncate">Masuk (<span id="pLabelPeriode">Bulan Ini</span>)</p>
+            <p id="pKpiMasuk" class="text-base sm:text-xl font-extrabold text-emerald-600 mt-1 tabular-nums truncate">Rp0</p>
+          </div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase">Keluar Periode</p>
+            <p id="pKpiKeluar" class="text-base sm:text-xl font-extrabold text-rose-600 mt-1 tabular-nums truncate">Rp0</p>
+          </div>
+          <div class="bg-white p-3.5 sm:p-4 rounded-2xl shadow-sm border border-slate-200/70">
+            <p class="text-[10px] sm:text-[11px] font-bold text-slate-400 uppercase">Selisih Periode</p>
+            <p id="pKpiSelisih" class="text-base sm:text-xl font-extrabold text-slate-900 mt-1 tabular-nums truncate">Rp0</p>
+          </div>
+          <div class="bg-gradient-to-br from-emerald-600 to-teal-900 text-white p-3.5 sm:p-4 rounded-2xl shadow-md">
+            <p class="text-[10px] sm:text-[11px] font-bold text-emerald-100 uppercase">Total Saldo Pribadi</p>
+            <p id="pKpiSaldoTotal" class="text-base sm:text-xl font-extrabold mt-1 tabular-nums truncate">Rp0</p>
+            <p class="text-[11px] text-emerald-100/90 mt-1">Akumulasi semua akun</p>
+          </div>
+        </div>
+
+        <!-- Saldo per Akun Pribadi + Grafik Kategori -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <h2 class="text-sm font-bold text-slate-800 mb-3">💳 Saldo per Akun Pribadi</h2>
+            <div id="pSaldoAkunList" class="space-y-2.5 text-xs"></div>
+          </div>
+
+          <div class="lg:col-span-2 bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200/70">
+            <h2 class="text-sm font-bold text-slate-800 mb-3">Pengeluaran Pribadi per Kategori</h2>
+            <div class="h-56">
+              <canvas id="pribadiChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Riwayat Transaksi Pribadi -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
+          <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-bold text-slate-800">Riwayat Transaksi Pribadi</h2>
+            <input id="pribadiSearchInput" oninput="renderPribadi()" type="text" placeholder="Cari deskripsi / kategori..."
+              class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 w-full sm:w-56 focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div id="pribadiCardsBody" class="md:hidden divide-y divide-slate-100"></div>
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
+                <tr>
+                  <th class="py-3 px-4">Tanggal</th>
+                  <th class="py-3 px-4">Kategori</th>
+                  <th class="py-3 px-4">Deskripsi</th>
+                  <th class="py-3 px-4">Metode</th>
+                  <th class="py-3 px-4 text-right">Nominal</th>
+                  <th class="py-3 px-3 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="pribadiTableBody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ========== BOTTOM NAVIGATION BAR (KHUSUS HP < md) ========== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] pb-safe">
+      <div class="grid grid-cols-5 items-center px-1 pt-1.5">
+        <button onclick="navigateTo('vendor', 'secOverview')" id="bNavVendor"
+          class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-indigo-600">
+          <span class="text-lg leading-none">📊</span>
+          <span class="text-[10px] font-bold mt-1">Vendor</span>
+        </button>
+
+        <button onclick="navigateTo('vendor', 'secFee')" id="bNavFee"
+          class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg leading-none">👥</span>
+          <span class="text-[10px] font-semibold mt-1">Fee Tim</span>
+        </button>
+
+        <div class="flex justify-center -mt-6">
+          <button onclick="openQuickAddModal()"
+            class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center text-2xl font-bold ring-4 ring-white transition" aria-label="Catat Transaksi">
+            ＋
+          </button>
+        </div>
+
+        <button onclick="navigateTo('vendor', 'secPiutang')" id="bNavPiutang"
+          class="bottom-nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg leading-none">🧾</span>
+          <span class="text-[10px] font-semibold mt-1">Piutang</span>
+        </button>
+
+        <button onclick="navigateTo('pribadi')" id="bNavPribadi"
+          class="hidden bottom-nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg leading-none">👤</span>
+          <span class="text-[10px] font-semibold mt-1">Pribadi</span>
+        </button>
+
+        <button onclick="navigateTo('vendor', 'secMutasi')" id="bNavMutasiAlt"
+          class="hidden bottom-nav-btn flex flex-col items-center justify-center py-1 text-slate-400">
+          <span class="text-lg leading-none">⇄</span>
+          <span class="text-[10px] font-semibold mt-1">Mutasi</span>
         </button>
       </div>
+    </nav>
+  </div>
 
-      <!-- KPI Pribadi -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Pemasukan (<span id="pLabelPeriode">Bulan Ini</span>)</p>
-          <p id="pKpiMasuk" class="text-lg sm:text-xl font-extrabold text-emerald-600 mt-1">Rp0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Pengeluaran Periode</p>
-          <p id="pKpiKeluar" class="text-lg sm:text-xl font-extrabold text-rose-600 mt-1">Rp0</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-200/70">
-          <p class="text-[11px] font-semibold text-slate-500 uppercase">Selisih Periode</p>
-          <p id="pKpiSelisih" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Rp0</p>
-        </div>
-        <div class="bg-gradient-to-br from-emerald-600 to-teal-900 text-white p-4 rounded-2xl shadow-md">
-          <p class="text-[11px] font-semibold text-emerald-100 uppercase">Total Saldo Pribadi</p>
-          <p id="pKpiSaldoTotal" class="text-lg sm:text-xl font-extrabold mt-1">Rp0</p>
-          <p class="text-[11px] text-emerald-100 mt-1">Akumulasi semua akun</p>
-        </div>
+  <!-- ==================== MODAL QUICK ADD (TOMBOL + DI HP) ==================== -->
+  <div id="modalQuickAdd" onclick="if(event.target===this) toggleModal('modalQuickAdd')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 pb-safe shadow-2xl space-y-2.5 animate-sheet">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2 sm:hidden"></div>
+      <div class="flex justify-between items-center pb-1">
+        <h3 class="font-extrabold text-sm text-slate-900">Catat Cepat</h3>
+        <button onclick="toggleModal('modalQuickAdd')" class="text-slate-400 hover:text-slate-700 font-bold text-base">✕</button>
       </div>
-
-      <!-- Saldo per Akun Pribadi + Grafik Kategori -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
-          <h2 class="text-sm font-bold text-slate-800 mb-3">Saldo per Akun Pribadi</h2>
-          <div id="pSaldoAkunList" class="space-y-2.5 text-xs"></div>
+      <button onclick="toggleModal('modalQuickAdd'); toggleModal('modalVendor')"
+        class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-left transition">
+        <span class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center text-lg shrink-0">💸</span>
+        <div>
+          <div class="font-bold text-xs text-slate-900">Transaksi Vendor</div>
+          <div class="text-[11px] text-slate-500">Kas Keluar operasional / Pemasukan non-booking</div>
         </div>
-
-        <div class="lg:col-span-2 bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
-          <h2 class="text-sm font-bold text-slate-800 mb-3">Pengeluaran Pribadi per Kategori</h2>
-          <div class="h-56">
-            <canvas id="pribadiChart"></canvas>
-          </div>
+      </button>
+      <button onclick="toggleModal('modalQuickAdd'); openMutasiModal('Transfer')"
+        class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-left transition">
+        <span class="w-10 h-10 rounded-xl bg-slate-800 text-white flex items-center justify-center text-lg shrink-0">⇄</span>
+        <div>
+          <div class="font-bold text-xs text-slate-900">Mutasi Antar Rekening</div>
+          <div class="text-[11px] text-slate-500">Cairkan BRI Merchant → Ops / sisihkan Profit</div>
         </div>
-      </div>
-
-      <!-- Riwayat Transaksi Pribadi (dengan Pencarian & Hapus) -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/70 overflow-hidden">
-        <div class="p-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-sm font-bold text-slate-800">Riwayat Transaksi Pribadi</h2>
-          <input id="pribadiSearchInput" oninput="renderPribadi()" type="text" placeholder="Cari deskripsi / kategori..."
-            class="text-xs bg-slate-100 border border-slate-200 rounded-xl px-3 py-1.5 w-44 sm:w-56" />
+      </button>
+      <button id="quickAddPriveBtn" onclick="toggleModal('modalQuickAdd'); openMutasiModal('Prive')"
+        class="hidden w-full flex items-center gap-3 p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 text-left transition">
+        <span class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center text-lg shrink-0">🏦</span>
+        <div>
+          <div class="font-bold text-xs text-slate-900">Tarik Prive Owner (1-Klik)</div>
+          <div class="text-[11px] text-slate-500">Potong kas vendor & otomatis masuk Pribadi</div>
         </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs">
-            <thead class="bg-slate-50 text-slate-500 font-semibold border-b">
-              <tr>
-                <th class="py-3 px-4">Tanggal</th>
-                <th class="py-3 px-4">Kategori</th>
-                <th class="py-3 px-4">Deskripsi</th>
-                <th class="py-3 px-4">Metode</th>
-                <th class="py-3 px-4 text-right">Nominal</th>
-                <th class="py-3 px-3 text-center"></th>
-              </tr>
-            </thead>
-            <tbody id="pribadiTableBody" class="divide-y divide-slate-100"></tbody>
-          </table>
+      </button>
+      <button id="quickAddPribadiBtn" onclick="toggleModal('modalQuickAdd'); toggleModal('modalPribadi')"
+        class="hidden w-full flex items-center gap-3 p-3.5 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-left transition">
+        <span class="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-lg shrink-0">👤</span>
+        <div>
+          <div class="font-bold text-xs text-slate-900">Keuangan Pribadi</div>
+          <div class="text-[11px] text-slate-500">Catat pengeluaran atau pemasukan pribadi</div>
         </div>
-      </div>
-    </main>
+      </button>
+    </div>
   </div>
 
   <!-- ==================== MODAL INPUT VENDOR ==================== -->
-  <div id="modalVendor" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="modalVendor" onclick="if(event.target===this) toggleModal('modalVendor')" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-safe shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto animate-sheet">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-2 sm:hidden"></div>
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Catat Transaksi Vendor</h3>
+        <h3 class="font-extrabold text-base">Catat Transaksi Vendor</h3>
         <button onclick="toggleModal('modalVendor')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <div class="space-y-3 text-xs">
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Jenis Transaksi</label>
-          <select id="vFormJenis" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold">
+          <select id="vFormJenis" onchange="toggleVendorKategori()" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-semibold">
             <option value="KELUAR">Pengeluaran Vendor (Kas Keluar)</option>
             <option value="MASUK">Pemasukan Non-Booking (Kas Masuk)</option>
           </select>
@@ -475,8 +694,8 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="font-semibold text-slate-600 block mb-1">Kategori (jika Pengeluaran)</label>
+        <div id="vKategoriWrap">
+          <label class="font-semibold text-slate-600 block mb-1">Kategori</label>
           <select id="vFormKategori" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5">
             <option value="Transportasi/Bensin">Transportasi/Bensin</option>
             <option value="Konsumsi">Konsumsi</option>
@@ -493,21 +712,22 @@
         </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
-          <input type="number" id="vFormNominal" placeholder="50000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+          <input type="number" inputmode="numeric" id="vFormNominal" placeholder="50000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold text-sm" />
         </div>
       </div>
       <button onclick="submitVendorTx()" id="vSubmitBtn"
-        class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        class="w-full bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition">
         Simpan Transaksi Vendor
       </button>
     </div>
   </div>
 
   <!-- ==================== MODAL MUTASI / TARIK PRIVE ==================== -->
-  <div id="modalMutasi" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="modalMutasi" onclick="if(event.target===this) toggleModal('modalMutasi')" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-safe shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto animate-sheet">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-2 sm:hidden"></div>
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Mutasi Rekening / Tarik Prive</h3>
+        <h3 class="font-extrabold text-base">Mutasi Rekening / Tarik Prive</h3>
         <button onclick="toggleModal('modalMutasi')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <div class="space-y-3 text-xs">
@@ -539,7 +759,7 @@
         </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
-          <input type="number" id="mFormNominal" placeholder="1500000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+          <input type="number" inputmode="numeric" id="mFormNominal" placeholder="1500000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold text-sm" />
         </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Keterangan</label>
@@ -547,17 +767,18 @@
         </div>
       </div>
       <button onclick="submitMutasiOrPrive()" id="mSubmitBtn"
-        class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        class="w-full bg-slate-900 hover:bg-slate-800 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition">
         Simpan Mutasi
       </button>
     </div>
   </div>
 
   <!-- ==================== MODAL INPUT PRIBADI ==================== -->
-  <div id="modalPribadi" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-3xl p-6 shadow-2xl space-y-4">
+  <div id="modalPribadi" onclick="if(event.target===this) toggleModal('modalPribadi')" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl p-6 pb-safe shadow-2xl space-y-4 max-h-[92dvh] overflow-y-auto animate-sheet">
+      <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-2 sm:hidden"></div>
       <div class="flex justify-between items-center">
-        <h3 class="font-bold text-base">Catat Keuangan Pribadi</h3>
+        <h3 class="font-extrabold text-base">Catat Keuangan Pribadi</h3>
         <button onclick="toggleModal('modalPribadi')" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <div class="space-y-3 text-xs">
@@ -602,11 +823,11 @@
         </div>
         <div>
           <label class="font-semibold text-slate-600 block mb-1">Nominal (Rp)</label>
-          <input type="number" id="pFormNominal" placeholder="35000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold" />
+          <input type="number" inputmode="numeric" id="pFormNominal" placeholder="35000" class="w-full bg-slate-100 border border-slate-200 rounded-xl px-3 py-2.5 font-bold text-sm" />
         </div>
       </div>
       <button onclick="submitPersonalTx()" id="pSubmitBtn"
-        class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3 rounded-2xl text-xs shadow-md transition">
+        class="w-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-3.5 rounded-2xl text-xs shadow-md transition">
         Simpan Transaksi Pribadi
       </button>
     </div>
@@ -636,6 +857,18 @@
     const VENDOR_ACCOUNTS = ['Rekening Operasional', 'BRI Merchant', 'Tunai', 'Rekening Profit & Dana Alat'];
     const PERSONAL_ACCOUNTS = ['Rekening Pribadi', 'E-Wallet Pribadi', 'Tunai Pribadi'];
 
+    // Fallback otomatis logo: cek /logo.png -> ./logo.png -> monogram SVG
+    function handleLogoFallback(img) {
+      if (!img.dataset.retried) {
+        img.dataset.retried = '1';
+        img.src = './logo.png';
+        return;
+      }
+      img.classList.add('hidden');
+      const fb = img.parentElement.querySelector('.logo-fallback');
+      if (fb) fb.classList.remove('hidden');
+    }
+
     window.onload = function() {
       if (currentPin) {
         document.getElementById('pinInput').value = currentPin;
@@ -647,6 +880,15 @@
       return String(str || '').replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[s]));
+    }
+
+    function escAttr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     }
 
     function formatRp(n) {
@@ -667,7 +909,7 @@
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
     }
 
     function toggleModal(id) {
@@ -679,6 +921,18 @@
           if (inp) inp.value = appData.today;
         });
       }
+    }
+
+    function openQuickAddModal() {
+      const isOwner = appData && appData.role === 'OWNER';
+      document.getElementById('quickAddPribadiBtn').classList.toggle('hidden', !isOwner);
+      document.getElementById('quickAddPriveBtn').classList.toggle('hidden', !isOwner);
+      toggleModal('modalQuickAdd');
+    }
+
+    function toggleVendorKategori() {
+      const isMasuk = document.getElementById('vFormJenis').value === 'MASUK';
+      document.getElementById('vKategoriWrap').classList.toggle('hidden', isMasuk);
     }
 
     function openMutasiModal(defaultJenis) {
@@ -775,9 +1029,15 @@
       document.getElementById('loginScreen').classList.remove('hidden');
     }
 
+    function setLoadingBtns(ids, disabled) {
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+      });
+    }
+
     async function refreshData() {
-      const btn = document.getElementById('refreshBtn');
-      btn.disabled = true;
+      setLoadingBtns(['refreshBtnDesktop', 'refreshBtnMobile'], true);
       showToast('Memperbarui data...');
       try {
         appData = await callApi('getDashboard');
@@ -787,13 +1047,12 @@
       } catch (err) {
         showToast('❌ Gagal memuat ulang: ' + err.message);
       } finally {
-        btn.disabled = false;
+        setLoadingBtns(['refreshBtnDesktop', 'refreshBtnMobile'], false);
       }
     }
 
     async function triggerWebSync() {
-      const btn = document.getElementById('syncBtn');
-      btn.disabled = true;
+      setLoadingBtns(['syncBtnDesktop', 'syncBtnMobile'], true);
       showToast('⏳ Menyinkronkan Sheet Booking...');
       try {
         appData = await callApi('runSync');
@@ -802,7 +1061,7 @@
       } catch (err) {
         showToast('❌ Gagal sync: ' + err.message);
       } finally {
-        btn.disabled = false;
+        setLoadingBtns(['syncBtnDesktop', 'syncBtnMobile'], false);
       }
     }
 
@@ -820,30 +1079,76 @@
     function initAppUI() {
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('appScreen').classList.remove('hidden');
-      document.getElementById('roleBadge').textContent = appData.role;
+      document.getElementById('roleBadgeDesktop').textContent = appData.role;
+      document.getElementById('roleBadgeMobile').textContent = appData.role;
 
       const curYear = appData.today.slice(0, 4);
       ensureYearOption('vFilterYear', curYear);
       ensureYearOption('pCustomYear', curYear);
 
-      document.getElementById('tabBtnPribadi').classList.toggle('hidden', appData.role !== 'OWNER');
+      const isOwner = appData.role === 'OWNER';
+      document.getElementById('navPribadiSection').classList.toggle('hidden', !isOwner);
+      document.getElementById('tabBtnPribadiTablet').classList.toggle('hidden', !isOwner);
+      document.getElementById('bNavPribadi').classList.toggle('hidden', !isOwner);
+      document.getElementById('bNavMutasiAlt').classList.toggle('hidden', isOwner);
 
       renderVendor();
-      if (appData.role === 'OWNER') renderPribadi();
+      if (isOwner) renderPribadi();
     }
 
-    function switchTab(tab) {
+    function navigateTo(tab, sectionId) {
+      switchTab(tab, sectionId);
+      if (sectionId) {
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 40);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function switchTab(tab, sectionId = '') {
       const isVendor = tab === 'vendor';
       document.getElementById('viewVendor').classList.toggle('hidden', !isVendor);
       document.getElementById('viewPribadi').classList.toggle('hidden', isVendor);
 
-      document.getElementById('tabBtnVendor').className = isVendor
-        ? 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
-        : 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      // Tablet tab buttons
+      document.getElementById('tabBtnVendorTablet').className = isVendor
+        ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
+        : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      document.getElementById('tabBtnPribadiTablet').className = (!isVendor ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition' : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition') + (appData && appData.role === 'OWNER' ? '' : ' hidden');
 
-      document.getElementById('tabBtnPribadi').className = !isVendor
-        ? 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
-        : 'flex-1 sm:flex-none px-5 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
+      // Desktop sidebar active highlight
+      document.querySelectorAll('.side-nav-btn').forEach(btn => {
+        btn.className = 'side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      });
+      const sideMap = {
+        secOverview: 'navVendor', secFee: 'navFee', secPiutang: 'navPiutang',
+        secKas: 'navKas', secMutasi: 'navMutasi'
+      };
+      const activeSideId = isVendor ? (sideMap[sectionId] || 'navVendor') : 'navPribadi';
+      const activeSideEl = document.getElementById(activeSideId);
+      if (activeSideEl) {
+        activeSideEl.className = 'side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-white transition ' + (isVendor ? 'bg-indigo-600' : 'bg-emerald-600');
+      }
+
+      // Mobile bottom nav active highlight
+      document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
+        btn.classList.remove('text-indigo-600', 'text-emerald-600');
+        btn.classList.add('text-slate-400');
+      });
+      let activeBottomId = 'bNavVendor';
+      if (!isVendor) activeBottomId = 'bNavPribadi';
+      else if (sectionId === 'secFee') activeBottomId = 'bNavFee';
+      else if (sectionId === 'secPiutang') activeBottomId = 'bNavPiutang';
+      else if (sectionId === 'secMutasi') activeBottomId = 'bNavMutasiAlt';
+
+      const activeBottomEl = document.getElementById(activeBottomId);
+      if (activeBottomEl) {
+        activeBottomEl.classList.remove('text-slate-400');
+        activeBottomEl.classList.add(isVendor ? 'text-indigo-600' : 'text-emerald-600');
+      }
     }
 
     function toggleShowAll(type) {
@@ -915,8 +1220,8 @@
         return `
           <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70">
             <p class="text-[11px] font-bold text-slate-600 truncate">${escHtml(nama)}</p>
-            <p class="text-base font-extrabold ${saldo < 0 ? 'text-rose-600' : 'text-slate-900'} mt-1">${formatRp(saldo)}</p>
-            <div class="text-[10px] mt-1.5 pt-1.5 border-t border-slate-200/70 space-y-0.5">
+            <p class="text-base font-extrabold tabular-nums ${saldo < 0 ? 'text-rose-600' : 'text-slate-900'} mt-1">${formatRp(saldo)}</p>
+            <div class="text-[10px] mt-1.5 pt-1.5 border-t border-slate-200/70 space-y-0.5 tabular-nums">
               <div class="flex justify-between"><span class="text-slate-400">Masuk:</span><span class="text-emerald-600 font-semibold">+${formatRp(v.masuk)}</span></div>
               <div class="flex justify-between"><span class="text-slate-400">Ops+Fee:</span><span class="text-rose-600 font-semibold">-${formatRp(totalOut)}</span></div>
               ${v.mutasiNet !== 0 ? `<div class="flex justify-between"><span class="text-slate-400">Mutasi/Prive:</span><span class="${v.mutasiNet > 0 ? 'text-indigo-600' : 'text-amber-700'} font-semibold">${v.mutasiNet > 0 ? '+' : ''}${formatRp(v.mutasiNet)}</span></div>` : ''}
@@ -924,10 +1229,10 @@
           </div>`;
       }).join('');
 
-      document.getElementById('badgeTotalKasRiil').textContent = 'Total Kas Riil: ' + formatRp(totalKasRiil);
+      document.getElementById('badgeTotalKasRiil').textContent = 'Total Kas: ' + formatRp(totalKasRiil);
       const priveBadge = document.getElementById('badgeTotalPrive');
       if (totalPriveAll > 0) {
-        priveBadge.textContent = 'Total Prive: ' + formatRp(totalPriveAll);
+        priveBadge.textContent = 'Prive: ' + formatRp(totalPriveAll);
         priveBadge.classList.remove('hidden');
       } else {
         priveBadge.classList.add('hidden');
@@ -944,10 +1249,10 @@
       const unpaidEntries = Object.entries(unpaidMap).sort((a, b) => b[1] - a[1]);
       document.getElementById('unpaidSummaryList').innerHTML = unpaidEntries.length
         ? unpaidEntries.map(([nama, nom]) => `
-            <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-indigo-50 transition"
-                 onclick="filterFeeByName(${JSON.stringify(nama)})">
+            <div class="flex items-center justify-between p-2.5 bg-slate-50 rounded-xl border border-slate-100 cursor-pointer hover:bg-indigo-50 active:scale-[0.99] transition"
+                 onclick="filterFeeByName('${escAttr(nama)}')">
               <span class="font-bold text-slate-700">${escHtml(nama)}</span>
-              <span class="font-extrabold text-rose-600">${formatRp(nom)}</span>
+              <span class="font-extrabold text-rose-600 tabular-nums">${formatRp(nom)}</span>
             </div>`).join('')
         : '<p class="text-slate-400 text-center py-6">✅ Semua fee tim sudah lunas!</p>';
 
@@ -983,12 +1288,13 @@
       const bulkBtn = document.getElementById('bulkPayBtn');
       if (lastVisibleUnpaidFees.length > 0) {
         const bulkTotal = lastVisibleUnpaidFees.reduce((s, r) => s + r.nominal, 0);
-        bulkBtn.textContent = `✅ Bayar Semua Unpaid (${lastVisibleUnpaidFees.length} sesi • ${formatRp(bulkTotal)})`;
+        bulkBtn.textContent = `✅ Bayar Semua (${lastVisibleUnpaidFees.length} • ${formatRp(bulkTotal)})`;
         bulkBtn.classList.remove('hidden');
       } else {
         bulkBtn.classList.add('hidden');
       }
 
+      // Fee Desktop Table
       document.getElementById('feeTableBody').innerHTML = feeTableRows.length
         ? feeTableRows.slice(0, 80).map(r => {
             const isPaid = r.status.toLowerCase() === 'paid';
@@ -997,7 +1303,7 @@
                 <td class="py-2.5 px-4 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
                 <td class="py-2.5 px-4 font-bold text-slate-800">${escHtml(r.tim)}</td>
                 <td class="py-2.5 px-4">${escHtml(r.klien)} <span class="text-slate-400">(${escHtml(r.paket)})</span></td>
-                <td class="py-2.5 px-4 text-right font-bold">${formatRp(r.nominal)}</td>
+                <td class="py-2.5 px-4 text-right font-bold tabular-nums">${formatRp(r.nominal)}</td>
                 <td class="py-2.5 px-4 text-center">
                   <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
                     ${escHtml(r.status)}
@@ -1012,21 +1318,62 @@
           }).join('')
         : '<tr><td colspan="6" class="py-6 text-center text-slate-400">Tidak ada data fee pada filter ini.</td></tr>';
 
-      // Tabel Kas Masuk (dengan Pencarian, Lihat Semua & Hapus non-booking)
+      // Fee Mobile Cards
+      document.getElementById('feeCardsBody').innerHTML = feeTableRows.length
+        ? feeTableRows.slice(0, 60).map(r => {
+            const isPaid = r.status.toLowerCase() === 'paid';
+            return `
+              <div class="p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="font-extrabold text-xs text-slate-900">${escHtml(r.tim)}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${escHtml(r.status)}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-0.5 truncate">${escHtml(r.klien)} • <span class="text-slate-400">${escHtml(r.paket)}</span></p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${escHtml(r.tanggal)}${isPaid && r.akunBayar ? ' • via ' + escHtml(r.akunBayar) : ''}</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-xs font-extrabold text-slate-900 tabular-nums">${formatRp(r.nominal)}</p>
+                    ${!isPaid
+                      ? `<button onclick="markFeePaid(${r.rowIndex}, this)" class="mt-1.5 bg-indigo-600 active:scale-95 disabled:opacity-50 text-white text-[10px] font-bold px-3 py-1.5 rounded-xl">Tandai Paid</button>`
+                      : `<p class="text-[10px] text-emerald-600 font-semibold mt-1">${escHtml(r.tglBayar || 'Lunas')}</p>`}
+                  </div>
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="p-6 text-center text-xs text-slate-400">Tidak ada data fee pada filter ini.</div>';
+
+      // KAS MASUK (Table + Mobile Cards)
       const masukQ = document.getElementById('masukSearchInput').value.trim().toLowerCase();
       const masukSearched = masukFiltered.filter(r =>
         !masukQ || r.klien.toLowerCase().includes(masukQ) || r.paket.toLowerCase().includes(masukQ) || r.metode.toLowerCase().includes(masukQ)
       );
       const masukLimit = showAllState.masuk ? masukSearched.length : 20;
-      document.getElementById('masukTableBody').innerHTML = masukSearched.slice(0, masukLimit).map(r => `
+      const masukSlice = masukSearched.slice(0, masukLimit);
+
+      document.getElementById('masukTableBody').innerHTML = masukSlice.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
           <td class="py-2.5 px-3"><div class="font-semibold text-slate-800">${escHtml(r.klien)}</div><div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.tipe)} • ${escHtml(r.metode)}</div></td>
-          <td class="py-2.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap">+${formatRp(r.nominal)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-emerald-600 whitespace-nowrap tabular-nums">+${formatRp(r.nominal)}</td>
           <td class="py-2.5 px-2 text-center">
-            ${!r.isBookingRef ? `<button onclick="deleteTx('masuk', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.klien)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
+            ${!r.isBookingRef ? `<button onclick="deleteTx('masuk', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.klien)}')" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
           </td>
         </tr>`).join('') || '<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+
+      document.getElementById('masukCardsBody').innerHTML = masukSlice.map(r => `
+        <div class="p-3.5 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escHtml(r.klien)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${escHtml(r.tanggal)} • ${escHtml(r.paket)} • ${escHtml(r.tipe)}</p>
+            <p class="text-[10px] text-slate-400">${escHtml(r.metode)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-emerald-600 tabular-nums">+${formatRp(r.nominal)}</span>
+            ${!r.isBookingRef ? `<button onclick="deleteTx('masuk', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.klien)}')" class="text-slate-300 hover:text-rose-600 text-xs font-bold p-1">✕</button>` : ''}
+          </div>
+        </div>`).join('') || '<div class="p-5 text-center text-xs text-slate-400">Belum ada data</div>';
 
       const masukWrap = document.getElementById('masukShowAllWrap');
       if (masukSearched.length > 20) {
@@ -1038,21 +1385,36 @@
         masukWrap.classList.add('hidden');
       }
 
-      // Tabel Kas Keluar (dengan Pencarian, Lihat Semua & Hapus)
+      // KAS KELUAR (Table + Mobile Cards)
       const keluarQ = document.getElementById('keluarSearchInput').value.trim().toLowerCase();
       const keluarSearched = keluarFiltered.filter(r =>
         !keluarQ || r.deskripsi.toLowerCase().includes(keluarQ) || r.kategori.toLowerCase().includes(keluarQ) || r.metode.toLowerCase().includes(keluarQ)
       );
       const keluarLimit = showAllState.keluar ? keluarSearched.length : 20;
-      document.getElementById('keluarTableBody').innerHTML = keluarSearched.slice(0, keluarLimit).map(r => `
+      const keluarSlice = keluarSearched.slice(0, keluarLimit);
+
+      document.getElementById('keluarTableBody').innerHTML = keluarSlice.map(r => `
         <tr class="hover:bg-slate-50">
           <td class="py-2.5 px-3 whitespace-nowrap text-slate-500">${escHtml(r.tanggal)}</td>
           <td class="py-2.5 px-3"><div class="font-semibold text-slate-800">${escHtml(r.deskripsi)}</div><div class="text-[10px] text-slate-400">${escHtml(r.kategori)} • ${escHtml(r.metode)}</div></td>
-          <td class="py-2.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap">-${formatRp(r.nominal)}</td>
+          <td class="py-2.5 px-3 text-right font-bold text-rose-600 whitespace-nowrap tabular-nums">-${formatRp(r.nominal)}</td>
           <td class="py-2.5 px-2 text-center">
-            <button onclick="deleteTx('keluar', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.deskripsi)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
+            <button onclick="deleteTx('keluar', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.deskripsi)}')" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
           </td>
         </tr>`).join('') || '<tr><td colspan="4" class="py-5 text-center text-slate-400">Belum ada data</td></tr>';
+
+      document.getElementById('keluarCardsBody').innerHTML = keluarSlice.map(r => `
+        <div class="p-3.5 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-slate-800 truncate">${escHtml(r.deskripsi)}</p>
+            <p class="text-[10px] text-slate-400 mt-0.5">${escHtml(r.tanggal)} • ${escHtml(r.kategori)}</p>
+            <p class="text-[10px] text-slate-400">${escHtml(r.metode)}</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="text-xs font-extrabold text-rose-600 tabular-nums">-${formatRp(r.nominal)}</span>
+            <button onclick="deleteTx('keluar', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.deskripsi)}')" class="text-slate-300 hover:text-rose-600 text-xs font-bold p-1">✕</button>
+          </div>
+        </div>`).join('') || '<div class="p-5 text-center text-xs text-slate-400">Belum ada data</div>';
 
       const keluarWrap = document.getElementById('keluarShowAllWrap');
       if (keluarSearched.length > 20) {
@@ -1064,7 +1426,7 @@
         keluarWrap.classList.add('hidden');
       }
 
-      // Riwayat Mutasi & Prive
+      // RIWAYAT MUTASI & PRIVE (Table + Mobile Cards)
       const mutasiFiltered = (appData.mutasi || []).filter(r => matchFilter(r.bulan));
       document.getElementById('mutasiTableBody').innerHTML = mutasiFiltered.length
         ? mutasiFiltered.map(r => {
@@ -1080,13 +1442,35 @@
                 </td>
                 <td class="py-2.5 px-4 font-semibold text-slate-700">${escHtml(r.dariAkun)} → ${escHtml(r.keAkun)}</td>
                 <td class="py-2.5 px-4 text-slate-500">${escHtml(r.keterangan)}</td>
-                <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap">${formatRp(r.nominal)}</td>
+                <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap tabular-nums">${formatRp(r.nominal)}</td>
                 <td class="py-2.5 px-3 text-center">
-                  ${canDel ? `<button onclick="deleteTx('mutasi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.jenis + ': ' + r.keterangan)}, ${isPrive})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
+                  ${canDel ? `<button onclick="deleteTx('mutasi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.jenis + ': ' + r.keterangan)}', ${isPrive})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>` : ''}
                 </td>
               </tr>`;
           }).join('')
         : '<tr><td colspan="6" class="py-5 text-center text-slate-400">Belum ada catatan mutasi / prive pada periode ini.</td></tr>';
+
+      document.getElementById('mutasiCardsBody').innerHTML = mutasiFiltered.length
+        ? mutasiFiltered.map(r => {
+            const isPrive = r.jenis.toLowerCase() === 'prive';
+            const canDel = !isPrive || appData.role === 'OWNER';
+            return `
+              <div class="p-3.5 flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="px-2 py-0.5 rounded-full text-[9px] font-bold ${isPrive ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-700'}">${escHtml(r.jenis)}</span>
+                    <span class="text-[10px] text-slate-400">${escHtml(r.tanggal)}</span>
+                  </div>
+                  <p class="text-xs font-bold text-slate-800 mt-1">${escHtml(r.dariAkun)} → ${escHtml(r.keAkun)}</p>
+                  <p class="text-[10px] text-slate-500 mt-0.5">${escHtml(r.keterangan)}</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  <span class="text-xs font-extrabold text-slate-900 tabular-nums">${formatRp(r.nominal)}</span>
+                  ${canDel ? `<button onclick="deleteTx('mutasi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.jenis + ': ' + r.keterangan)}', ${isPrive})" class="text-slate-300 hover:text-rose-600 text-xs font-bold p-1">✕</button>` : ''}
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="p-5 text-center text-xs text-slate-400">Belum ada catatan mutasi / prive pada periode ini.</div>';
 
       renderPiutang();
       const chartYear = year === 'ALL' ? appData.today.slice(0, 4) : year;
@@ -1102,6 +1486,7 @@
       const totalSisa = list.reduce((s, r) => s + r.sisaTagihan, 0);
       document.getElementById('badgeTotalPiutang').textContent = `${list.length} klien • ${formatRp(totalSisa)}`;
 
+      // Desktop Table
       document.getElementById('piutangTableBody').innerHTML = list.length
         ? list.map(r => {
             const waNum = formatWaPhone(r.noWa);
@@ -1115,9 +1500,9 @@
                   <div class="font-semibold text-slate-800">${escHtml(r.klien)}</div>
                   <div class="text-[10px] text-slate-400">${escHtml(r.paket)} • ${escHtml(r.status)} (${escHtml(r.tab)})</div>
                 </td>
-                <td class="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap">${formatRp(r.totalTagihan)}</td>
-                <td class="py-2.5 px-4 text-right text-emerald-600 font-semibold whitespace-nowrap">${formatRp(r.sudahDibayar)}</td>
-                <td class="py-2.5 px-4 text-right text-amber-700 font-extrabold whitespace-nowrap">${formatRp(r.sisaTagihan)}</td>
+                <td class="py-2.5 px-4 text-right text-slate-500 whitespace-nowrap tabular-nums">${formatRp(r.totalTagihan)}</td>
+                <td class="py-2.5 px-4 text-right text-emerald-600 font-semibold whitespace-nowrap tabular-nums">${formatRp(r.sudahDibayar)}</td>
+                <td class="py-2.5 px-4 text-right text-amber-700 font-extrabold whitespace-nowrap tabular-nums">${formatRp(r.sisaTagihan)}</td>
                 <td class="py-2.5 px-4 text-center">
                   ${waNum
                     ? `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener" class="inline-block bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold px-2.5 py-1 rounded-lg">💬 WA</a>`
@@ -1126,11 +1511,45 @@
               </tr>`;
           }).join('')
         : '<tr><td colspan="6" class="py-5 text-center text-slate-400">✅ Tidak ada piutang klien (atau klik Sync Booking untuk memperbarui).</td></tr>';
+
+      // Mobile Cards
+      document.getElementById('piutangCardsBody').innerHTML = list.length
+        ? list.map(r => {
+            const waNum = formatWaPhone(r.noWa);
+            const waText = encodeURIComponent(
+              `Halo Kak ${r.klien.split(' (')[0]}, kami dari Eterluck Graduation ingin mengonfirmasi sisa pelunasan paket ${r.paket} (jadwal ${r.tanggal}) sebesar ${formatRp(r.sisaTagihan)}. Terima kasih!`
+            );
+            const pct = r.totalTagihan > 0 ? Math.min(100, Math.round((r.sudahDibayar / r.totalTagihan) * 100)) : 0;
+            return `
+              <div class="p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0">
+                    <p class="text-xs font-extrabold text-slate-900 truncate">${escHtml(r.klien)}</p>
+                    <p class="text-[10px] text-slate-400 mt-0.5">${escHtml(r.tanggal)} • ${escHtml(r.paket)} (${escHtml(r.tab)})</p>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <p class="text-[10px] text-slate-400">Sisa Tagihan</p>
+                    <p class="text-xs font-extrabold text-amber-700 tabular-nums">${formatRp(r.sisaTagihan)}</p>
+                  </div>
+                </div>
+                <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+                  <div class="bg-emerald-500 h-full rounded-full" style="width:${pct}%"></div>
+                </div>
+                <div class="flex items-center justify-between text-[10px] tabular-nums">
+                  <span class="text-slate-500">DP: <strong class="text-emerald-600">${formatRp(r.sudahDibayar)}</strong> / ${formatRp(r.totalTagihan)}</span>
+                  ${waNum
+                    ? `<a href="https://wa.me/${waNum}?text=${waText}" target="_blank" rel="noopener" class="bg-emerald-600 active:scale-95 text-white text-[10px] font-bold px-3 py-1 rounded-xl">💬 Follow-up WA</a>`
+                    : ''}
+                </div>
+              </div>`;
+          }).join('')
+        : '<div class="p-6 text-center text-xs text-slate-400">✅ Tidak ada piutang klien (atau klik Sync Booking).</div>';
     }
 
     function filterFeeByName(nama) {
       document.getElementById('feeSearchInput').value = nama;
       renderVendor();
+      navigateTo('vendor', 'secFee');
     }
 
     function copyFeeWaRecap() {
@@ -1245,7 +1664,7 @@
     }
 
     function renderVendorChart(targetYear) {
-      document.getElementById('vendorChartTitle').textContent = 'Grafik Omset Kotor vs Bersih per Bulan (' + targetYear + ')';
+      document.getElementById('vendorChartTitle').textContent = 'Grafik Omset Kotor vs Bersih (' + targetYear + ')';
       const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
       const kotorArr = Array(12).fill(0);
       const bersihArr = Array(12).fill(0);
@@ -1273,8 +1692,17 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
-          scales: { y: { beginAtZero: true, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } }
+          plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 11 } } } },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                font: { size: 10 },
+                callback: v => v >= 1000000 ? (v / 1000000) + 'jt' : (v >= 1000 ? (v / 1000) + 'k' : v)
+              }
+            },
+            x: { ticks: { font: { size: 10 } } }
+          }
         }
       });
     }
@@ -1311,7 +1739,7 @@
     // ==================== RENDER PRIBADI ====================
     function clearPribadiModeBtns() {
       document.querySelectorAll('.p-mode-btn').forEach(b => {
-        b.className = 'p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+        b.className = 'p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
       });
     }
 
@@ -1322,7 +1750,7 @@
       document.getElementById('pCustomMonth').value = '';
       clearPribadiModeBtns();
       const activeId = 'pMode' + mode.charAt(0).toUpperCase() + mode.slice(1);
-      document.getElementById(activeId).className = 'p-mode-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white';
+      document.getElementById(activeId).className = 'p-mode-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 text-white';
       renderPribadi();
     }
 
@@ -1399,7 +1827,7 @@
       document.getElementById('pSaldoAkunList').innerHTML = Object.entries(saldoAkun).map(([akun, val]) => `
         <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
           <span class="font-semibold text-slate-700">${escHtml(akun)}</span>
-          <span class="font-extrabold text-slate-900">${formatRp(val)}</span>
+          <span class="font-extrabold text-slate-900 tabular-nums">${formatRp(val)}</span>
         </div>`).join('');
 
       const pQ = document.getElementById('pribadiSearchInput').value.trim().toLowerCase();
@@ -1407,6 +1835,7 @@
         !pQ || r.deskripsi.toLowerCase().includes(pQ) || r.kategori.toLowerCase().includes(pQ) || r.metode.toLowerCase().includes(pQ)
       );
 
+      // Pribadi Desktop Table
       document.getElementById('pribadiTableBody').innerHTML = filteredTable.map(r => {
         const isMasuk = r.tipe === 'Pemasukan';
         return `
@@ -1415,15 +1844,34 @@
             <td class="py-2.5 px-4 font-semibold">${escHtml(r.kategori)}</td>
             <td class="py-2.5 px-4">${escHtml(r.deskripsi)}</td>
             <td class="py-2.5 px-4 text-slate-500">${escHtml(r.metode)}</td>
-            <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+            <td class="py-2.5 px-4 text-right font-bold whitespace-nowrap tabular-nums ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
               ${isMasuk ? '+' : '-'}${formatRp(r.nominal)}
             </td>
             <td class="py-2.5 px-3 text-center">
-              <button onclick="deleteTx('pribadi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, ${JSON.stringify(r.deskripsi)})" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
+              <button onclick="deleteTx('pribadi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.deskripsi)}')" class="text-slate-300 hover:text-rose-600 font-bold" title="Hapus">✕</button>
             </td>
           </tr>`;
       }).join('') || '<tr><td colspan="6" class="py-6 text-center text-slate-400">Belum ada transaksi pribadi pada periode ini.</td></tr>';
 
+      // Pribadi Mobile Cards
+      document.getElementById('pribadiCardsBody').innerHTML = filteredTable.map(r => {
+        const isMasuk = r.tipe === 'Pemasukan';
+        return `
+          <div class="p-3.5 flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-slate-800 truncate">${escHtml(r.deskripsi)}</p>
+              <p class="text-[10px] text-slate-400 mt-0.5">${escHtml(r.tanggal)} • ${escHtml(r.kategori)} • ${escHtml(r.metode)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="text-xs font-extrabold tabular-nums ${isMasuk ? 'text-emerald-600' : 'text-rose-600'}">
+                ${isMasuk ? '+' : '-'}${formatRp(r.nominal)}
+              </span>
+              <button onclick="deleteTx('pribadi', ${r.rowIndex}, '${r.tanggal}', ${r.nominal}, '${escAttr(r.deskripsi)}')" class="text-slate-300 hover:text-rose-600 text-xs font-bold p-1">✕</button>
+            </div>
+          </div>`;
+      }).join('') || '<div class="p-6 text-center text-xs text-slate-400">Belum ada transaksi pribadi pada periode ini.</div>';
+
+      // Grafik Kategori Pribadi
       const katMap = {};
       filteredPeriod.filter(r => r.tipe !== 'Pemasukan').forEach(r => {
         katMap[r.kategori] = (katMap[r.kategori] || 0) + r.nominal;
@@ -1431,6 +1879,7 @@
       if (pribadiChartInstance) pribadiChartInstance.destroy();
       const ctx = document.getElementById('pribadiChart').getContext('2d');
       const labels = Object.keys(katMap);
+      const isNarrow = window.innerWidth < 640;
       pribadiChartInstance = new Chart(ctx, {
         type: 'doughnut',
         data: {
@@ -1445,7 +1894,7 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } }
+          plugins: { legend: { position: isNarrow ? 'bottom' : 'right', labels: { boxWidth: 10, font: { size: 11 } } } }
         }
       });
     }
