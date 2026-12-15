@@ -1040,7 +1040,9 @@
 
       const screen = document.getElementById('loginScreen');
       if (screen) {
-        screen.className = 'min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-gradient-to-br transition-colors duration-300 ' + t.bg;
+        const isHidden = screen.classList.contains('hidden') || Boolean(appData);
+        screen.className = (isHidden ? 'hidden ' : 'flex ') +
+          'min-h-[100dvh] flex-col items-center justify-center p-4 bg-gradient-to-br transition-colors duration-300 ' + t.bg;
       }
 
       const btn = document.getElementById('loginBtn');
@@ -1278,7 +1280,9 @@
       document.getElementById('togglePinBtn').textContent = '👁️';
 
       document.getElementById('appScreen').classList.add('hidden');
-      document.getElementById('loginScreen').classList.remove('hidden');
+      const loginEl = document.getElementById('loginScreen');
+      loginEl.classList.remove('hidden');
+      loginEl.classList.add('flex');
 
       const infoEl = document.getElementById('loginInfo');
       if (reasonMsg) {
@@ -1337,8 +1341,11 @@
     }
 
     function initAppUI() {
-      document.getElementById('loginScreen').classList.add('hidden');
+      const loginEl = document.getElementById('loginScreen');
+      loginEl.classList.add('hidden');
+      loginEl.classList.remove('flex');
       document.getElementById('appScreen').classList.remove('hidden');
+      window.scrollTo(0, 0);
       document.getElementById('roleBadgeDesktop').textContent = appData.role;
       document.getElementById('roleBadgeMobile').textContent = appData.role;
 
