@@ -21,20 +21,123 @@
     .tabular-nums { font-variant-numeric: tabular-nums; }
     .pb-safe { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
     .pt-safe { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+
     @keyframes slideUp {
       from { transform: translateY(20px); opacity: 0; }
       to { transform: translateY(0); opacity: 1; }
     }
     .animate-sheet { animation: slideUp 0.2s ease-out; }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake { animation: shake 0.35s ease-in-out; }
+
+    /* ================= TEMA DASHBOARD: MIDNIGHT (HITAM STUDIO) ================= */
+    body[data-theme="midnight"] aside,
+    body[data-theme="midnight"] header {
+      background-color: #09090b !important;
+      border-color: #27272a !important;
+    }
+    body[data-theme="midnight"] aside .bg-slate-800,
+    body[data-theme="midnight"] header .bg-slate-800 {
+      background-color: #18181b !important;
+    }
+    body[data-theme="midnight"] aside .bg-indigo-600,
+    body[data-theme="midnight"] header .bg-indigo-600 {
+      background-color: #ffffff !important;
+      color: #09090b !important;
+    }
+    body[data-theme="midnight"] aside .bg-indigo-600:hover {
+      background-color: #e4e4e7 !important;
+    }
+    body[data-theme="midnight"] .bg-indigo-600 {
+      background-color: #18181b !important;
+    }
+    body[data-theme="midnight"] .hover\:bg-indigo-700:hover,
+    body[data-theme="midnight"] .hover\:bg-indigo-500:hover {
+      background-color: #000000 !important;
+    }
+    body[data-theme="midnight"] .text-indigo-600,
+    body[data-theme="midnight"] .text-indigo-700,
+    body[data-theme="midnight"] .text-indigo-900 {
+      color: #18181b !important;
+    }
+    body[data-theme="midnight"] .bg-indigo-50\/70,
+    body[data-theme="midnight"] .bg-indigo-50 {
+      background-color: #f4f4f5 !important;
+      border-color: #e4e4e7 !important;
+    }
+    body[data-theme="midnight"] .from-indigo-600 {
+      background-image: linear-gradient(135deg, #27272a, #18181b, #09090b) !important;
+    }
+    body[data-theme="midnight"] .text-indigo-200 {
+      color: #d4d4d8 !important;
+    }
+    body[data-theme="midnight"] .focus\:border-indigo-600:focus,
+    body[data-theme="midnight"] .focus\:border-indigo-500:focus {
+      border-color: #18181b !important;
+    }
+
+    /* ================= TEMA DASHBOARD: EMERALD (HIJAU FINANSIAL) ================= */
+    body[data-theme="emerald"] aside,
+    body[data-theme="emerald"] header {
+      background-color: #022c22 !important;
+      border-color: #064e3b !important;
+    }
+    body[data-theme="emerald"] aside .bg-slate-800,
+    body[data-theme="emerald"] header .bg-slate-800 {
+      background-color: #064e3b !important;
+    }
+    body[data-theme="emerald"] .bg-indigo-600 {
+      background-color: #059669 !important;
+    }
+    body[data-theme="emerald"] .hover\:bg-indigo-700:hover,
+    body[data-theme="emerald"] .hover\:bg-indigo-500:hover {
+      background-color: #047857 !important;
+    }
+    body[data-theme="emerald"] .text-indigo-600,
+    body[data-theme="emerald"] .text-indigo-700,
+    body[data-theme="emerald"] .text-indigo-900 {
+      color: #047857 !important;
+    }
+    body[data-theme="emerald"] .bg-indigo-50\/70,
+    body[data-theme="emerald"] .bg-indigo-50 {
+      background-color: #ecfdf5 !important;
+      border-color: #d1fae5 !important;
+    }
+    body[data-theme="emerald"] .from-indigo-600 {
+      background-image: linear-gradient(135deg, #059669, #0f766e, #022c22) !important;
+    }
+    body[data-theme="emerald"] .text-indigo-200 {
+      color: #a7f3d0 !important;
+    }
+    body[data-theme="emerald"] .focus\:border-indigo-600:focus,
+    body[data-theme="emerald"] .focus\:border-indigo-500:focus {
+      border-color: #059669 !important;
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
   <!-- ==================== LAYAR LOGIN PIN ==================== -->
-  <div id="loginScreen" class="min-h-[100dvh] flex items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950">
-    <div class="bg-white/95 backdrop-blur w-full max-w-sm rounded-3xl shadow-2xl p-7 sm:p-8 text-center border border-white/20">
+  <div id="loginScreen" class="min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-gradient-to-br from-slate-950 via-slate-900 to-indigo-950 transition-colors duration-300">
+    <!-- Pemilih Tema Cepat -->
+    <div class="mb-4 flex items-center gap-1.5 bg-white/10 backdrop-blur-md px-2.5 py-1.5 rounded-full border border-white/15">
+      <span class="text-[10px] font-semibold text-slate-300 px-1">Tema:</span>
+      <button type="button" onclick="applyLoginTheme('indigo')" id="themeBtnIndigo"
+        class="w-5 h-5 rounded-full bg-indigo-500 ring-2 ring-white transition" title="Tema Indigo"></button>
+      <button type="button" onclick="applyLoginTheme('midnight')" id="themeBtnMidnight"
+        class="w-5 h-5 rounded-full bg-slate-900 border border-slate-500 transition" title="Tema Midnight Studio"></button>
+      <button type="button" onclick="applyLoginTheme('emerald')" id="themeBtnEmerald"
+        class="w-5 h-5 rounded-full bg-emerald-600 transition" title="Tema Emerald"></button>
+    </div>
+
+    <div id="loginCard" class="bg-white/95 backdrop-blur-xl w-full max-w-sm rounded-3xl shadow-2xl p-7 sm:p-8 text-center border border-white/25">
       <!-- Logo Eterluck -->
-      <div class="w-20 h-20 rounded-2xl bg-slate-900 flex items-center justify-center mx-auto mb-4 p-2.5 shadow-lg shadow-indigo-950/30 ring-4 ring-indigo-50 overflow-hidden">
+      <div id="loginLogoBox" class="w-20 h-20 rounded-2xl bg-slate-900 flex items-center justify-center mx-auto mb-4 p-2.5 shadow-lg ring-4 ring-indigo-50 overflow-hidden">
         <img src="/logo.png" alt="Logo Eterluck" onerror="handleLogoFallback(this)" class="w-full h-full object-contain" />
         <div class="logo-fallback hidden w-full h-full flex items-center justify-center text-white">
           <svg viewBox="0 0 64 64" class="w-11 h-11" fill="none">
@@ -45,24 +148,37 @@
       </div>
 
       <h1 class="text-xl font-extrabold text-slate-900 tracking-tight">Eterluck Finance</h1>
-      <p class="text-[11px] font-medium text-indigo-600 mt-0.5">Timeless Shoots, Eternal Memories</p>
-      <p class="text-xs text-slate-500 mt-3 mb-5">Masukkan PIN untuk membuka dashboard</p>
+      <p id="loginTagline" class="text-[11px] font-semibold text-indigo-600 mt-0.5">Timeless Shoots, Eternal Memories</p>
 
-      <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="••••••"
-        onkeydown="if(event.key==='Enter') handleLogin()"
-        class="w-full text-center text-2xl tracking-[0.45em] font-bold py-3.5 px-4 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:bg-white focus:border-indigo-600 transition mb-3" />
+      <!-- Info Auto-Lock -->
+      <p id="loginInfo" class="hidden text-[11px] text-amber-700 bg-amber-50 border border-amber-200 font-semibold mt-3 py-2 px-3 rounded-xl"></p>
 
+      <p class="text-xs text-slate-500 mt-3 mb-4">Masukkan PIN untuk membuka dashboard</p>
+
+      <!-- Input PIN + Tombol Intip -->
+      <div class="relative mb-3">
+        <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="••••••"
+          onkeydown="if(event.key==='Enter') handleLogin()"
+          class="w-full text-center text-2xl tracking-[0.45em] font-bold py-3.5 pl-4 pr-11 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:outline-none focus:bg-white focus:border-indigo-600 transition" />
+        <button type="button" onclick="togglePinVisibility()" id="togglePinBtn"
+          class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1.5 rounded-lg text-sm"
+          title="Tampilkan / sembunyikan PIN">👁️</button>
+      </div>
+
+      <!-- Default tidak dicentang -> auto-logout saat tab ditutup -->
       <label class="flex items-center justify-center gap-2 text-xs text-slate-500 mb-4 cursor-pointer select-none">
-        <input id="rememberPin" type="checkbox" checked class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+        <input id="rememberPin" type="checkbox" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
         <span>Tetap masuk di perangkat ini</span>
       </label>
 
-      <p id="loginError" class="text-xs text-rose-600 font-semibold mb-3 hidden bg-rose-50 py-2 px-3 rounded-xl"></p>
+      <p id="loginError" class="text-xs text-rose-600 font-semibold mb-3 hidden bg-rose-50 border border-rose-100 py-2 px-3 rounded-xl"></p>
 
       <button id="loginBtn" onclick="handleLogin()"
-        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-lg shadow-indigo-600/25 transition">
+        class="w-full bg-indigo-600 hover:bg-indigo-700 active:scale-[0.98] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-lg transition">
         Masuk Dashboard
       </button>
+
+      <p class="text-[10px] text-slate-400 mt-4">🔒 Auto-lock aktif setelah 15 menit tanpa aktivitas</p>
     </div>
   </div>
 
@@ -70,7 +186,7 @@
   <div id="appScreen" class="hidden min-h-[100dvh] bg-slate-100">
 
     <!-- ========== SIDEBAR DESKTOP (lg ke atas) ========== -->
-    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-white border-r border-slate-800 z-40">
+    <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-slate-900 text-white border-r border-slate-800 z-40 transition-colors duration-300">
       <!-- Brand Logo -->
       <div class="px-5 py-5 border-b border-slate-800/80 flex items-center gap-3">
         <div class="w-11 h-11 rounded-xl bg-white/10 p-1.5 flex items-center justify-center shrink-0 border border-white/10 overflow-hidden">
@@ -135,6 +251,16 @@
 
       <!-- Footer Sidebar Desktop -->
       <div class="p-3 border-t border-slate-800 space-y-2">
+        <!-- Pilih Tema di Sidebar Desktop -->
+        <div class="flex items-center justify-between px-2.5 py-1.5 bg-white/5 rounded-xl border border-white/10">
+          <span class="text-[10px] font-semibold text-slate-300">Tema</span>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="applyLoginTheme('indigo')" class="theme-dot-indigo w-4 h-4 rounded-full bg-indigo-500 transition" title="Indigo"></button>
+            <button type="button" onclick="applyLoginTheme('midnight')" class="theme-dot-midnight w-4 h-4 rounded-full bg-zinc-900 border border-zinc-500 transition" title="Midnight"></button>
+            <button type="button" onclick="applyLoginTheme('emerald')" class="theme-dot-emerald w-4 h-4 rounded-full bg-emerald-500 transition" title="Emerald"></button>
+          </div>
+        </div>
+
         <button onclick="triggerWebSync()" id="syncBtnDesktop"
           class="w-full bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
           <span>🔄</span><span>Sync Sheet Booking</span>
@@ -153,10 +279,10 @@
     </aside>
 
     <!-- ========== KONTEN UTAMA (HP + TABLET + DESKTOP) ========== -->
-    <div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+    <div class="lg:pl-64 flex flex-col min-w-0">
 
       <!-- TOP HEADER (HP & TABLET — tersembunyi di Desktop) -->
-      <header class="lg:hidden bg-slate-900 text-white sticky top-0 z-30 shadow-md pt-safe">
+      <header class="lg:hidden bg-slate-900 text-white sticky top-0 z-30 shadow-md pt-safe transition-colors duration-300">
         <div class="px-4 pb-3 flex items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <div class="w-9 h-9 rounded-xl bg-white/10 p-1 flex items-center justify-center shrink-0 border border-white/10 overflow-hidden">
@@ -177,6 +303,10 @@
               class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 text-white text-xs font-bold px-2.5 py-2 rounded-xl flex items-center gap-1 transition" title="Sync Booking">
               <span>🔄</span><span class="hidden sm:inline">Sync</span>
             </button>
+            <button type="button" onclick="cycleTheme()"
+              class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Ganti Tema">
+              🎨
+            </button>
             <button onclick="refreshData()" id="refreshBtnMobile"
               class="bg-slate-800 hover:bg-slate-700 active:scale-95 disabled:opacity-50 text-slate-200 text-xs font-bold px-2.5 py-2 rounded-xl transition" title="Refresh">
               ↻
@@ -188,7 +318,7 @@
           </div>
         </div>
 
-        <!-- Tab Switcher khusus Tablet (md:flex, hidden di HP karena HP pakai Bottom Nav) -->
+        <!-- Tab Switcher khusus Tablet (md..lg) -->
         <div class="hidden md:flex lg:hidden px-4 pb-3 gap-2">
           <button onclick="switchTab('vendor')" id="tabBtnVendorTablet"
             class="px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">
@@ -594,7 +724,7 @@
 
         <div class="flex justify-center -mt-6">
           <button onclick="openQuickAddModal()"
-            class="w-13 h-13 w-[52px] h-[52px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center text-2xl font-bold ring-4 ring-white transition" aria-label="Catat Transaksi">
+            class="w-[52px] h-[52px] rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white shadow-lg shadow-indigo-600/35 flex items-center justify-center text-2xl font-bold ring-4 ring-white transition" aria-label="Catat Transaksi">
             ＋
           </button>
         </div>
@@ -621,7 +751,7 @@
   </div>
 
   <!-- ==================== MODAL QUICK ADD (TOMBOL + DI HP) ==================== -->
-  <div id="modalQuickAdd" onclick="if(event.target===this) toggleModal('modalQuickAdd')" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
+  <div id="modalQuickAdd" onclick="if(event.target===this) toggleModal('modalQuickAdd')" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-end sm:items-center justify-center sm:p-4">
     <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-3xl p-5 pb-safe shadow-2xl space-y-2.5 animate-sheet">
       <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto mb-2 sm:hidden"></div>
       <div class="flex justify-between items-center pb-1">
@@ -837,6 +967,7 @@
   <script>
     // Ganti dengan Web App URL Google Apps Script kamu (.../exec)
     const API_URL = 'https://script.google.com/macros/s/AKfycbwUul5GVJOIXT0KccOjRjprwTsx9QLY1jG-Le9Ct1naMO4qCuqCs5YgpCuhzibLPk5j0A/exec';
+    const IDLE_LIMIT_MS = 15 * 60 * 1000; // Auto-lock setelah 15 menit tanpa aktivitas
 
     let currentPin = localStorage.getItem('eterluck_pin') || sessionStorage.getItem('eterluck_pin') || '';
     let appData = null;
@@ -847,6 +978,7 @@
     let showAllState = { masuk: false, keluar: false };
     let lastVisibleUnpaidFees = [];
     let lastFeeFilterContext = { label: '', rows: [] };
+    let idleTimer = null;
 
     const MONTH_NAMES = {
       '01': 'Januari', '02': 'Februari', '03': 'Maret', '04': 'April',
@@ -857,7 +989,34 @@
     const VENDOR_ACCOUNTS = ['Rekening Operasional', 'BRI Merchant', 'Tunai', 'Rekening Profit & Dana Alat'];
     const PERSONAL_ACCOUNTS = ['Rekening Pribadi', 'E-Wallet Pribadi', 'Tunai Pribadi'];
 
-    // Fallback otomatis logo: cek /logo.png -> ./logo.png -> monogram SVG
+    const LOGIN_THEMES = {
+      indigo: {
+        bg: 'from-slate-950 via-slate-900 to-indigo-950',
+        btn: 'bg-indigo-600 hover:bg-indigo-700',
+        tag: 'text-indigo-600',
+        ring: 'ring-indigo-50',
+        meta: '#0f172a',
+        chart: '#4f46e5'
+      },
+      midnight: {
+        bg: 'from-black via-zinc-950 to-neutral-900',
+        btn: 'bg-zinc-900 hover:bg-black',
+        tag: 'text-zinc-600',
+        ring: 'ring-zinc-100',
+        meta: '#09090b',
+        chart: '#18181b'
+      },
+      emerald: {
+        bg: 'from-slate-950 via-teal-950 to-emerald-950',
+        btn: 'bg-emerald-600 hover:bg-emerald-700',
+        tag: 'text-emerald-600',
+        ring: 'ring-emerald-50',
+        meta: '#022c22',
+        chart: '#059669'
+      }
+    };
+
+    // ================= TEMA, LOGO & AUTO-LOCK =================
     function handleLogoFallback(img) {
       if (!img.dataset.retried) {
         img.dataset.retried = '1';
@@ -869,13 +1028,90 @@
       if (fb) fb.classList.remove('hidden');
     }
 
+    function applyLoginTheme(name) {
+      const validName = LOGIN_THEMES[name] ? name : 'indigo';
+      const t = LOGIN_THEMES[validName];
+      localStorage.setItem('eterluck_theme', validName);
+
+      document.body.dataset.theme = validName;
+
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', t.meta);
+
+      const screen = document.getElementById('loginScreen');
+      if (screen) {
+        screen.className = 'min-h-[100dvh] flex flex-col items-center justify-center p-4 bg-gradient-to-br transition-colors duration-300 ' + t.bg;
+      }
+
+      const btn = document.getElementById('loginBtn');
+      if (btn) {
+        btn.className = 'w-full active:scale-[0.98] disabled:opacity-60 text-white font-bold py-3.5 rounded-2xl shadow-lg transition ' + t.btn;
+      }
+
+      const tag = document.getElementById('loginTagline');
+      if (tag) tag.className = 'text-[11px] font-semibold mt-0.5 ' + t.tag;
+
+      const logoBox = document.getElementById('loginLogoBox');
+      if (logoBox) {
+        logoBox.className = 'w-20 h-20 rounded-2xl bg-slate-900 flex items-center justify-center mx-auto mb-4 p-2.5 shadow-lg ring-4 overflow-hidden ' + t.ring;
+      }
+
+      ['indigo', 'midnight', 'emerald'].forEach(k => {
+        const isActive = k === validName;
+        const loginDot = document.getElementById('themeBtn' + k.charAt(0).toUpperCase() + k.slice(1));
+        if (loginDot) {
+          loginDot.classList.toggle('ring-2', isActive);
+          loginDot.classList.toggle('ring-white', isActive);
+        }
+        document.querySelectorAll('.theme-dot-' + k).forEach(dot => {
+          dot.classList.toggle('ring-2', isActive);
+          dot.classList.toggle('ring-white', isActive);
+        });
+      });
+
+      if (appData && document.getElementById('vFilterYear')) {
+        const y = document.getElementById('vFilterYear').value;
+        renderVendorChart(y === 'ALL' ? appData.today.slice(0, 4) : y);
+      }
+    }
+
+    function cycleTheme() {
+      const order = ['indigo', 'midnight', 'emerald'];
+      const cur = localStorage.getItem('eterluck_theme') || 'indigo';
+      const next = order[(order.indexOf(cur) + 1) % order.length];
+      applyLoginTheme(next);
+      showToast('🎨 Tema diubah ke ' + next.charAt(0).toUpperCase() + next.slice(1));
+    }
+
+    function togglePinVisibility() {
+      const inp = document.getElementById('pinInput');
+      const btn = document.getElementById('togglePinBtn');
+      const isPass = inp.type === 'password';
+      inp.type = isPass ? 'text' : 'password';
+      btn.textContent = isPass ? '🙈' : '👁️';
+    }
+
+    function resetIdleTimer() {
+      if (!currentPin || !appData) return;
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(() => {
+        logout('🔒 Sesi dikunci otomatis karena tidak ada aktivitas selama 15 menit.');
+      }, IDLE_LIMIT_MS);
+    }
+
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+      window.addEventListener(evt, resetIdleTimer, { passive: true });
+    });
+
     window.onload = function() {
+      applyLoginTheme(localStorage.getItem('eterluck_theme') || 'indigo');
       if (currentPin) {
         document.getElementById('pinInput').value = currentPin;
         handleLogin(true);
       }
     };
 
+    // ================= UTILITAS =================
     function escHtml(str) {
       return String(str || '').replace(/[&<>"']/g, s => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -920,6 +1156,7 @@
           const inp = document.getElementById(fid);
           if (inp) inp.value = appData.today;
         });
+        if (id === 'modalVendor') toggleVendorKategori();
       }
     }
 
@@ -961,6 +1198,7 @@
       }
     }
 
+    // ================= API & AUTENTIKASI =================
     async function callApi(webAction, extra = {}) {
       if (!API_URL || API_URL.includes('ISI_URL_WEB_APP')) {
         throw new Error('API_URL belum diisi di finance/index.html.');
@@ -989,9 +1227,11 @@
 
       const btn = document.getElementById('loginBtn');
       const errEl = document.getElementById('loginError');
+      const infoEl = document.getElementById('loginInfo');
       btn.textContent = 'Memuat data...';
       btn.disabled = true;
       errEl.classList.add('hidden');
+      infoEl.classList.add('hidden');
 
       try {
         const res = await callApi('getDashboard', { pin });
@@ -1006,10 +1246,16 @@
         }
         appData = res;
         initAppUI();
+        resetIdleTimer();
       } catch (err) {
         if (!silent) {
           errEl.textContent = err.message || 'PIN tidak valid atau koneksi gagal.';
           errEl.classList.remove('hidden');
+          const card = document.getElementById('loginCard');
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+          document.getElementById('pinInput').select();
         }
         localStorage.removeItem('eterluck_pin');
         sessionStorage.removeItem('eterluck_pin');
@@ -1019,14 +1265,28 @@
       }
     }
 
-    function logout() {
+    function logout(reasonMsg = '') {
+      clearTimeout(idleTimer);
       localStorage.removeItem('eterluck_pin');
       sessionStorage.removeItem('eterluck_pin');
       currentPin = '';
       appData = null;
-      document.getElementById('pinInput').value = '';
+
+      const pinInp = document.getElementById('pinInput');
+      pinInp.value = '';
+      pinInp.type = 'password';
+      document.getElementById('togglePinBtn').textContent = '👁️';
+
       document.getElementById('appScreen').classList.add('hidden');
       document.getElementById('loginScreen').classList.remove('hidden');
+
+      const infoEl = document.getElementById('loginInfo');
+      if (reasonMsg) {
+        infoEl.textContent = reasonMsg;
+        infoEl.classList.remove('hidden');
+      } else {
+        infoEl.classList.add('hidden');
+      }
     }
 
     function setLoadingBtns(ids, disabled) {
@@ -1092,6 +1352,7 @@
       document.getElementById('bNavPribadi').classList.toggle('hidden', !isOwner);
       document.getElementById('bNavMutasiAlt').classList.toggle('hidden', isOwner);
 
+      applyLoginTheme(localStorage.getItem('eterluck_theme') || 'indigo');
       renderVendor();
       if (isOwner) renderPribadi();
     }
@@ -1113,13 +1374,15 @@
       document.getElementById('viewVendor').classList.toggle('hidden', !isVendor);
       document.getElementById('viewPribadi').classList.toggle('hidden', isVendor);
 
-      // Tablet tab buttons
       document.getElementById('tabBtnVendorTablet').className = isVendor
         ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition'
         : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition';
-      document.getElementById('tabBtnPribadiTablet').className = (!isVendor ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition' : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition') + (appData && appData.role === 'OWNER' ? '' : ' hidden');
+      document.getElementById('tabBtnPribadiTablet').className =
+        (!isVendor
+          ? 'px-4 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white transition'
+          : 'px-4 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:text-white transition') +
+        (appData && appData.role === 'OWNER' ? '' : ' hidden');
 
-      // Desktop sidebar active highlight
       document.querySelectorAll('.side-nav-btn').forEach(btn => {
         btn.className = 'side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition';
       });
@@ -1133,7 +1396,6 @@
         activeSideEl.className = 'side-nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold text-white transition ' + (isVendor ? 'bg-indigo-600' : 'bg-emerald-600');
       }
 
-      // Mobile bottom nav active highlight
       document.querySelectorAll('.bottom-nav-btn').forEach(btn => {
         btn.classList.remove('text-indigo-600', 'text-emerald-600');
         btn.classList.add('text-slate-400');
@@ -1678,6 +1940,8 @@
         bersihArr[m] = k - out - fp;
       }
 
+      const activeChartColor = (LOGIN_THEMES[localStorage.getItem('eterluck_theme')] || LOGIN_THEMES.indigo).chart;
+
       if (vendorChartInstance) vendorChartInstance.destroy();
       const ctx = document.getElementById('vendorChart').getContext('2d');
       vendorChartInstance = new Chart(ctx, {
@@ -1686,7 +1950,7 @@
           labels,
           datasets: [
             { label: 'Omset Kotor', data: kotorArr, backgroundColor: '#cbd5e1', borderRadius: 6 },
-            { label: 'Omset Bersih', data: bersihArr, backgroundColor: '#4f46e5', borderRadius: 6 }
+            { label: 'Omset Bersih', data: bersihArr, backgroundColor: activeChartColor, borderRadius: 6 }
           ]
         },
         options: {
