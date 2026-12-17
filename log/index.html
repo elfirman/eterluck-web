@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Eterluck — Audit Log Aktivitas (Owner)</title>
+  <link rel="icon" type="image/png" href="/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="/api-bridge.js"></script>
+  <style>
+    @media (max-width: 640px) {
+      input, select { font-size: 16px !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen font-sans antialiased overflow-x-hidden">
+
+  <!-- LAYAR LOGIN PIN OWNER -->
+  <div id="loginBox" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-lg p-6 border border-slate-200 space-y-5">
+      <div class="text-center">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-900 text-white flex items-center justify-center text-xl mb-2">🛡️</div>
+        <h1 class="text-2xl font-serif font-bold text-slate-900">Audit Log Eterluck</h1>
+        <p class="text-xs text-slate-500 mt-1">Khusus Akses PIN Owner</p>
+      </div>
+      <form onsubmit="handleLogin(event)" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Masukkan PIN Owner</label>
+          <input id="pinInput" type="password" inputmode="numeric" placeholder="••••••" required
+            class="w-full text-center text-xl tracking-widest px-4 py-3 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-slate-900">
+        </div>
+        <p id="errLogin" class="text-xs text-red-600 text-center hidden font-semibold"></p>
+        <button id="btnLogin" type="submit" class="w-full py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition">Buka Audit Log</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- DASHBOARD AUDIT LOG -->
+  <div id="appBox" class="hidden pb-14">
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+      <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+        <div>
+          <h1 class="text-lg font-serif font-bold text-slate-900 leading-tight">🛡️ Audit Log Aktivitas</h1>
+          <p id="headerMeta" class="text-[11px] text-slate-500">Jejak perubahan sistem • Khusus Owner</p>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button type="button" onclick="exportLogCsv()" class="px-3 py-1.5 text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 rounded-lg">⬇️ CSV</button>
+          <button type="button" onclick="muatLog()" class="px-2.5 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 rounded-lg">🔄</button>
+          <button type="button" onclick="logout()" class="px-2.5 py-1.5 text-xs font-semibold bg-red-50 text-red-600 rounded-lg">Keluar</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto px-4 pt-5 space-y-4">
+
+      <!-- RINGKASAN -->
+      <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-slate-500">Total Tercatat</p>
+          <p id="stTotal" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-slate-500">Aksi Admin</p>
+          <p id="stAdmin" class="text-xl font-bold text-blue-600 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-slate-500">Aksi Owner</p>
+          <p id="stOwner" class="text-xl font-bold text-slate-900 mt-0.5">0</p>
+        </div>
+        <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm">
+          <p class="text-slate-500">Upload Tim FG</p>
+          <p id="stFg" class="text-xl font-bold text-emerald-600 mt-0.5">0</p>
+        </div>
+      </section>
+
+      <!-- FILTER -->
+      <section class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3 text-xs">
+        <div class="flex flex-wrap items-center gap-1.5 font-semibold">
+          <span class="text-slate-500 mr-1">Peran:</span>
+          <button type="button" onclick="setRoleFilter('ALL')" id="rf-ALL" class="rf-btn px-3 py-1 rounded-full bg-slate-900 text-white">Semua</button>
+          <button type="button" onclick="setRoleFilter('ADMIN')" id="rf-ADMIN" class="rf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">ADMIN</button>
+          <button type="button" onclick="setRoleFilter('OWNER')" id="rf-OWNER" class="rf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">OWNER</button>
+          <button type="button" onclick="setRoleFilter('FG')" id="rf-FG" class="rf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600">FG</button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+          <input id="searchLog" type="text" oninput="renderLogs()" placeholder="Cari klien, target, detail..."
+            class="sm:col-span-2 px-3 py-2 border border-slate-300 rounded-xl">
+          <select id="katFilter" onchange="renderLogs()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white">
+            <option value="ALL">Semua Kategori</option>
+          </select>
+          <input id="tglFilter" type="date" onchange="renderLogs()" class="px-3 py-2 border border-slate-300 rounded-xl bg-white">
+        </div>
+
+        <div class="flex items-center justify-between pt-1 text-[11px] text-slate-500">
+          <span id="logCountInfo">Memuat...</span>
+          <div class="flex items-center gap-2">
+            <select id="limitSelect" onchange="muatLog()" class="px-2 py-1 border border-slate-200 rounded-lg bg-slate-50 text-[11px]">
+              <option value="100">100 terakhir</option>
+              <option value="250" selected>250 terakhir</option>
+              <option value="500">500 terakhir</option>
+            </select>
+            <button type="button" onclick="resetFilter()" class="text-blue-600 font-semibold hover:underline">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- DAFTAR LOG -->
+      <section id="logList" class="space-y-2"></section>
+    </main>
+  </div>
+
+  <script>
+    var activePin = localStorage.getItem("eterluck_pwa_pin") || sessionStorage.getItem("eterluck_pin") || "";
+    var allLogs = [];
+    var roleFilter = "ALL";
+    var lastFilteredLogs = [];
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function(m) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[m];
+      });
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      activePin = document.getElementById("pinInput").value.trim();
+      var btn = document.getElementById("btnLogin");
+      btn.disabled = true;
+      btn.innerText = "Memverifikasi...";
+      document.getElementById("errLogin").classList.add("hidden");
+      muatLog(true);
+    }
+
+    function muatLog(isFromLogin) {
+      var lim = parseInt(document.getElementById("limitSelect").value, 10) || 250;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          var btn = document.getElementById("btnLogin");
+          btn.disabled = false;
+          btn.innerText = "Buka Audit Log";
+
+          if (!res || !res.ok) {
+            if (isFromLogin) {
+              document.getElementById("errLogin").innerText = (res && res.error) || "PIN Owner salah.";
+              document.getElementById("errLogin").classList.remove("hidden");
+            } else {
+              alert("❌ " + ((res && res.error) || "Gagal memuat log."));
+            }
+            return;
+          }
+
+          document.getElementById("loginBox").classList.add("hidden");
+          document.getElementById("appBox").classList.remove("hidden");
+
+          allLogs = res.data || [];
+          document.getElementById("headerMeta").innerText = "Total tersimpan di Sheet: " + (res.total || 0) + " entri • Menampilkan " + allLogs.length + " terbaru";
+
+          document.getElementById("stTotal").innerText = res.total || 0;
+          document.getElementById("stAdmin").innerText = allLogs.filter(function(x) { return x.role === "ADMIN"; }).length;
+          document.getElementById("stOwner").innerText = allLogs.filter(function(x) { return x.role === "OWNER"; }).length;
+          document.getElementById("stFg").innerText = allLogs.filter(function(x) { return x.role === "FG"; }).length;
+
+          // Isi dropdown kategori dinamis
+          var katSel = document.getElementById("katFilter");
+          var prevVal = katSel.value;
+          var katSet = {};
+          allLogs.forEach(function(x) { if (x.kategori) katSet[x.kategori] = true; });
+          var kats = Object.keys(katSet).sort();
+          katSel.innerHTML = '<option value="ALL">Semua Kategori</option>' +
+            kats.map(function(k) { return '<option value="' + esc(k) + '">' + esc(k) + '</option>'; }).join("");
+          katSel.value = katSet[prevVal] ? prevVal : "ALL";
+
+          renderLogs();
+        })
+        .withFailureHandler(function(err) {
+          var btn = document.getElementById("btnLogin");
+          btn.disabled = false;
+          btn.innerText = "Buka Audit Log";
+          var msg = "❌ Error koneksi: " + (err && err.message ? err.message : err);
+          if (isFromLogin) {
+            document.getElementById("errLogin").innerText = msg;
+            document.getElementById("errLogin").classList.remove("hidden");
+          } else {
+            alert(msg);
+          }
+        })
+        .webGetAuditLog(activePin, lim);
+    }
+
+    function setRoleFilter(r) {
+      roleFilter = r;
+      document.querySelectorAll(".rf-btn").forEach(function(b) {
+        b.className = "rf-btn px-3 py-1 rounded-full bg-slate-100 text-slate-600";
+      });
+      var act = document.getElementById("rf-" + r);
+      if (act) act.className = "rf-btn px-3 py-1 rounded-full bg-slate-900 text-white";
+      renderLogs();
+    }
+
+    function resetFilter() {
+      document.getElementById("searchLog").value = "";
+      document.getElementById("katFilter").value = "ALL";
+      document.getElementById("tglFilter").value = "";
+      setRoleFilter("ALL");
+    }
+
+    function warnaKategori(kat) {
+      if (kat === "PELUNASAN" || kat === "CAIR_FEE_FG") return "bg-emerald-100 text-emerald-800";
+      if (kat === "TOLAK_BOOKING" || kat === "AKSES_DRIVE") return "bg-red-100 text-red-700";
+      if (kat === "TERIMA_BOOKING" || kat === "INPUT_BOOKING") return "bg-blue-100 text-blue-800";
+      if (kat === "EXTRA_EDIT" || kat === "PRICELIST") return "bg-orange-100 text-orange-800";
+      if (kat === "UPLOAD_MENTAHAN") return "bg-teal-100 text-teal-800";
+      return "bg-slate-100 text-slate-700";
+    }
+
+    function warnaRole(role) {
+      if (role === "OWNER") return "bg-slate-900 text-white";
+      if (role === "ADMIN") return "bg-blue-600 text-white";
+      if (role === "FG") return "bg-emerald-600 text-white";
+      return "bg-slate-500 text-white";
+    }
+
+    function renderLogs() {
+      var q = document.getElementById("searchLog").value.toLowerCase().trim();
+      var kat = document.getElementById("katFilter").value;
+      var tgl = document.getElementById("tglFilter").value;
+
+      lastFilteredLogs = allLogs.filter(function(item) {
+        if (roleFilter !== "ALL" && item.role !== roleFilter) return false;
+        if (kat !== "ALL" && item.kategori !== kat) return false;
+        if (tgl && item.tglIso !== tgl) return false;
+        var hay = (item.nama + " " + item.target + " " + item.detail + " " + item.kategori + " " + item.role).toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        return true;
+      });
+
+      document.getElementById("logCountInfo").innerText = "Menampilkan " + lastFilteredLogs.length + " dari " + allLogs.length + " log dimuat";
+      var cont = document.getElementById("logList");
+
+      if (lastFilteredLogs.length === 0) {
+        cont.innerHTML = '<div class="bg-white p-10 rounded-2xl border border-slate-200 text-center text-xs text-slate-400">Belum ada catatan aktivitas yang cocok.</div>';
+        return;
+      }
+
+      cont.innerHTML = lastFilteredLogs.map(function(x) {
+        return '<div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-1.5 text-xs">' +
+          '<div class="flex flex-wrap items-center justify-between gap-2">' +
+            '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ' + warnaRole(x.role) + '">' + esc(x.role) + '</span>' +
+              '<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ' + warnaKategori(x.kategori) + '">' + esc(x.kategori) + '</span>' +
+              '<b class="text-slate-900">' + esc(x.nama) + '</b>' +
+              '<span class="font-mono text-[10px] text-slate-400">(' + esc(x.target) + ')</span>' +
+            '</div>' +
+            '<span class="font-mono text-[10px] text-slate-400 shrink-0">' + esc(x.waktu) + ' WIB</span>' +
+          '</div>' +
+          '<p class="text-slate-600 leading-relaxed pl-0.5">' + esc(x.detail) + '</p>' +
+        '</div>';
+      }).join("");
+    }
+
+    function exportLogCsv() {
+      if (!lastFilteredLogs.length) return alert("Tidak ada data untuk diekspor.");
+      var csvEscape = function(val) {
+        return '"' + String(val || "").replace(/"/g, '""') + '"';
+      };
+      var rows = [["Waktu", "Peran", "Kategori", "Target", "Nama Klien", "Detail"]];
+      lastFilteredLogs.forEach(function(x) {
+        rows.push([x.waktu, x.role, x.kategori, x.target, x.nama, x.detail]);
+      });
+      var csvText = rows.map(function(r) { return r.map(csvEscape).join(","); }).join("\n");
+      var blob = new Blob(["\uFEFF" + csvText], { type: "text/csv;charset=utf-8;" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "AuditLog_Eterluck_" + new Date().toISOString().slice(0, 10) + ".csv";
+      a.click();
+    }
+
+    function logout() {
+      activePin = "";
+      document.getElementById("pinInput").value = "";
+      document.getElementById("appBox").classList.add("hidden");
+      document.getElementById("loginBox").classList.remove("hidden");
+    }
+
+    if (activePin) {
+      document.getElementById("pinInput").value = activePin;
+      muatLog(true);
+    }
+  </script>
+</body>
+</html>
